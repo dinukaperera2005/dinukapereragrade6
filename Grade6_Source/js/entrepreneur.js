@@ -177,6 +177,16 @@ function form(){
  <label>Icon <select name="icon" onchange="farm.draft.icon=this.value">${icons.map((x,i)=>`<option value="${i}" ${+draft.icon===i?'selected':''}>${x}</option>`).join('')}</select></label>
  <button class="go">${t('Start adventure','ගමන අරඹමු')}</button></form>`
 }
+function introduction(){
+ const purpose=t('Your goal in Adventure','ඔයාගේ ව්‍යාපාරික ගමනේ අරමුණ')
+ const why=t('Why practise?','පුහුණු වෙන්නේ ඇයි?')
+ return `<div class="clue">
+ ${mode==='adventure'?`<h3>🌱 ${purpose}</h3>
+ <p>${t('Imagine running your own farm. How many bags will you need for the harvest? How much change should you give a customer? Use addition, subtraction, multiplication and division to make these decisions.','ඔයාටම ගොවිපොළක් තියෙනවා කියලා හිතන්න. අස්වැන්න අසුරන්න මලු කීයක් ඕනෑද? බඩු ගන්න ආ කෙනෙකුට ඉතිරි මුදල් කීයක් දෙන්න ඕනෑද? එකතු කිරීම, අඩු කිරීම, ගුණ කිරීම සහ බෙදීම යොදාගෙන මේ වගේ ප්‍රශ්න විසඳමු.')}</p>
+ <p>${t('Finish each game to unlock the next one. You can move on even if you make mistakes.','එක් ක්‍රීඩාවක් අවසන් කළාම ඊළඟ ක්‍රීඩාව විවෘත වෙනවා. පිළිතුරු කිහිපයක් වැරදුණත් ඔයාට ඉදිරියට යන්න පුළුවන්.')}</p>`:''}
+ <h3>🎯 ${why}</h3>
+ <p>${t('Need more time with division? Choose Practice to try any game as often as you like. Check the answers after you submit, then return to Adventure where you left off. Practice won’t change your Adventure scores, coins or experience points.','බෙදීම තව ටිකක් පුහුණු වෙන්න ඕනෑද? “පුහුණුව” තෝරලා කැමති ක්‍රීඩාවක් ඕනෑ තරම් වාර ගණනක් කරන්න. පිළිතුරු යැව්වාට පස්සේ වැරදුණු තැන් බලලා, ව්‍යාපාරික ගමන නවත්තපු තැනින් ආයෙත් පටන් ගන්න. පුහුණුව නිසා ඔයාගේ ව්‍යාපාරික ගමනේ ලකුණු, කාසි හෝ අත්දැකීම් ලකුණු වෙනස් වෙන්නේ නැහැ.')}</p></div>`
+}
 function hub(p){
  const h=p?.history||[],done=h.filter(x=>x.length).length,active=round()&&!round().done
  return `<div class="leMap"><div><strong>${t('TRAINING ACADEMY','පුහුණු පාසල')}</strong>
@@ -185,8 +195,9 @@ function hub(p){
  </div><div class="leScene" aria-hidden="true"><svg viewBox="0 0 350 166" width="100%"><circle cx="281" cy="39" r="30" fill="#ffcb63"/><path fill="#75b693" d="M0 103Q100 0 198 72Q290 33 350 77V166H0Z"/><path fill="#b6d969" d="M0 114Q90 60 350 99V166H0Z"/><path fill="#f9e1a6" d="M108 90Q216 119 107 166H64Q205 116 108 90"/>
  <path fill="#fff2c6" d="M42 56H142V105H42Z"/><path fill="#b84328" d="M99 56H142V105H99Z"/><path fill="#f27545" d="M27 61L60 24H120L153 61Z"/><path fill="#ffeec5" d="M30 61L70 24L106 61Z"/><path fill="#184b50" d="M59 105V68H82V105M110 70H132V87H110Z"/>
  ${range(5).map(j=>`<g transform="translate(${192+29*j},${123+6*(j%2)})"><ellipse rx="13" ry="6" fill="#94502f"/><path fill="#167355" d="M0 0Q-20-10-11-17Q0-17 0 0Q0-19 12-18Q17-7 0 0"/>${j<done?'<circle cy="-20" r="9" fill="#ff922d"/><circle cy="-20" r="4" fill="#fff09a"/>':''}</g>`).join('')}</svg></div></div>
+ ${introduction()}
  ${p?`<p>${done===5?t('Starter kit earned! Your garden is ready. Garden missions are coming soon.','ආරම්භක උපකරණ කට්ටලය ලැබුණා! ගෙවත්ත සූදානම්. වගා ක්‍රියාකාරකම් ළඟදීම.'):t('Finish five games at any score to earn the garden starter kit.','ඕනෑම ලකුණක් ලබා ක්‍රීඩා පහම අවසන් කළ විට ගෙවත්තට අවශ්‍ය උපකරණ කට්ටලය ලැබෙනවා.')}</p>`:''}
- ${mode==='adventure'&&!p?form():`<p>${mode==='adventure'?t('Coins and experience are earned for progress. Mistakes never cost business money.','ඉදිරියට යද්දී කාසි සහ අත්දැකීම් ලකුණු ලැබෙනවා. වැරදුණාට ව්‍යාපාරයේ මුදල් අඩු වෙන්නේ නැහැ.'):t('Unscored practice for your profile. No rewards.','මෙහි ලකුණු ඔබේ වාර්තාවට එකතු වන්නේ නැහැ.')}</p>
+ ${mode==='adventure'&&!p?form():`<p>${mode==='adventure'?t('Coins and experience are earned for progress. Mistakes never cost business money.','ඉදිරියට යද්දී කාසි සහ අත්දැකීම් ලකුණු ලැබෙනවා. වැරදුණාට ව්‍යාපාරයේ මුදල් අඩු වෙන්නේ නැහැ.'):''}</p>
  ${active?button(t('Continue · ','ඉදිරියට · ')+titles()[round().k],'resume()','go'):''}
  ${titles().map((s,j)=>{
  const lock=mode==='adventure'&&j&&!h[j-1].length
