@@ -1,4 +1,4 @@
-let si = false, page = 0
+let si = school.me?.medium==='si', page = 0
 const $ = selector => document.querySelector(selector)
 const t = (en, sinhala) => si ? sinhala : en
 const btn = (label, action, style='') =>
@@ -243,6 +243,7 @@ function render() {
   const grade = t('GRADE 6 · MATHEMATICS','6 ශ්‍රේණිය · ගණිතය')
   let html = page===0 ? home(grade) : trail(labels)
   $('main').innerHTML = html + (page===0?'':page===18||page===19?aboutPage():page<2||page===3||page===4||page>=20?coursePage():catalog())
+  school.bar()
   animateView()
 }
 restorePage()

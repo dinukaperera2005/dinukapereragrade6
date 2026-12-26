@@ -136,16 +136,16 @@ function fresh(){
   return {name:'',history:range(total).map(()=>[]),round:null,date:''}
 }
 let game=fresh(), storageError=false
-try { game=JSON.parse(localStorage.getItem(key))||fresh() } catch {storageError=true}
+try { game=JSON.parse(school.read(key))||fresh() } catch {storageError=true}
 while(game.history.length<total)game.history.push([])
 const completed = () => game.history.filter(h=>h.length>0).length
 function save(){
-  try {localStorage.setItem(key,JSON.stringify(game)); storageError=false}
+  try {school.write(key,JSON.stringify(game)); storageError=false}
   catch {storageError=true}
 }
 function update(){save();render()}
 function begin(m){
-  if((m!==completed()&&m!==game.round?.m)||m>=total||game.round&&!game.round.done)return
+  if((m!==completed()&&!(school.student&&m<completed())&&m!==game.round?.m)||m>=total||game.round&&!game.round.done)return
   const previous=game.round
   let questions=generate(m)
   if(previous?.m===m){
@@ -187,6 +187,7 @@ function submitMission(){
   r.done=true
   r.score=r.questions.reduce((s,q,i)=>s+20*(r.answers[i]===q.answer),0)
   game.history[r.m].push(r.score)
+  school.record('detective',r.m,r.score)
   successSound()
   if(completed()===total)game.date=new Date().toLocaleDateString('en-GB')
   update()
@@ -206,6 +207,7 @@ function register(event){
   if(name){game.name=name;update()}
 }
 function restart(){
+  if(school.student){game.round=null;update();return}
   if(confirm(t('Start again and clear this report? Download it first.','නැවත ආරම්භ කළ විට වාර්තාව මැකේ. එය බාගත කර අවසන්ද?'))){
     game=fresh();update()
   }
@@ -264,8 +266,8 @@ function review(r){
 function dashboard(){
   return '<div class="panel"><h2>🔎 '+gameName()+'</h2><p>'+t('Submit all five answers to see your score and continue. You can also retry with new numbers.','පිළිතුරු පහම යැවූ පසු ලකුණු බලලා ඊළඟ මෙහෙයුමට යන්න. කැමති නම් අලුත් සංඛ්‍යා සමඟ නැවත උත්සාහ කරන්න.')+'</p>'+
     (game.name?'':'<form onsubmit="register(event)"><label>'+t('Your full name','ඔබේ සම්පූර්ණ නම')+' <input id="student" maxlength="150" pattern=".*\\S.*" required></label> <button class="go">'+t('Join the case','අරඹමු')+'</button></form>')+
-    titles().map((s,i)=>'<div class="clue">'+(i<completed()?'✓ ':i>completed()?'🔒 ':'🔍 ')+(i+1)+'. '+s+'</div>').join('')+
-    (game.name?btn(t('Start mission','මෙහෙයුම අරඹන්න'),'begin(0)','go'):'')+'</div>'
+    titles().map((s,i)=>school.student&&i<completed()?btn('✓ '+s,'begin('+i+')'):'<div class="clue">'+(i<completed()?'✓ ':i>completed()?'🔒 ':'🔍 ')+(i+1)+'. '+s+'</div>').join('')+
+    (game.name?(completed()===total?report():btn(t('Start mission','මෙහෙයුම අරඹන්න'),'begin('+completed()+')','go')):'')+'</div>'
 }
 function progressPage(){
  const tree=syllabus(),practice=pv.progress(),academy=farm.progress()
@@ -283,7 +285,7 @@ function progressPage(){
    ${size?`<progress aria-label="${tree[id][0]}" value="${done}" max="${size}"></progress><p>${t(`${done} of ${size} available games completed`,`දැනට ඇති ක්‍රීඩා ${size}න් ${done}ක් අවසන් කර ඇත.`)}</p>`:''}${rows}</div>`
  }).join('')
  return `<h2>${t('My progress','මගේ ප්‍රගතිය')}</h2><p>${t('Each available game counts once when finished, whatever your score. Replays do not increase the percentage.','ලකුණු කීය වුණත් අවසන් කළ එක් ක්‍රීඩාවක් ගණන් ගන්නේ එක් වරක් පමණයි. නැවත ක්‍රීඩා කළත් ප්‍රතිශතය වැඩි වෙන්නේ නැහැ.')}</p>
- <p>${t('Place Value uses this browser’s shared progress. Adventure progress is for the selected player only.','ස්ථානීය අගය සඳහා මේ බ්‍රවුසරයේ සියලු දෙනාගේ පොදු ප්‍රගතියත්, ව්‍යාපාරික ගමන සඳහා තෝරාගත් ක්‍රීඩකයාගේ ප්‍රගතියත් පෙන්වයි.')}</p>
+ <p>${school.student?t('Only your own completed games count here.','මෙහි දැක්වෙන්නේ ඔබ අවසන් කළ ක්‍රීඩාවල ප්‍රගතියයි.'):t('Place Value uses this browser’s shared progress. Adventure progress is for the selected player only.','ස්ථානීය අගය සඳහා මේ බ්‍රවුසරයේ සියලු දෙනාගේ පොදු ප්‍රගතියත්, ව්‍යාපාරික ගමන සඳහා තෝරාගත් ක්‍රීඩකයාගේ ප්‍රගතියත් පෙන්වයි.')}</p>
  <h3>${tree[3][0]}</h3>${modules}
  ${[20,21].map(n=>`<div class="progressTopic"><h3>${tree[n][0]}</h3><span>${pending}</span></div>`).join('')}`
 }
@@ -332,7 +334,7 @@ function report(){
     <p><b>${d.advice}</b></p><p>${d.rule}</p>
     ${btn(t('Download PDF','වාර්තාව බාගත කරන්න'),'downloadCard()','go')}
     ${btn(t('Edit full name','සම්පූර්ණ නම වෙනස් කරන්න'),'editName()')}
-    ${btn(t('Play again','නැවත කරමු'),'restart()')}</div>`
+    ${(school.student?btn(t('Missions','මෙහෙයුම්'),'restart()'):btn(t('Play again','නැවත කරමු'),'restart()'))}</div>`
 }
 async function downloadCard(){
   await document.fonts.ready

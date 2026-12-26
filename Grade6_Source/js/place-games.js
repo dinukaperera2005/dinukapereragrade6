@@ -15,7 +15,7 @@ const names=()=>[
 ]
 const key='dp.place.practice.1'
 let state={},clock,error=false
-try{state=JSON.parse(localStorage.getItem(key))||{}}catch{error=true}
+try{state=JSON.parse(school.read(key))||{}}catch{error=true}
 const id=()=>page-6
 const current=()=>state[id()]
 const places=()=>si?['එකස්','දස','සිය','දහස්','දස දහස්','සිය දහස්','මිලියන','දස මිලියන','සිය මිලියන','බිලියන','දස බිලියන','සිය බිලියන']:['ones','tens','hundreds','thousands','ten thousands','hundred thousands','millions','ten millions','hundred millions','billions','ten billions','hundred billions']
@@ -24,7 +24,7 @@ const sum=a=>a.reduce((x,y)=>x+y,0)
 const digit=(n,p)=>Math.floor(n/10**p)%10
 const expand=n=>range(String(n).length).reverse().map(p=>digit(n,p)*10**p).filter(Boolean).map(fmt).join(' + ')
 function saveRun(){
- try{localStorage.setItem(key,JSON.stringify(state))}catch{error=true}
+ try{school.write(key,JSON.stringify(state))}catch{error=true}
 }
 function refresh(){saveRun();render()}
 function status(i){
@@ -35,7 +35,7 @@ function status(i){
  return [r.done?'':t('In progress','කරගෙන යමින් පවතී'),score].filter(Boolean).join(' · ')
 }
 function menu(progress=false){
- return (error?t("Storage unavailable","ප්‍රගතිය සුරැකිය නොහැක"):"")+`<div class="pvTitle"><h2>${progress?t('Practice results','පුහුණු ප්‍රතිඵල'):pathLabels()[2]}</h2><p>${t('Choose a game. Your progress stays on this device.','ක්‍රීඩාවක් තෝරන්න. ඔබේ ප්‍රගතිය මේ උපාංගයේ සුරැකේ.')}</p></div>
+ return (error?t("Storage unavailable","ප්‍රගතිය සුරැකිය නොහැක"):"")+`<div class="pvTitle"><h2>${progress?t('Practice results','පුහුණු ප්‍රතිඵල'):pathLabels()[2]}</h2><p>${school.student?t('Choose a game. Completed results sync to your account.','ක්‍රීඩාවක් තෝරන්න. අවසන් කළ ක්‍රීඩාවල ප්‍රතිඵල ගිණුමේ සුරැකේ.'):t('Choose a game. Your progress stays on this device.','ක්‍රීඩාවක් තෝරන්න. ඔබේ ප්‍රගතිය මේ උපාංගයේ සුරැකේ.')}</p></div>
  <div class="pvMenu">${names().map(([icon,title,desc],i)=>progress&&!i?'':`<button onclick="go(${6+i})"><span>${icon}</span><strong>${status(i)}</strong><h3>${title}</h3><p>${desc}</p></button>`).join('')}</div>`
 }
 function extreme(cards,small){
@@ -179,7 +179,7 @@ function finish(k){
  if(k!==10&&r.qs.some(q=>selected(q,k)===null))return
  r.done=true
  const solved=r.qs.filter(q=>correct(q,k)).length
- if(k!==10||r.qs.some(q=>q.choice!==null))r.scores.push(k===10?solved:solved*20)
+ if(k!==10||r.qs.some(q=>q.choice!==null)){const mark=k===10?solved:solved*20;r.scores.push(mark);school.record('place',k,mark)}
  saveRun()
  if(k===id()){successSound();render()}
 }
@@ -260,7 +260,7 @@ function review(r,k){
 function view(){
  const k=id(), r=current(),[icon,title,desc]=names()[k]
  const head=`<div class="panel case pv"><h2>${icon} ${title}</h2>`
- if(!r)return head+'<p>'+desc+'</p><p>'+(k===10?t('The timer keeps running if you leave. Each answer advances automatically.','පිටුවෙන් ඉවත් වුවත් කාලය ගත වේ. පිළිතුර තේරූ විට ඊළඟ ප්‍රශ්නය ලැබේ.'):t('Answer five questions, then submit to see your results.','ප්‍රශ්න පහටම පිළිතුරු දී ලකුණු බලන්න.'))+'</p>'+btn(t('Start','අරඹමු'),'pv.start()','go')+'</div>'
+ if(!r?.qs)return head+'<p>'+desc+'</p><p>'+(k===10?t('The timer keeps running if you leave. Each answer advances automatically.','පිටුවෙන් ඉවත් වුවත් කාලය ගත වේ. පිළිතුර තේරූ විට ඊළඟ ප්‍රශ්නය ලැබේ.'):t('Answer five questions, then submit to see your results.','ප්‍රශ්න පහටම පිළිතුරු දී ලකුණු බලන්න.'))+'</p>'+btn(t('Start','අරඹමු'),'pv.start()','go')+'</div>'
  if(r.done)return head+review(r,k)+'</div>'
  const i=r.index,q=r.qs[i],missing=r.qs.findIndex(x=>selected(x,k)===null)
  const steps=k===10?`<div class="pvClock">⏱ <b id="pvTime">${Math.max(0,Math.ceil((r.end-Date.now())/1000))}</b> · ${t('Answered','පිළිතුරු දුන් ගණන')} ${i}</div>`:

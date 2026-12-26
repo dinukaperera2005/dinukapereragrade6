@@ -1,0 +1,21 @@
+#schoolBar>div,.classHead{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#schoolBar>div{width:min(1100px,92%);margin:12px auto;justify-content:flex-end;font-size:.92em}
+#schoolBar button,#classDialog button{padding:9px 16px;background:#106558;color:white;border-radius:14px}
+#schoolBar small{color:inherit}
+#classDialog{width:min(940px,96vw);border:0;border-radius:26px;background:#fbfcf7;color:#143444;padding:clamp(16px,4vw,36px);max-height:88dvh}
+#classDialog::backdrop{background:#102a3caa;backdrop-filter:blur(5px)}
+[data-theme=dark] #classDialog{background:#172c3e;color:white}
+#classDialog .classHead{justify-content:space-between;margin-bottom:14px}
+#classDialog .classHead b{letter-spacing:.04em}
+#classDialog form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));align-items:end;gap:16px;margin:22px 0}
+#classDialog label{display:grid;gap:6px}
+#classDialog input,#classDialog select{min-width:0;max-width:100%;padding:10px;border:1px solid #86adac;border-radius:12px;font:inherit}
+#classDialog details{background:#419f8e18;padding:14px;margin:16px 0;border-radius:16px}
+#classDialog summary{cursor:pointer}
+.classGrid{overflow:auto;max-height:48vh}
+.classGrid table{width:100%;border-collapse:collapse;text-align:left;font-size:.9em}
+.classGrid :is(td,th){padding:10px;border-bottom:1px solid #79969555;vertical-align:middle}
+.classGrid th{background:#173e46;color:#fff;position:sticky;top:0}
+.classGrid small{display:block;margin-top:4px}
+#classDialog p{font-size:.9em;line-height:1.6}
+#classMessage:not(:empty){padding:12px;background:#ffd166;color:#253643;border-radius:10px}

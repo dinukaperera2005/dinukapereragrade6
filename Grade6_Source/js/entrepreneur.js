@@ -1,7 +1,7 @@
 const farm=(()=>{
 const key='dp.entrepreneur.1',icons=['👩🏽‍🌾','👨🏽‍🌾','🧑🏽‍🌾','🌻','🚜','🐝','🐮','🐣','🐰','🦊','🐼','🦉','🐘','🥭','🌽','🍉','🌴','🚀','🏆','💎'],ops=['+','−','×','÷']
 let data={people:[],active:-1},error=false,mode='adventure',demo=null,screen='home',draft={}
-try{data=JSON.parse(localStorage.getItem(key))||data}catch{error=true}
+try{data=JSON.parse(school.read(key))||data}catch{error=true}
 const factoryTitles=()=>[
  '🏝️ '+t('Multiplication Island','ගුණන වගු දූපත'),'🥭 '+t('Fruit Packing Factory','පලතුරු අසුරමු'),'⚙️ '+t('Multiplication Machine','ගුණ කිරීමේ යන්ත්‍රය'),'🚀 '+t('Multiply by 10, 100 or 1 000','10න්, 100න් හෝ 1 000න් ගුණ කරමු'),'🏭 '+t('Production Line','නිෂ්පාදන පෙළ'),
  '🍱 '+t('Share It Fairly','සමානව බෙදමු'),'📦 '+t('Box Organiser','පෙට්ටි පුරවමු'),'➗ '+t('Division Factory','බෙදීමේ වැඩපොළ'),'🚛 '+t('Delivery Master','බෙදාහැරීමේ කළමනාකරු'),'💧 '+t('Divide by 10, 100 or 1 000','10න්, 100න් හෝ 1 000න් බෙදමු')]
@@ -607,14 +607,14 @@ const titles=()=>["🌾 "+t('Where is Mathematics?','ගොවිපොළේ �
 const labels=()=>[t('Addition','එකතු කිරීම'),t('Subtraction','අඩු කිරීම'),t('Multiplication','ගුණ කිරීම'),t('Division','බෙදීම')]
 const spots=()=>[['🌱',t('Seedlings','පැළ')],['🥭',t('Harvest','අස්වැන්න')],['💧',t('Water tank','ජල ටැංකිය')],['📦',t('Packing shed','ඇසුරුම් මඩුව')],['🛒',t('Market','වෙළෙඳසල')]]
 function save(){
- try{localStorage.setItem(key,JSON.stringify(data));error=false}catch{error=true}
+ try{school.write(key,JSON.stringify(data));error=false}catch{error=true}
 }
 function draw(){save();render()}
 function button(label,code,style=''){return btn(label,'farm.'+code,style)}
 function profile(e){
  e.preventDefault()
  const a=new FormData(e.target),name=a.get('name').trim(),land=a.get('land').trim()
- if(!name||!land)return
+ if(!name||!land||school.student&&player())return
  data.active=data.people.push({name,land,business:(a.get('business')||'').trim(),icon:+a.get('icon'),cash:10000,coins:0,xp:0,history:range(titles().length).map(()=>[]),round:null})-1
  Object.keys(draft).forEach(k=>delete draft[k]);switchTo(data.active)
 }
@@ -674,6 +674,8 @@ function finish(){
   p.coins+=r.coins;p.xp+=r.xp
   h.push({date:new Date().toLocaleDateString("en-GB"),mark:r.mark,seconds:r.seconds,skills:range(4).map(j=>r.qs.filter(q=>q.op===j&&correct(q,k)).length)})
  }
+ const owner=player()
+ school.record('farm',k,r.mark,mode==='practice',r.qs.filter(q=>q.hint).length,{coins:r.coins,xp:r.xp,seconds:r.seconds,investment:owner?.investment,sale:owner?.sale,icon:owner?.icon,land:owner?.land,business:owner?.business})
  draw();successSound()
 }
 function field(q){
@@ -801,8 +803,8 @@ function review(r){
 }
 function form(){
  return `<form class="panel" onsubmit="farm.profile(event)"><h2>${t('Start your farm','ඔබේ ගොවිපොළ අරඹමු')}</h2>
- <p>${t('Saved in this browser only.','මෙම බ්‍රවුසරයේ පමණක් සුරැකේ.')}</p>
- <label>${t('Player name','ඔබේ නම')} <input required maxlength="60" name="name" value="${esc(draft.name||'')}" oninput="farm.draft.name=this.value"></label>
+ <p>${school.student?t('Completed games are saved to your account.','අවසන් කළ ක්‍රීඩා ගිණුමේ සුරැකේ.'):t('Saved in this browser only.','මෙම බ්‍රවුසරයේ පමණක් සුරැකේ.')}</p>
+ <label>${t('Player name','ඔබේ නම')} <input required maxlength="60" name="name" ${school.student?'readonly':''} value="${esc(school.student?school.me.name:draft.name||'').replaceAll('"','&quot;')}" oninput="farm.draft.name=this.value"></label>
  <label>${t('Farm name','ගොවිපොළේ නම')} <input required maxlength="50" name="land" value="${esc(draft.land||'')}" oninput="farm.draft.land=this.value"></label>
  <label>${t('Business name','ව්‍යාපාරයේ නම')} <input required maxlength="60" name="business" value="${esc(draft.business||'')}" oninput="farm.draft.business=this.value"></label>
  <label>Icon <select name="icon" onchange="farm.draft.icon=this.value">${icons.map((x,i)=>`<option value="${i}" ${+draft.icon===i?'selected':''}>${x}</option>`).join('')}</select></label>
@@ -839,7 +841,7 @@ function hub(p){
  ${mode==='adventure'&&h[j].length?'<p>'+h[j].map(a=>a.mark+'%').join(' → ')+'</p>':''}</div>
  ${mode==='practice'&&practices()[j]&&!practices()[j].done?button(t('Resume','ඉදිරියට'),'resume('+j+')'):lock?'🔒':active&&(mode==='adventure'||round().k===j)?round().k===j?button(t('Resume','ඉදිරියට'),'resume()'):'':button(t('Play','අරඹන්න'),'start('+j+')')}</article>`
  }).join('')}`}
- ${p?button(t('New player','අලුත් ක්‍රීඩකයෙක්'),'create()'):''}`
+ ${p&&!school.student?button(t('New player','අලුත් ක්‍රීඩකයෙක්'),'create()'):''}`
 }
 function view(){
  const p=player()
@@ -849,5 +851,5 @@ function view(){
  ${p?`<label>${t('Player','ක්‍රීඩකයා')} <select onchange="farm.switchTo(+this.value)">${data.people.map((x,j)=>`<option value="${j}" ${j===data.active?'selected':''}>${esc(x.name)} · ${esc(x.land)}</option>`).join('')}</select></label>`:''}${hub(p)}`:
  button('← '+t('Farm dashboard','ගොවිපොළට'),'home()')+(screen==='profile'?form():play(round()))}</div>`
 }
-return {download,htmlReport,voucher,design,poster,pickShop,tender,note,visit,crop,market,share,partial,plant,pad,money,clearCash,progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
+return {names:titles,download,htmlReport,voucher,design,poster,pickShop,tender,note,visit,crop,market,share,partial,plant,pad,money,clearCash,progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
 })()
