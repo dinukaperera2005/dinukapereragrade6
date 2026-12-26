@@ -66,3 +66,13 @@
 .le .leTickets button{padding:14px 6px;min-height:52px;border-style:dashed;overflow-wrap:anywhere}
 .le .leTickets button.chosen{background:#ffce62;color:#143d35;border:2px solid #ab6513}
 @media(max-width:400px){.le .leTickets{grid-template-columns:1fr}}
+
+.le .leMedal{margin:22px auto;padding:26px clamp(14px,4vw,44px);text-align:center;background:linear-gradient(140deg,#102f44,#116855);border:3px solid #ffcf69;border-radius:28px;max-width:720px;overflow-wrap:anywhere}
+.le .leMedal :is(small,h2,p){color:#fff}
+.le .leMedal strong,.le .leMedal>div{display:block;color:#ffcf69;font-size:clamp(26px,5vw,46px);line-height:1.25}
+.le .leMedal button{margin:5px}
+.le .leLock{display:flex;gap:6px;justify-content:center;align-items:center;margin:20px auto;font-size:22px}
+.le .leLock b,.le .leWeight{padding:9px;border-radius:12px;background:#184a40;color:#fff}
+.le .leLock b{width:2em;overflow:hidden;text-align:center}
+.le .leLock b.active{background:#ffcf69;color:#102f44}
+.le .leWeight{display:table;margin:12px auto}

@@ -385,6 +385,9 @@ async function downloadCard(){
     label((images.length+1)+' / '+Math.ceil(rows.length/9),1170,1700,180,26,navy,'right')
     images.push(atob(canvas.toDataURL('image/jpeg',.94).split(',')[1]))
   }
+  saveGradePDF(images,'Number-Detective.pdf')
+}
+function saveGradePDF(images,filename){
   const objects=['<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Count '+images.length+' /Kids ['+images.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>']
   images.forEach((img,i)=>{
@@ -401,7 +404,7 @@ async function downloadCard(){
   pdf+=index+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF'
   const link=document.createElement('a')
   link.href=URL.createObjectURL(new Blob([Uint8Array.from(pdf,x=>x.charCodeAt(0))],{type:'application/pdf'}))
-  link.download='Number-Detective.pdf'
+  link.download=filename
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }

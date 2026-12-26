@@ -258,13 +258,129 @@ function venture(k,i){
  return ask('After paying all the costs shown, what profit did you make?','මෙහි දැක්වෙන සියලු වියදම් ගෙවූ පසු ඔබට ලැබුණු ලාභය කීයද?',step(income,1,expenses),'Rs.',i>=2?['Profit is sales income minus total expenses.','මුළු ආදායමෙන් මුළු වියදම අඩු කළ විට ලාභය ලැබේ.']:null)
 }
 function ledger(q){
+ if(!q.rows.length)return t(...q.prompt)
  return `<span class="leLedger">${q.rows.map(([en,sn,v,u])=>`<span><small>${t(en,sn)}</small><b>${u==='Rs.'?t('Rs. ','රු. '):u==='million'?t('Rs. ','රු. මිලියන '):''}${fmt(v)}${u==='kg'?' kg':u==='million'?t(' million',''):''}</b></span>`).join('')}</span>`+t(...q.prompt)
 }
 function voucher(j){const q=current();q.input=String(q.tickets[j]);choose(j)}
 function ticketUI(q){
  return q.tickets?`<div class="leTickets">${q.tickets.map((x,j)=>button((q.unit==='Rs.'?unitName(q)+' ':q.unit==='million'&&si?'රු. මිලියන ':'')+fmt(x)+(q.unit==='kg'?' kg':q.unit==='million'?t(' million rupees',''):'') ,`voucher(${j})`,q.choice===j?'chosen':'')).join('')}</div>`:''
 }
-const starts=[0,5,9,13,17,22,27,32,37,41,45]
+const finaleNames=()=>['🔍 '+t('Find the Mistake','වරද සොයමු'),'🔐 '+t('Escape the Business Vault','සේප්පුවේ රහස් අංකය සොයමු'),'🛟 '+t('Save the Company','ව්‍යාපාරය රැකගනිමු'),'🏆 '+t('Final Championship','අවසන් ශූරතා තරගය')]
+function finale(k,i){
+ const a=rand(12,18),b=rand(3,6),c=rand(11,18),p=rand(15,40)*10
+ const make=(prompt,steps,unit='',hintText=null,rows=[])=>{
+ const answer=steps.at(-1)[3]
+ return {i,prompt,rows,steps,unit,hintText,answer,op:steps.at(-1)[1],input:'',choice:null}
+ }
+ const calc=(x,j,y)=>[x,j,y,[x+y,x-y,x*y,x/y][j]]
+ const rs='Rs.'
+ if(k===48&&i>=10&&i<20){
+ const g=[28,32,33,34,35,36,37,38,39,42][i-10]
+ return {...retailOrFactory(g,[4,0,1,2,3,1,3,2,2,4][i-10]),points:3}
+ }
+ function retailOrFactory(g,j){return g<37?retail(g,j):venture(g,j)}
+ if(k===48&&i>=20&&i<30){
+ const q=venture([37,38,39,40,41,42,43,44,40,44][i-20],[4,4,4,3,4,2,4,4,4,1][i-20])
+ delete q.tickets
+ return {...q,points:4}
+ }
+ if(k===48&&i===30){
+ const mass=a*b,left=mass-c,sales=left*p,expenses=a*50+b*100
+ return {...make([`Your farm harvests ${a} crates of ginger weighing ${b} kg each. Keep ${c} kg for planting. Sell the rest at Rs. ${p} per kg. Cultivation costs Rs. ${a*50} and transport costs Rs. ${b*100}. What is your profit in rupees?`,`ඔබේ ඉඟුරු අස්වැන්න පෙට්ටි ${a}කි. එක් පෙට්ටියක ඉඟුරු කිලෝග්‍රෑම් ${b}ක් ඇත. මීළඟ වගාවට කිලෝග්‍රෑම් ${c}ක් තබාගෙන ඉතිරිය කිලෝග්‍රෑම් එකක් රු. ${p} බැගින් විකුණයි. වගා වියදම රු. ${a*50}කි. ප්‍රවාහන වියදම රු. ${b*100}කි. ලැබෙන ලාභය කීයද?`],[calc(a,2,b),calc(mass,1,c),calc(p,2,left),calc(a*50,0,b*100),calc(sales,1,expenses)],rs,['Find the mass sold, then the income. Subtract both costs.','අලෙවි කළ ස්කන්ධය සොයා ආදායම ගණනය කරන්න. එයින් වියදම් දෙකම අඩු කරන්න.']),points:10}
+ }
+ if(k===47){
+ const cost=a*p,income=cost-b*100
+ const cash=(en,sn,v)=>[en,sn,v,rs]
+ const stock=['Boxes ordered','ඇණවුම් කළ පෙට්ටි ගණන',a,'']
+ const rate=cash('Cost per box','පෙට්ටියක මිල',p)
+ const hint=['Find the full order cost first.','ඇණවුමේ මුළු වටිනාකම මුලින් සොයන්න.']
+ return [
+ make(['How much more money do you need to pay the supplier?','සැපයුම්කරුට ගෙවීමට තවත් කොපමණ මුදලක් අවශ්‍යද?'],[calc(cost,1,income)],rs,null,[cash('Supplier bill','සැපයුම්කරුගේ බිල',cost),cash('Cash available','අත ඇති මුදල',income)]),
+ make(['How many more boxes must you pack to complete the order?','ඇණවුම සම්පූර්ණ කිරීමට තවත් පෙට්ටි කීයක් පිරවිය යුතුද?'],[calc(a,1,b)],'',null,[stock,['Boxes ready','සූදානම් කළ පෙට්ටි ගණන',b,'']]),
+ make(['How much will remain after paying for all the boxes?','පෙට්ටි සියල්ලටම ගෙවූ පසු ඉතිරි වන මුදල කීයද?'],[calc(p,2,a),calc(cost+b*50,1,cost)],rs,hint,[stock,rate,cash('Budget','වෙන් කළ මුදල',cost+b*50)]),
+ make(['How many boxes must you sell to cover the repair bill?','අලුත්වැඩියා වියදම පියවා ගැනීමට පෙට්ටි කීයක් විකිණිය යුතුද?'],[calc(a*c,3,c)],'',null,[cash('Repair bill','අලුත්වැඩියා වියදම',a*c),cash('Profit per box','පෙට්ටියකින් ලැබෙන ලාභය',c)]),
+ make(['How much more must you collect to pay for the boxes and delivery?','පෙට්ටිවල මිල හා ප්‍රවාහන වියදම ගෙවීමට තවත් කොපමණ මුදලක් සොයාගත යුතුද?'],[calc(p,2,a),calc(cost,0,c*10),calc(cost+c*10,1,income)],rs,hint,[stock,rate,cash('Delivery','ප්‍රවාහන වියදම',c*10),cash('Cash available','අත ඇති මුදල',income)])
+ ][i]
+ }
+ const x=rand(12000,90000),y=rand(1001,9999)
+ if(k===46){
+ const digit=rand(1,9)
+ const line=[calc(digit+b,1,b),calc(digit*c,3,c),calc(digit*100,3,100),calc(digit*1000,3,1000),calc(digit+a,1,a)][i]
+ return make([`Find digit ${i+1} of the vault code.`,`සේප්පුවේ රහස් අංකයේ ${i+1} වැනි ඉලක්කම සොයන්න.`],[line],'',null,[[fmt(line[0])+' '+ops[line[1]]+' '+fmt(line[2])+' = ?',fmt(line[0])+' '+ops[line[1]]+' '+fmt(line[2])+' = ?','', '']])
+ }
+ const line=[calc(x,0,y),calc(x,1,y),calc(a,2,c),calc(a*c,3,c),calc(a,2,100),calc(a*1000,3,1000),calc(x,2,b),calc(b*x,3,b),calc(x,2,1000),calc(x*10,3,10)][i]
+ const label=fmt(line[0])+' '+ops[line[1]]+' '+fmt(line[2])
+ if(k===45){
+ const wrong=label+' = '+fmt(line[3]+[100,10,b,1,100][i])
+ return make([`The clerk recorded ${wrong}. Replace the incorrect result with the correct answer.`,`ලිපිකරු ${wrong} ලෙස වැරදියට සටහන් කර ඇත. නිවැරදි පිළිතුර ලියන්න.`],[line])
+ }
+ return {...make(['Calculate '+label+'.',label+' හි අගය සොයන්න.'],[line]),points:2}
+}
+function summary(p){
+ const rows=p.history.slice(0,48),avg=f=>rows.reduce((n,h)=>n+f(h),0)/48
+ const best=h=>Math.max(...h.map(x=>x.mark))
+ const first=avg(h=>h[0].mark),high=avg(best),exam=best(p.history[48])
+ const score=Math.round(first*.3+high*.2+10+exam*.4)
+ return {first,high,exam,score,stars:'★'.repeat(1+[50,65,80,90].filter(x=>score>=x).length),retries:p.history.reduce((n,h)=>n+h.length-1,0)}
+}
+function award(p){
+ if(!p||mode!=='adventure'||!p.history[48]?.length)return ''
+ const v=summary(p)
+ return `<section class="leMedal"><small>DINUKA PERERA · ${t('GRADE 6 MATHEMATICS','6 ශ්‍රේණිය ගණිතය')}</small><h2>${esc(p.name)}</h2><strong>${v.score} / 100</strong><div>${v.stars}</div><p>${t('49 games completed · Retries','ක්‍රීඩා 49ම අවසන් · නැවත කළ උත්සාහ ගණන')} ${v.retries}</p>
+ <p>${scoreRule()}</p>${button(t('Report PDF','ප්‍රගති වාර්තාව බාගන්න'),'download(false)','go')}${button(t('Certificate PDF','සහතිකය බාගන්න'),'download(true)')}</section>`
+}
+function scoreRule(){return t('Games 1–48 contribute 30% for first attempts and 20% for best scores. Completion adds 10%. Your best championship score contributes 40%.','පළමු ක්‍රීඩා 48 සඳහා පළමු උත්සාහවල සාමාන්‍යයෙන් 30%ක් හා හොඳම ලකුණුවල සාමාන්‍යයෙන් 20%ක් ලැබේ. සියලු ක්‍රීඩා අවසන් කිරීමට ලකුණු 10ක් ද අවසන් තරගයේ හොඳම ලකුණෙන් 40%ක් ද ලැබේ.')}
+async function download(cert){
+ const p=player()
+ if(!p?.history[48]?.length)return
+ await document.fonts.ready
+ const v=summary(p),names=titles(),images=[]
+ const navy='#102f44',green='#116855',gold='#ffcf69',white='#ffffff'
+ const pageCount=cert?1:4
+ for(let j=0;j<pageCount;j++){
+ const canvas=document.createElement('canvas');canvas.width=1240;canvas.height=1754
+ const c=canvas.getContext('2d')
+ const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
+ const line=(str,y,size,color=navy,x=620,width=1060,align='center')=>{
+ c.fillStyle=color;c.textAlign=align;c.font=`bold ${size}px "Abhaya Libre", "Nirmala UI", sans-serif`;c.fillText(String(str),x,y,width)
+ }
+ box(0,0,1240,1754,navy);box(26,26,1188,1702,gold);box(33,33,1174,1688,white)
+ line('DINUKA PERERA  /  MATHEMATICS',118,34,green)
+ line(t('Little Entrepreneur','පුංචි ව්‍යවසායකයා'),206,68)
+ if(cert){
+ line(t('Certificate of Completion','සම්පූර්ණ කිරීමේ සහතිකය'),375,57,green)
+ line(t('Presented to','මෙම සහතිකය පිරිනමනු ලබන්නේ'),535,34)
+ line(p.name,675,76,green)
+ box(170,733,900,5,gold)
+ line(t('For completing all 49 games in Grade 6 Mathematics','6 ශ්‍රේණියේ ගණිත ක්‍රීඩා 49ම සම්පූර්ණ කිරීම වෙනුවෙන්'),855,38)
+ line(t('Numbers and Mathematical Operations','සංඛ්‍යා සහ ගණිත කර්ම'),930,48)
+ box(238,1024,764,282,navy)
+ line(v.stars,1133,70,gold);line(v.score+' / 100',1245,83,white)
+ line(t('Final mark','අවසන් ලකුණ'),1385,38,green)
+ line(p.history[48][0].date||'',1530,36)
+ line('Dinuka Perera Mathematics',1630,40,green)
+ }else{
+ line(p.name,282,45)
+ box(65,319,1110,126,navy)
+ line(v.stars+'     '+v.score+' / 100',402,58,gold)
+ line(t('First average','පළමු සාමාන්‍යය')+' '+v.first.toFixed(1)+'%    ·    '+t('Best average','හොඳම ලකුණුවල සාමාන්‍යය')+' '+v.high.toFixed(1)+'%    ·    '+t('Championship','අවසන් තරගය')+' '+v.exam+'%',508,29)
+ line(t('49 completed','ක්‍රීඩා 49ම අවසන්')+'   ·   '+t('Total attempts','මුළු උත්සාහ ගණන')+' '+(49+v.retries)+'   ·   '+t('Retries','නැවත උත්සාහ')+' '+v.retries,564,30,green)
+ const row=(r,y,color)=>r.forEach((val,l)=>line(val,y,27,color,[94,735,860,985,1110][l],l?116:565,l?'center':'left'))
+ box(65,606,1110,64,green)
+ row([t('Game','ක්‍රීඩාව'),t('First','පළමු'),t('Best','හොඳම'),t('Tries','උත්සාහ'),t('Retries','නැවත')],649,white)
+ p.history.slice(j*13,j*13+13).forEach((h,l)=>{
+ const n=j*13+l
+ box(65,676+l*63,1110,62,l%2?white:'#e7f4ef')
+ row([(n+1)+'. '+names[n].split(' ').slice(1).join(' '),h[0].mark+'%',Math.max(...h.map(x=>x.mark))+'%',h.length,h.length-1],718+l*63,navy)
+ })
+ scoreRule().split('. ').forEach((part,i)=>line(part,1540+i*43,26,green))
+ line(`${j+1} / ${pageCount}`,1682,27)
+ }
+ images.push(atob(canvas.toDataURL('image/jpeg',.93).split(',')[1]))
+ }
+ saveGradePDF(images,cert?'Little-Entrepreneur-Certificate.pdf':'Little-Entrepreneur-Report.pdf')
+}
+const starts=[0,5,9,13,17,22,27,32,37,41,45,48,49]
 function visit(j){document.getElementById('chapter'+j)?.scrollIntoView({block:'start'})}
 function market(j){
  const p=player()
@@ -283,7 +399,7 @@ function mapView(p){
  return `<div class="farmWorld"><svg viewBox="0 0 900 330" preserveAspectRatio="none" aria-hidden="true"><rect width="900" height="330" fill="#a2ce88"/><path fill="#73b391" d="M0 0H360L0 330M900 0H570L900 330"/><path stroke="#6bb7d5" stroke-width="42" fill="none" d="M240 -20Q500 110 410 190T550 360"/><path stroke="#ffe3a2" stroke-width="28" stroke-linecap="round" fill="none" d="M150 85H745Q855 165 745 245H150"/></svg>
  ${chapters().map((label,j)=>{
  const list=h.slice(starts[j],starts[j+1]),n=list.filter(x=>x.length).length
- return button(['🏫','🌱','🏠','🚜','🏭','🚚','🛒','🐝','🏗️','🫚'][j]+'<br>'+label+'<br><small>'+(mode==='practice'?t('Practice','පුහුණුව'):j&&!h[starts[j]-1]?.length?'🔒':n+' / '+list.length)+'</small>','visit('+j+')','zone z'+j)
+ return button(['🏫','🌱','🏠','🚜','🏭','🚚','🛒','🐝','🏗️','🫚','🔐','🏆'][j]+'<br>'+label+'<br><small>'+(mode==='practice'?t('Practice','පුහුණුව'):j&&!h[starts[j]-1]?.length?'🔒':n+' / '+list.length)+'</small>','visit('+j+')','zone z'+j)
  }).join('')}</div>`
 }
 function reports(p){
@@ -299,9 +415,9 @@ function reports(p){
  rows.map((h,i)=>h.length?`<p>${titles()[starts[j]+i]} · ${h.map(x=>x.mark+'%').join(' → ')} ${best(h)<80?t(' · Practise again',' · නැවත පුහුණු වෙමු'):''}</p>`:'').join(''):t('Not started yet','තවම ආරම්භ කර නැහැ'))+'</details>'
  }).join('')+'</details>'
 }
-const chapters=()=>[t('Training Academy','පුහුණු පාසල'),t('My First Garden','මගේ පළමු ගෙවත්ත'),t('Manage Your Money','මුදල් කළමනාකරණය'),t('Harvest Season','අස්වැන්න නෙළමු'),t('Packing Factory','ඇසුරුම් කර්මාන්තශාලාව'),t('Distribution Centre','බෙදාහැරීමේ මධ්‍යස්ථානය'),t('Fresh Market','එළවළු වෙළෙඳපොළ'),t('Farm Enterprises','ගොවිපොළේ ව්‍යාපාර'),t('Industrial Zone','කර්මාන්ත කලාපය'),t('Ginger Empire','ඉඟුරු රාජධානිය')]
+const chapters=()=>[t('Training Academy','පුහුණු පාසල'),t('My First Garden','මගේ පළමු ගෙවත්ත'),t('Manage Your Money','මුදල් කළමනාකරණය'),t('Harvest Season','අස්වැන්න නෙළමු'),t('Packing Factory','ඇසුරුම් කර්මාන්තශාලාව'),t('Distribution Centre','බෙදාහැරීමේ මධ්‍යස්ථානය'),t('Fresh Market','එළවළු වෙළෙඳපොළ'),t('Farm Enterprises','ගොවිපොළේ ව්‍යාපාර'),t('Industrial Zone','කර්මාන්ත කලාපය'),t('Ginger Empire','ඉඟුරු රාජධානිය'),t('Business Challenges','ව්‍යාපාරික අභියෝග'),t('Final Championship','අවසන් ශූරතා තරගය')]
 const chapter=k=>starts.findIndex(n=>n>k)-1
-const count=k=>[5,20,8,8,12][k]||5
+const count=k=>k===48?31:[5,20,8,8,12][k]||5
 const more=()=>[
  '🛍️ '+t('Seed Shopping','බීජ මිල දී ගනිමු'),'🌱 '+t('Garden Designer','ගෙවත්ත සැලසුම් කරමු'),'➕ '+t('Addition Factory','එකතු කිරීමේ වැඩපොළ'),'🧾 '+t('Investment Calculator','වගා වියදම සොයමු'),
  '🏠 '+t('Family Budget','ගෙදර අයවැය'),'🧱 '+t('Regrouping Lab','නැවත කාණ්ඩ කරමු'),'💵 '+t('Change Counter','ඉතිරි මුදල් දෙමු'),'🏦 '+t('Savings Challenge','මුදල් ඉතිරි කරමු'),
@@ -392,7 +508,7 @@ for(const p of data.people)while(p.history.length<starts[starts.length-1])p.hist
 const player=()=>data.people[data.active]
 const practices=()=>((player()||data).practices??={})
 const round=()=>mode==='adventure'?player()?.round:demo
-const titles=()=>["🌾 "+t('Where is Mathematics?','ගොවිපොළේ ගණිතය සොයමු'),"🧠 "+t('Maths Warm-Up','මතකය අවදි කරමු'),"🔎 "+t('Operation Detective','ගණිත කර්මය සොයමු'),"🧩 "+t('Missing Number','සැඟවුණු සංඛ්‍යාව'),"⚡ "+t('Speed Calculator','වේගයෙන් ගණන් හදමු'),...more(),...factoryTitles(),...retailTitles(),...ventureNames()]
+const titles=()=>["🌾 "+t('Where is Mathematics?','ගොවිපොළේ ගණිතය සොයමු'),"🧠 "+t('Maths Warm-Up','මතකය අවදි කරමු'),"🔎 "+t('Operation Detective','ගණිත කර්මය සොයමු'),"🧩 "+t('Missing Number','සැඟවුණු සංඛ්‍යාව'),"⚡ "+t('Speed Calculator','වේගයෙන් ගණන් හදමු'),...more(),...factoryTitles(),...retailTitles(),...ventureNames(),...finaleNames()]
 const labels=()=>[t('Addition','එකතු කිරීම'),t('Subtraction','අඩු කිරීම'),t('Multiplication','ගුණ කිරීම'),t('Division','බෙදීම')]
 const spots=()=>[['🌱',t('Seedlings','පැළ')],['🥭',t('Harvest','අස්වැන්න')],['💧',t('Water tank','ජල ටැංකිය')],['📦',t('Packing shed','ඇසුරුම් මඩුව')],['🛒',t('Market','වෙළෙඳසල')]]
 function save(){
@@ -412,6 +528,7 @@ function home(){screen='home';draw()}
 function setMode(m){if(!['adventure','practice'].includes(m))return;mode=m;home()}
 function create(){screen='profile';render()}
 function task(k,i){
+ if(k>=45)return finale(k,i)
  if(k>=37)return venture(k,i)
  if(k>=27)return retail(k,i)
  if(k>=17)return factory(k,i)
@@ -440,7 +557,7 @@ function resume(k){if(mode==='practice'&&k!==undefined)demo=practices()[k];scree
 const current=()=>round().qs[round().i]
 function jump(i){round().i=i;draw()}
 function choose(v){current().choice=v;draw()}
-function type(v){if(round().k===29){const tag=document.querySelectorAll('.stall p b')[round().i];if(tag)tag.textContent=v.replace(/\D/g,'').slice(0,9)||'…'}current().input=v.replace(/[^0-9]/g,'').slice(0,9);save();const el=document.querySelector('.le .case progress');if(el)el.value=round().qs.filter(q=>ready(q,round().k)).length;const dot=document.querySelector('.le .case .leQuestions button.chosen');if(dot)dot.textContent=String(round().i+1)+(ready(current(),round().k)?' •':'');const msg=document.querySelector('.le [role=alert]');if(msg&&ready(current(),round().k))msg.remove?.()}
+function type(v){if(round().k===46){v=v.replace(/\D/g,'').slice(0,1);const digit=document.querySelector('.leLock b.active');if(digit)digit.textContent=v||'–'}if(round().k===29){const tag=document.querySelectorAll('.stall p b')[round().i];if(tag)tag.textContent=v.replace(/\D/g,'').slice(0,9)||'…'}current().input=v.replace(/[^0-9]/g,'').slice(0,9);save();const el=document.querySelector('.le .case progress');if(el)el.value=round().qs.filter(q=>ready(q,round().k)).length;const dot=document.querySelector('.le .case .leQuestions button.chosen');if(dot)dot.textContent=String(round().i+1)+(ready(current(),round().k)?' •':'');const msg=document.querySelector('.le [role=alert]');if(msg&&ready(current(),round().k))msg.remove?.()}
 function hint(){current().hint=true;draw()}
 function ready(q,k){if(q.entries?.includes(""))return false;return k===0?q.choice!==null:q.input!==''&&(k!==2||q.choice!==null)}
 function correct(q,k){return (!q.parts||q.parts.every((v,i)=>+q.entries[i]===v))&&ready(q,k)&&(k===0?q.choice===q.answer:+q.input===q.answer&&(k!==2||q.choice===q.op))}
@@ -451,7 +568,7 @@ function finish(){
  if(missing>=0){r.notice=true;return jump(missing)}
  r.done=true;r.seconds=Math.max(1,Math.round((Date.now()-r.started)/1000))
  const right=r.qs.filter(q=>correct(q,k)).length
- r.mark=100*right/r.qs.length
+ r.mark=k===48?r.qs.reduce((sum,q)=>sum+(correct(q,k)?q.points:0),0):100*right/r.qs.length
  if(mode==='adventure'){
   const p=player(),h=p.history[k],best=Math.max(0,...h.map(x=>x.mark))
   const bonus=x=>x===100?100:x>=80?50:0
@@ -460,7 +577,7 @@ function finish(){
   if(k===8&&!h.length){p.investment=r.qs[4].answer;p.cash-=p.investment}
   if(starts.includes(k+1)&&!h.length){r.coins+=500;r.xp+=300}
   p.coins+=r.coins;p.xp+=r.xp
-  h.push({mark:r.mark,seconds:r.seconds,skills:range(4).map(j=>r.qs.filter(q=>q.op===j&&correct(q,k)).length)})
+  h.push({date:new Date().toLocaleDateString("en-GB"),mark:r.mark,seconds:r.seconds,skills:range(4).map(j=>r.qs.filter(q=>q.op===j&&correct(q,k)).length)})
  }
  draw();successSound()
 }
@@ -561,11 +678,13 @@ function play(r){
  <progress value="${qs.filter(x=>ready(x,k)).length}" max="${qs.length}"></progress>
  ${k===4?'<p>'+t('Your time includes breaks. Aim for accuracy first.','ගතවන කාලයට විවේක කාලයත් ඇතුළත්. මුලින්ම නිවැරදිව පිළිතුරු දෙන්න.')+'</p>':''}
  ${k===8&&i===4&&mode==='adventure'&&!player().investment?'<p>'+t('Your first garden costs the total on this final bill. It will be paid once from your farm balance, regardless of your answers.','ඔබේ පළමු වගාවට වැය වන්නේ මේ අවසන් බිලේ එකතුවයි. පිළිතුරු කුමක් වුවත් ඒ මුදල ගොවිපොළේ ශේෂයෙන් එක් වරක් පමණක් ගෙවනවා.')+'</p>':''}
+ ${k===48?'<p class="leWeight">'+t('Question value','මෙම ප්‍රශ්නයට ලකුණු')+' · '+q.points+' / 100</p>':''}
+ ${k===46?'<div class="leLock">🔐 '+qs.map((z,j)=>'<b class="'+(j===i?'active':'')+'">'+(esc(z.input)||'–')+'</b>').join('')+'</div>':''}
  <h3>${question(q,k)}</h3>
  ${k===2?'<p>'+t('Choose the operation and enter your answer.','ගණිත කර්මය තෝරා පිළිතුර ලියන්න.')+'</p>':''}
  <div class="choices">${choices.map((s,j)=>button(s,'choose('+j+')',q.choice===j?'chosen':'')).join('')}</div>
  ${extras(q,k)}
- ${k&&!q.tickets&&![7,10,11,30,31].includes(k)?`<label>${t('Answer','පිළිතුර')} ${q.unit?unitName(q):""} <input inputmode="numeric" maxlength="9" value="${esc(q.input)}" oninput="farm.type(this.value);this.value=this.value.replace(/[^0-9]/g,'')"></label>`:''}
+ ${k&&!q.tickets&&![7,10,11,30,31].includes(k)?`<label>${t('Answer','පිළිතුර')} ${q.unit?unitName(q):""} <input inputmode="numeric" maxlength="${k===46?1:9}" value="${esc(q.input)}" oninput="farm.type(this.value);this.value=this.value.replace(/[^0-9]/g,'')"></label>`:''}
  ${difficult(q,k)?`<div>${button('💡 '+t('Hint','ඉඟියක්'),'hint()')}${q.hint?'<p>'+help(q,k)+'</p>':''}</div>`:''}
  ${r.notice&&!ready(q,k)?'<p role="alert">'+t('Complete this question before submitting.','යැවීමට පෙර මේ ප්‍රශ්නයට පිළිතුරු දෙන්න.')+'</p>':''}
  ${i?button('← '+t('Back','ආපසු'),'jump('+(i-1)+')'):''}
@@ -575,13 +694,15 @@ function play(r){
 function review(r){
  const k=r.k
  return `<div class="panel case"><strong>${titles()[k]}</strong><h2 class="leAward">${r.mark>=80?"🏆":"🌱"} ${r.mark}%</h2>
+ ${k===48?award(player()):''}
+ ${k===46?'<h3>🔓 '+t('Vault code','සේප්පුවේ රහස් අංකය')+' · '+r.qs.map(q=>q.answer).join(' ')+'</h3>':''}
  ${k===29?sign(r)+button(t('Download poster','පෝස්ටරය බාගන්න'),'poster()','go'):''}
  ${k===4?'<p>'+r.seconds+t(' seconds',' තත්පර')+'</p>':''}
  ${r.coins!==undefined?'<p>🪙 +'+r.coins+' · ⭐ +'+r.xp+' XP</p>':''}
  ${k===1?labels().map((s,j)=>'<p>'+s+' · '+r.qs.filter(q=>q.op===j&&correct(q,k)).length+'/5</p>').join(''):''}
  ${k<titles().length-1?button(t('Next game →','ඊළඟ ක්‍රීඩාව →'),'start('+(k+1)+')','go'):button(t('My farm','මගේ ගොවිපොළ'),'home()','go')}
  ${button(t('Try again','නැවත උත්සාහ කරන්න'),'start('+k+')')}
- ${r.qs.map((q,j)=>`<div class="clue"><b>${correct(q,k)?'✓':'✗'} ${j+1}. ${question(q,k)}</b><p>${t('Your answer','ඔබේ පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.choice]??spots()[q.choice][1]):(k===2?ops[q.choice]+' · ':'')+(q.offers?["A","B"][q.choice]:esc(q.input))}${q.parts?.length?' · '+q.entries.map(esc).join(' / '):''}</p><strong>${t('Answer','පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.answer]??spots()[q.answer][1]):q.offers?["A","B"][q.offers.indexOf(q.answer)]:q.unit==='million'?(si?'රුපියල් මිලියන '+fmt(q.answer):fmt(q.answer)+' million rupees'):q.unit==='Rs.'?unitName(q)+' '+fmt(q.answer):fmt(q.answer)+(q.unit?' '+unitName(q):'')}</strong><p>${workout(q,k)}</p>${k===7||k===10?columns(q,k):""}</div>`).join('')}</div>`
+ ${r.qs.map((q,j)=>`<div class="clue"><b>${correct(q,k)?'✓':'✗'} ${j+1}. ${q.points?"("+ (correct(q,k)?q.points:0)+"/"+q.points+") ":""}${question(q,k)}</b><p>${t('Your answer','ඔබේ පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.choice]??spots()[q.choice][1]):(k===2?ops[q.choice]+' · ':'')+(q.offers?["A","B"][q.choice]:esc(q.input))}${q.parts?.length?' · '+q.entries.map(esc).join(' / '):''}</p><strong>${t('Answer','පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.answer]??spots()[q.answer][1]):q.offers?["A","B"][q.offers.indexOf(q.answer)]:q.unit==='million'?(si?'රුපියල් මිලියන '+fmt(q.answer):fmt(q.answer)+' million rupees'):q.unit==='Rs.'?unitName(q)+' '+fmt(q.answer):fmt(q.answer)+(q.unit?' '+unitName(q):'')}</strong><p>${workout(q,k)}</p>${k===7||k===10?columns(q,k):""}</div>`).join('')}</div>`
 }
 function form(){
  return `<form class="panel" onsubmit="farm.profile(event)"><h2>${t('Start your farm','ඔබේ ගොවිපොළ අරඹමු')}</h2>
@@ -611,8 +732,8 @@ function hub(p){
  <path fill="#fff2c6" d="M42 56H142V105H42Z"/><path fill="#b84328" d="M99 56H142V105H99Z"/><path fill="#f27545" d="M27 61L60 24H120L153 61Z"/><path fill="#ffeec5" d="M30 61L70 24L106 61Z"/><path fill="#184b50" d="M59 105V68H82V105M110 70H132V87H110Z"/>
  ${range(5).map(j=>`<g transform="translate(${192+29*j},${123+6*(j%2)})"><ellipse rx="13" ry="6" fill="#94502f"/><path fill="#167355" d="M0 0Q-20-10-11-17Q0-17 0 0Q0-19 12-18Q17-7 0 0"/>${j<done?'<circle cy="-20" r="9" fill="#ff922d"/><circle cy="-20" r="4" fill="#fff09a"/>':''}</g>`).join('')}</svg></div></div>
  ${introduction()}
- ${p||mode==="practice"?mapView(p):""}${reports(p)}${business(p)}
- ${p?`<p>${done===titles().length?t('All ten chapters complete!','පරිච්ඡේද දහයම අවසන්!'):done>=5?t('Garden unlocked!','ගෙවත්ත සූදානම්!'):t('Finish five games at any score to earn the garden starter kit.','ඕනෑම ලකුණක් ලබා ක්‍රීඩා පහම අවසන් කළ විට ගෙවත්තට අවශ්‍ය උපකරණ කට්ටලය ලැබෙනවා.')}</p>`:''}
+ ${p||mode==="practice"?mapView(p):""}${award(p)}${reports(p)}${business(p)}
+ ${p?`<p>${done===titles().length?t('All twelve chapters complete!','පරිච්ඡේද දොළහම අවසන්!'):done>=5?t('Garden unlocked!','ගෙවත්ත සූදානම්!'):t('Finish five games at any score to earn the garden starter kit.','ඕනෑම ලකුණක් ලබා ක්‍රීඩා පහම අවසන් කළ විට ගෙවත්තට අවශ්‍ය උපකරණ කට්ටලය ලැබෙනවා.')}</p>`:''}
  ${p?.investment?'<p>'+t('Opening balance − Investment + Sales after costs = Balance','ආරම්භක මුදල − වගා වියදම + විකිණීමෙන් ලැබුණු මුදල = ශේෂය')+' · 10 000 − '+fmt(p.investment)+' + '+fmt(p.sale||0)+' = '+fmt(p.cash)+'</p>':''}
  ${mode==='adventure'&&!p?form():`<p>${mode==='adventure'?t('Coins and experience are earned for progress. Mistakes never cost business money.','ඉදිරියට යද්දී කාසි සහ අත්දැකීම් ලකුණු ලැබෙනවා. වැරදුණාට ව්‍යාපාරයේ මුදල් අඩු වෙන්නේ නැහැ.'):''}</p>
  ${active?button(t('Continue · ','ඉදිරියට · ')+titles()[round().k],'resume()','go'):''}
@@ -633,5 +754,5 @@ function view(){
  ${p?`<label>${t('Player','ක්‍රීඩකයා')} <select onchange="farm.switchTo(+this.value)">${data.people.map((x,j)=>`<option value="${j}" ${j===data.active?'selected':''}>${esc(x.name)} · ${esc(x.land)}</option>`).join('')}</select></label>`:''}${hub(p)}`:
  button('← '+t('Farm dashboard','ගොවිපොළට'),'home()')+(screen==='profile'?form():play(round()))}</div>`
 }
-return {voucher,design,poster,pickShop,tender,note,visit,crop,market,share,partial,plant,pad,money,clearCash,progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
+return {download,voucher,design,poster,pickShop,tender,note,visit,crop,market,share,partial,plant,pad,money,clearCash,progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
 })()
