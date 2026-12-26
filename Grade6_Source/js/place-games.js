@@ -279,5 +279,5 @@ function tick(){
  if(el)el.textContent=Math.max(0,Math.ceil((r.end-Date.now())/1000))
 }
 setInterval(tick,250)
-return {names,view,menu,act,slot,drop:(f,j)=>slot(f,j,true),drag:v=>dragged=v,start,finish,jump}
+return {progress:()=>({size:names().length-1,done:range(names().length-1).filter(i=>state[i+1]?.scores?.length).length}),names,view,menu,act,slot,drop:(f,j)=>slot(f,j,true),drag:v=>dragged=v,start,finish,jump}
 })()

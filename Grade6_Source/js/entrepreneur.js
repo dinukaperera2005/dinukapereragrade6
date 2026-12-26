@@ -215,5 +215,5 @@ function view(){
  ${p?`<label>${t('Player','ක්‍රීඩකයා')} <select onchange="farm.switchTo(+this.value)">${data.people.map((x,j)=>`<option value="${j}" ${j===data.active?'selected':''}>${esc(x.name)} · ${esc(x.land)}</option>`).join('')}</select></label>`:''}${hub(p)}`:
  button('← '+t('Farm dashboard','ගොවිපොළට'),'home()')+(screen==='profile'?form():play(round()))}</div>`
 }
-return {view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
+return {progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
 })()

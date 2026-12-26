@@ -263,12 +263,30 @@ function dashboard(){
     titles().map((s,i)=>'<div class="clue">'+(i<completed()?'✓ ':i>completed()?'🔒 ':'🔍 ')+(i+1)+'. '+s+'</div>').join('')+
     (game.name?btn(t('Start mission','මෙහෙයුම අරඹන්න'),'begin(0)','go'):'')+'</div>'
 }
+function progressPage(){
+ const tree=syllabus(),practice=pv.progress(),academy=farm.progress()
+ const topics={5:[practice.done+Number(completed()===total),practice.size+1],24:[academy.done,academy.size]}
+ const percentage=(a,b)=>Math.round(100*a/b)+'%'
+ const pending=t('Coming soon','ළඟදීම')
+ const modules=tree[3][1].map(id=>{
+   const ids=tree[id][1]
+   const [done,size]=ids.reduce(([a,b],n)=>[a+(topics[n]?.[0]||0),b+(topics[n]?.[1]||0)],[0,0])
+   const rows=ids.map(n=>{
+     const counts=topics[n]
+     return `<div class="progressTopic">${counts?btn(tree[n][0]+' →','go('+n+')'):`<span>${tree[n][0]}</span>`}<b>${counts?counts.join(' / ')+' · '+percentage(...counts):pending}</b></div>`
+   }).join('')
+   return `<div class="moduleProgress"><div class="progressTopic"><h3>${tree[id][0]}</h3><strong>${size?percentage(done,size):pending}</strong></div>
+   ${size?`<progress aria-label="${tree[id][0]}" value="${done}" max="${size}"></progress><p>${t(`${done} of ${size} available games completed`,`දැනට ඇති ක්‍රීඩා ${size}න් ${done}ක් අවසන් කර ඇත.`)}</p>`:''}${rows}</div>`
+ }).join('')
+ return `<h2>${t('My progress','මගේ ප්‍රගතිය')}</h2><p>${t('Each available game counts once when finished, whatever your score. Replays do not increase the percentage.','ලකුණු කීය වුණත් අවසන් කළ එක් ක්‍රීඩාවක් ගණන් ගන්නේ එක් වරක් පමණයි. නැවත ක්‍රීඩා කළත් ප්‍රතිශතය වැඩි වෙන්නේ නැහැ.')}</p>
+ <p>${t('Place Value uses this browser’s shared progress. Adventure progress is for the selected player only.','ස්ථානීය අගය සඳහා මේ බ්‍රවුසරයේ සියලු දෙනාගේ පොදු ප්‍රගතියත්, ව්‍යාපාරික ගමන සඳහා තෝරාගත් ක්‍රීඩකයාගේ ප්‍රගතියත් පෙන්වයි.')}</p>
+ <h3>${tree[3][0]}</h3>${modules}
+ ${[20,21].map(n=>`<div class="progressTopic"><h3>${tree[n][0]}</h3><span>${pending}</span></div>`).join('')}`
+}
 function catalog(){
   const path=pathLabels(),depth=page===2?3:page===0?0:page===1?0:page-2
   const crumbs='<div class="crumbs">'+path.slice(0,depth).map((s,i)=>btn(s,'go('+(i+3)+')')).join(' › ')+'</div>'
-  if(page===2)return '<h2>'+t('My progress','මගේ ප්‍රගතිය')+'</h2>'+crumbs+
-    '<div class="panel"><h3>'+gameName()+' · '+completed()+'/7</h3><progress max="7" value="'+completed()+'"></progress>'+
-    btn(t('Open','විවෘත කරන්න'),'go(6)','go')+'</div>'+(completed()===total?report():'')+pv.menu(true)
+  if(page===2)return progressPage()
   if(page===5)return crumbs+pv.menu()
   const r=game.round
   return crumbs+btn(soundOn?t('🔊 Sound on','🔊 හඬ සක්‍රියයි'):t('🔇 Sound off','🔇 හඬ අක්‍රියයි'),'toggleSound()')+(storageError?'<p>'+t('Progress cannot be saved on this device.','මෙම උපාංගයේ ප්‍රගතිය සුරැකිය නොහැක.')+'</p>':'')+

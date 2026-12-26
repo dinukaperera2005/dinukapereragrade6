@@ -450,3 +450,11 @@ nav details button {display:block;width:100%;text-align:left}
 }
 
 @media(min-width:961px){nav>details:nth-child(2) details>div,nav>details:nth-child(2)>div{width:min(225px,19vw)}}
+
+.moduleProgress {margin:18px 0;padding:18px 5%;border:1px solid #809e9e66;border-radius:22px;background:#16867408}
+.progressTopic {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0}
+.progressTopic+.progressTopic {border-top:1px solid #809e9e44}
+.progressTopic button {padding:6px 0;text-align:left;text-decoration:underline;text-underline-offset:4px}
+.progressTopic strong {font-size:1.35em}
+.moduleProgress progress {height:18px}
+.moduleProgress p {margin:6px 0 12px}
