@@ -22,7 +22,7 @@ const syllabus=()=>({
  22:[t('Module 02 · Geometry and Measurement','මොඩියුලය 02 · ජ්‍යාමිතිය සහ මිනුම්'),[26,27]],
  23:[t('Module 03 · Numbers II','මොඩියුලය 03 · සංඛ්‍යා II'),[28,29,30]],
  5:[t('01. Place Value','01. ස්ථානීය අගය')],
- 24:[t('02. Numbers and Arithmetic Operations','02. සංඛ්‍යා සහ ගණිත කර්ම')],
+ 24:[t('02. Numbers and Mathematical Operations','02. සංඛ්‍යා සහ ගණිත කර්ම')],
  25:[t('03. Number Line','03. සංඛ්‍යා රේඛාව')],
  26:[t('01. Angles','01. කෝණ')],
  27:[t('02. Time','02. කාලය')],
@@ -39,6 +39,7 @@ function coursePage(){
  const tree=syllabus(),ids=coursePath(),[name,children]=tree[page||1]
  const crumbs=ids.slice(1).map(n=>btn(tree[n][0],'go('+n+')')).join(' › ')
  const head=crumbs?'<div class="crumbs">'+crumbs+'</div>':''
+ if(page===24)return head+farm.view()
  if(!children?.length)return head+'<div class="panel"><h2>'+name+'</h2><p>'+t('Will be available soon!','ළඟදීම ලබා ගත හැකියි!')+'</p></div>'
  return head+children.map((n,i)=>`<article><div class="tile"><b>0${i+1}</b></div><div><strong>${name}</strong><h3>${tree[n][0]}</h3></div>${btn(t('Open','විවෘත කරන්න')+' →','go('+n+')')}</article>`).join('')
 }

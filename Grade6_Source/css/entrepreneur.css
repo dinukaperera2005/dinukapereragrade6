@@ -1,0 +1,18 @@
+.le {overflow-wrap:anywhere}
+.le label {display:block;margin:16px auto}
+.le select {padding:9px;font:inherit;max-width:96%;border-radius:12px}
+.leSteps,.leMap {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:18px 0}
+.leSteps button {border:1px solid #80ac9e;padding:9px 13px}
+.le .leSteps button.chosen {background:#ffcb65!important;color:#163549}
+.leMap {background:linear-gradient(115deg,#123e42,#15624e);border-radius:24px;padding:28px;color:white;justify-content:space-between;overflow:hidden}
+.leMap strong,.leMap b {color:#ffdc82}
+.leMap p {color:white;margin:10px 0}
+.leScene {font-size:clamp(32px,5vw,64px);text-align:right;line-height:1.35;border-bottom:8px solid #98c970}
+.le progress {margin:18px auto}
+.le .case h3 {line-height:1.6}
+.le .case .leSteps {justify-content:center}
+.le .panel input {max-width:95%}
+.le article {overflow-wrap:anywhere}
+.le .case .choices:empty {display:none}
+
+.leScene{width:min(360px,100%);line-height:0;border:0}.leScene svg{border-radius:18px}.leMap>div{max-width:100%}
