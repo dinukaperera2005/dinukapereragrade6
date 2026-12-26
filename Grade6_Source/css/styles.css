@@ -449,3 +449,5 @@ nav details button {display:block;width:100%;text-align:left}
  header nav>details>div {left:0!important;right:auto;width:100%;max-height:55vh;overflow:auto;transform:none!important}
  nav details details>div {position:static;width:100%;box-shadow:none;padding-left:20px}
 }
+
+@media(min-width:961px){nav>details:nth-child(2) details>div,nav>details:nth-child(2)>div{width:min(225px,19vw)}}

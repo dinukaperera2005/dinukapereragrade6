@@ -24,7 +24,7 @@ function topMenu(labels){
  const games=pv.names().map(([,name],i)=>link(i+6,(i+1)+'. '+name)).join('')
  const about=t('About us','අප ගැන'),times=t('Class timetable','පන්ති කාලසටහන')
  return link(0,labels[0])+branch(labels[1],link(1,t('All activities','සියලු ක්‍රියාකාරකම්'))+
- branch(term,link(3,term)+link(4,mod)+link(5,lesson),page>=3&&page<18),page===1||page>=3&&page<18)+
+ branch(term,branch(mod,link(5,lesson),page>=4&&page<18),page>=3&&page<18),page===1||page>=3&&page<18)+
  branch(t('Games','ක්‍රීඩා'),link(5,t('All games','සියලු ක්‍රීඩා'))+games,page>=6&&page<18)+
  link(2,labels[2])+branch(about,link(18,t('About us','අප ගැන'))+link(19,times),page>=18)
 }
