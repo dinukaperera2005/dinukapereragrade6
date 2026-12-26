@@ -422,3 +422,12 @@ mark {background:#ffcc62;color:#112d3d;border-radius:6px;padding:0 3px}
 @media(max-width:450px){.pvSlots{gap:2px}.pvSlots button{border-radius:6px}.pvBill{font-size:.85em}.pvClues{grid-template-columns:1fr}.pvClues span{min-height:0;padding:5px}}
 
 .pvSlots span {flex:1;max-width:58px;font-size:1.3em;border-bottom:2px solid #719ca3}
+
+.route,.gameBar {display:flex;align-items:center;gap:8px;margin:20px 0;flex-wrap:wrap}
+.route button {padding:8px 5px;text-decoration:underline;text-underline-offset:4px}
+.route span {opacity:.65}
+.route b {padding:7px 10px;border-radius:10px;background:#d9f2e8;color:#115648}
+.gameBar {background:#133e46;padding:10px;border-radius:16px;justify-content:space-between}
+.gameBar button,.gameBar button:hover {background:#ffcb62!important;color:#102f44}
+.gameBar select {font:inherit;max-width:100%;padding:10px;border-radius:10px;color:#14343a;background:white}
+@media(max-width:620px){.gameBar>*{width:100%}.route{font-size:.87em;gap:4px}header nav{flex-wrap:wrap}}

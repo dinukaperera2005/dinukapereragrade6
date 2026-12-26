@@ -267,5 +267,5 @@ function tick(){
  if(el)el.textContent=Math.max(0,Math.ceil((r.end-Date.now())/1000))
 }
 setInterval(tick,250)
-return {view,menu,act,slot,drop:(f,j)=>slot(f,j,true),drag:v=>dragged=v,start,finish,jump}
+return {names,view,menu,act,slot,drop:(f,j)=>slot(f,j,true),drag:v=>dragged=v,start,finish,jump}
 })()
