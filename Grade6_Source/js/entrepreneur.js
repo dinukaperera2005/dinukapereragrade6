@@ -21,7 +21,7 @@ function profile(e){
 }
 function switchTo(n){data.active=n;mode='adventure';demo=null;screen='home';draw()}
 function home(){screen='home';draw()}
-function setMode(m){mode=m;demo=null;home()}
+function setMode(m){if(!['adventure','practice'].includes(m))return;mode=m;demo=null;home()}
 function create(){screen='profile';render()}
 function task(k,i){
  const op=i%4
@@ -156,8 +156,6 @@ function play(r){
  ${r.notice&&!ready(q,k)?'<p role="alert">'+t('Complete this question before submitting.','යැවීමට පෙර මේ ප්‍රශ්නයට පිළිතුරු දෙන්න.')+'</p>':''}
  ${i?button('← '+t('Back','ආපසු'),'jump('+(i-1)+')'):''}
  ${i<qs.length-1?button(t('Next →','ඊළඟ →'),'jump('+(i+1)+')','go'):button(t('Submit all answers','සියලු පිළිතුරු යවන්න'),'finish()','go')}
- ${mode==='teacher'?button(t('Show working','විසඳුම බලන්න'),'show()'):''}
- ${q.reveal?'<p>'+workout(q,k)+'</p>':''}
  <div class="leSteps">${qs.map((z,j)=>button(String(j+1)+(ready(z,k)?' •':''),'jump('+j+')',i===j?'chosen':'')).join('')}</div></div>`
 }
 function review(r){
@@ -170,7 +168,6 @@ function review(r){
  ${button(t('Try again','නැවත උත්සාහ කරන්න'),'start('+k+')')}
  ${r.qs.map((q,j)=>`<div class="clue"><b>${correct(q,k)?'✓':'✗'} ${j+1}. ${question(q,k)}</b><p>${t('Your answer','ඔබේ පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.choice]??spots()[q.choice][1]):(k===2?ops[q.choice]+' · ':'')+esc(q.input)}</p><strong>${t('Answer','පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.answer]??spots()[q.answer][1]):fmt(q.answer)}</strong><p>${workout(q,k)}</p></div>`).join('')}</div>`
 }
-function show(){current().reveal=true;render()}
 function form(){
  return `<form class="panel" onsubmit="farm.profile(event)"><h2>${t('Start your farm','ඔබේ ගොවිපොළ අරඹමු')}</h2>
  <p>${t('Saved in this browser only.','මෙම බ්‍රවුසරයේ පමණක් සුරැකේ.')}</p>
@@ -203,9 +200,9 @@ function view(){
  const p=player()
  return `<div class="le"><h2>🌱 ${t('Little Entrepreneur','පුංචි ව්‍යවසායකයා')}</h2>
  ${error?'<p>'+t('Saving unavailable','සුරැකීමට නොහැකියි')+'</p>':''}
- ${screen==='home'?`<div class="leSteps">${['adventure','practice','teacher'].map((m,i)=>button([t('Adventure','ව්‍යාපාරික ගමන'),t('Practice','පුහුණුව'),t('Teacher','ගුරු භාවිතය')][i],"setMode('"+m+"')",mode===m?'chosen':'')).join('')}</div>
+ ${screen==='home'?`<div class="leSteps">${['adventure','practice'].map((m,i)=>button([t('Adventure','ව්‍යාපාරික ගමන'),t('Practice','පුහුණුව')][i],"setMode('"+m+"')",mode===m?'chosen':'')).join('')}</div>
  ${p?`<label>${t('Player','ක්‍රීඩකයා')} <select onchange="farm.switchTo(+this.value)">${data.people.map((x,j)=>`<option value="${j}" ${j===data.active?'selected':''}>${esc(x.name)} · ${esc(x.land)}</option>`).join('')}</select></label>`:''}${hub(p)}`:
  button('← '+t('Farm dashboard','ගොවිපොළට'),'home()')+(screen==='profile'?form():play(round()))}</div>`
 }
-return {view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,show,draft}
+return {view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
 })()
