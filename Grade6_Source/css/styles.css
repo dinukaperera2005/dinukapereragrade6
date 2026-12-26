@@ -1,0 +1,292 @@
+@import url('https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;700;800&family=Nunito:wght@500;700;800;900&display=swap');
+
+  
+* {
+  box-sizing:border-box
+}
+body {
+  margin:0;
+  background:#faf9f4;
+  color:#172f42;
+  font:700 17px Nunito,'Abhaya Libre',sans-serif
+}
+body:lang(si) {
+  font:700 20px 'Abhaya Libre',Nunito,sans-serif
+}
+header {
+  background:white;
+  border-bottom:1px solid #e5e6df
+}
+header>div,main,footer {
+  width:min(1100px,92%);
+  margin:auto
+}
+header>div,nav,.row,section,.digits,article {
+  display:flex;
+  align-items:center;
+  gap:14px
+}
+header>div,.row,footer {
+  justify-content:space-between
+}
+header>div {
+  min-height:86px
+}
+.logo {
+  font:900 20px Nunito,Arial;
+  letter-spacing:-.6px
+}
+.logo i {
+  float:left;
+  background:#163e44;
+  color:#fff;
+  border-radius:14px;
+  padding:10px;
+  margin-right:10px;
+  letter-spacing:-2px
+}
+.logo small {
+  display:block;
+  color:#197668;
+  font:700 15px 'Abhaya Libre',serif;
+  letter-spacing:0
+}
+button {
+  border:none;
+  background:none;
+  font:inherit;
+  color:inherit;
+  cursor:pointer;
+  border-radius:12px;
+  padding:11px 17px;
+  transition:.18s
+}
+button:hover {
+  transform:translateY(-2px);
+  background:#edf4ef
+}
+nav .on {
+  background:#e3f4eb;
+  color:#106655
+}
+.switch {
+  background:#f1f2ee;
+  padding:4px;
+  border-radius:14px
+}
+.switch button {
+  font:800 15px Nunito,'Abhaya Libre';
+  padding:7px 12px
+}
+.switch .on {
+  background:white;
+  box-shadow:0 2px 5px #2233
+}
+
+section {
+  margin:32px 0;
+  background:#ddf3ee;
+  position:relative;
+  overflow:hidden;
+  border-radius:28px;
+  padding:40px 5%;
+  min-height:286px
+}
+section img {
+  position:absolute;
+  right:0;
+  bottom:0;
+  height:100%;
+  max-width:64%
+}
+section div {
+  position:relative
+}
+strong {
+  font-size:.81em;
+  letter-spacing:1.4px;
+  color:#106858
+}
+h1,h2,h3,p {
+  margin:0
+}
+h1 {
+  font-size:clamp(34px,5vw,60px);
+  letter-spacing:-2px;
+  font-weight:900;
+  margin:7px 0
+}
+h1:lang(si) {
+  letter-spacing:0;
+  font-size:clamp(32px,4vw,49px)
+}
+p {
+  color:#506773
+}
+.go {
+  margin-top:23px;
+  background:#ffbc44;
+  color:#172e3b;
+  font-weight:900;
+  padding:13px 24px;
+  box-shadow:0 4px #e09629
+}
+.go:hover {
+  background:#ffcb62
+}
+h2 {
+  font-size:1.55em
+}
+article,.panel {
+  background:white;
+  border:1px solid #e0e4df;
+  border-radius:22px;
+  padding:24px;
+  margin:18px 0;
+  box-shadow:0 4px #182d3807
+}
+article {
+  gap:22px
+}
+article button {
+  margin-left:auto;
+  background:#14695e;
+  color:white
+}
+article button:hover {
+  background:#114d47
+}
+.tile {
+  background:#ffefd0;
+  border-radius:18px;
+  width:96px;
+  height:88px;
+  display:grid;
+  place-items:center
+}
+.tile b {
+  color:white;
+  background:#e58439;
+  transform:rotate(-10deg);
+  font:900 32px Nunito,Arial;
+  border-radius:10px;
+  padding:3px 12px;
+  box-shadow:0 5px #b95c29
+}
+h3 {
+  font-size:1.4em;
+  margin:4px 0
+}
+footer {
+  display:flex;
+  color:#587078;
+  margin-top:42px;
+  padding:22px 0;
+  border-top:1px solid #dfe3dd;
+  font-size:.87em
+}
+.panel {
+  text-align:center;
+  padding:36px 4%
+}
+.digits {
+  justify-content:center;
+  margin:25px auto
+}
+.digits div {
+  width:19%;
+  max-width:142px;
+  background:#eff7f4;
+  border-radius:16px;
+  padding:12px 1px;
+  font-size:.87em
+}
+.digits button {
+  display:block;
+  margin:auto;
+  font:700 24px Arial;
+  color:teal
+}
+.digits b {
+  font:900 45px Nunito,Arial;
+  display:block
+}
+.panel p {
+  margin:14px 0
+}
+progress {
+  accent-color:teal;
+  width:100%
+}
+main {
+  padding-top:1px
+}
+.back {
+  margin-top:18px
+}
+
+@media(max-width:800px) {
+  header>div {
+  flex-wrap:wrap;
+  padding:14px 0;
+  gap:8px
+}
+nav {
+  order:3;
+  width:100%;
+  justify-content:center;
+  gap:1px
+}
+nav button {
+  padding:8px;
+  font-size:.9em
+}
+section {
+  padding:24px 6% 155px;
+  margin:18px 0
+}
+section img {
+  height:180px;
+  max-width:100%
+}
+article {
+  flex-wrap:wrap;
+  padding:16px;
+  gap:10px
+}
+article button {
+  width:100%
+}
+.tile {
+  width:56px;
+  height:62px
+}
+article div:nth-child(2) {
+  flex:1;
+  font-size:.85em
+}
+.digits {
+  gap:4px
+}
+.digits div {
+  font-size:.69em;
+  flex:1
+}
+.digits button {
+  padding:10px
+}
+.logo {
+  font-size:16px
+}
+.switch button {
+  padding:7px
+}
+footer {
+  flex-wrap:wrap;
+  gap:10px
+}
+.row {
+  font-size:.86em
+}
+
+}
