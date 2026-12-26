@@ -15,16 +15,70 @@ const units = ['','one','two','three','four','five','six','seven','eight','nine'
 const su = ['','එක','දෙක','තුන','හතර','පහ','හය','හත','අට','නවය']
 const st = ['','එක්දහස්','දෙදහස්','තුන්දහස්','හාරදහස්','පන්දහස්','හයදහස්','හත්දහස්','අටදහස්','නවදහස්']
 const sh = ['','එක්සිය','දෙසිය','තුන්සිය','හාරසිය','පන්සිය','හයසිය','හත්සිය','අටසිය','නවසිය']
+const total=7
+// The reading exercises use groups with hundreds and units, including zero groups.
+function bigWords(n){
+  const groups=[1e9,1e6,1000,1].map(scale=>Math.floor(n/scale)%1000)
+  const names=['billion','million','thousand','']
+  return groups.map((g,i)=>{
+    if(!g)return ''
+    const h=Math.floor(g/100), u=g%10
+    const en=[h?units[h]+' hundred':'',units[u],names[i]].filter(Boolean).join(' ')
+    const value=[sh[h],su[u]].filter(Boolean).join(' ')
+    const sinhala=i===2?st[g]:i===3?value:(i?'මිලියන ':'බිලියන ')+value+'යි'
+    return t(en,sinhala)
+  }).filter(Boolean).join(' ')
+}
+function reading(m,i){
+  const digit=()=>rand(1,9)
+  const group=()=>digit()*100+digit()
+  const top=i<2?digit():group()
+  const million=m===5?top:i===1?0:i===4?group():digit()
+  const thousand=i===2?0:digit()
+  const end=i===0?digit():group()
+  const n=(m===6?top*1e9:0)+million*1e6+thousand*1000+end
+  const other=d=>d%9+1
+  const options=[n,n+other(end%10)-end%10,n+(other(thousand)-thousand)*1000,
+    n+(other(top%10)-top%10)*(m===6?1e9:1e6)]
+  return {n,answer:n,options:shuffle(options)}
+}
+let soundOn=true, audioContext
+try {soundOn=localStorage.getItem('dp.passSound')!=='off'} catch {}
+function toggleSound(){
+  soundOn=!soundOn
+  try {localStorage.setItem('dp.passSound',soundOn?'on':'off')}catch{}
+  render()
+}
+function successSound(){
+  if(!soundOn)return
+  try {
+    audioContext ||= new (window.AudioContext||window.webkitAudioContext)()
+    const ctx=audioContext
+    ctx.resume().catch(()=>{})
+    // Short rising bubble sound, triggered by the submit gesture.
+    for(const delay of [0,.13]){
+      const start=ctx.currentTime+delay, osc=ctx.createOscillator(), gain=ctx.createGain()
+      osc.frequency.setValueAtTime(delay?580:380,start)
+      osc.frequency.exponentialRampToValueAtTime(delay?1230:850,start+.085)
+      gain.gain.setValueAtTime(0,start)
+      gain.gain.linearRampToValueAtTime(.085,start+.009)
+      gain.gain.exponentialRampToValueAtTime(.0001,start+.26)
+      osc.connect(gain).connect(ctx.destination)
+      osc.start(start);osc.stop(start+.28)
+    }
+  }catch{}
+}
 function words(n){
   const a=Math.floor(n/1000), b=Math.floor(n/100)%10, c=n%10
-  return t(units[a]+' thousand '+(b?units[b]+' hundred ':'')+'and '+units[c],
+  return t(units[a]+' thousand '+(b?units[b]+' hundred ':'')+units[c],
     [st[a],sh[b],su[c]].filter(Boolean).join(' '))
 }
 const titles = () => [
   t('Hidden numbers','සැඟවුණු සංඛ්‍යා'),t('Groups & number names','ඉලක්කම් කාණ්ඩ හා සංඛ්‍යා නාම'),
   t('Decode the clues','ඉඟි කියවමු'),t('Digit values','ඉලක්කමකින් නිරූපිත අගය'),
-  t('Greatest & smallest','විශාලතම හා කුඩාම සංඛ්‍යා')]
+  t('Greatest & smallest','විශාලතම හා කුඩාම සංඛ්‍යා'), t('Reading millions','මිලියන සහිත සංඛ්‍යා කියවමු'), t('Reading billions','බිලියන සහිත සංඛ්‍යා කියවමු')]
 function generate(m){
+  if(m>=5)return range(5).map(i=>reading(m,i))
   const used=new Set()
   return range(5).map(i=>{
     let n
@@ -69,10 +123,11 @@ function generate(m){
   })
 }
 function fresh(){
-  return {name:'',history:range(5).map(()=>[]),round:null,date:''}
+  return {name:'',history:range(total).map(()=>[]),round:null,date:''}
 }
 let game=fresh(), storageError=false
 try { game=JSON.parse(localStorage.getItem(key))||fresh() } catch {storageError=true}
+while(game.history.length<total)game.history.push([])
 const passed = () => game.history.filter(h=>h.includes(100)).length
 function save(){
   try {localStorage.setItem(key,JSON.stringify(game)); storageError=false}
@@ -80,7 +135,7 @@ function save(){
 }
 function update(){save();render()}
 function begin(m){
-  if(m!==passed()||m>=5||game.round&&!game.round.done)return
+  if(m!==passed()||m>=total||game.round&&!game.round.done)return
   const previous=game.round
   let questions=generate(m)
   if(previous?.m===m){
@@ -122,7 +177,8 @@ function submitMission(){
   r.done=true
   r.score=r.questions.reduce((s,q,i)=>s+20*(r.answers[i]===q.answer),0)
   game.history[r.m].push(r.score)
-  if(passed()===5)game.date=new Date().toLocaleDateString('en-GB')
+  if(r.score===100)successSound()
+  if(passed()===total)game.date=new Date().toLocaleDateString('en-GB')
   update()
 }
 function results(){
@@ -145,6 +201,7 @@ function restart(){
   }
 }
 function questionText(q,m){
+  if(m>=5)return fmt(q.n)
   if(!m)return t('Find ','සොයන්න — ')+fmt(q.answer)
   if(m===1)return q.options.includes(q.n)?t('Choose the name of ','වචනයෙන් ලියූ විට — ')+fmt(q.n):
     t('Group the digits in threes from the right — ','දකුණේ සිට ඉලක්කම් තුන බැගින් වෙන් කරන්න — ')+q.n
@@ -157,7 +214,7 @@ function questionText(q,m){
   return q.greatest?t('Select the greatest number.','විශාලතම සංඛ්‍යාව තෝරන්න.'):t('Select the smallest number.','කුඩාම සංඛ්‍යාව තෝරන්න.')
 }
 function showValue(v,m){
-  return m===1&&typeof v==='number'?words(v):typeof v==='string'&&v.includes(' ')?v:fmt(v)
+  return m>=5?bigWords(v):m===1&&typeof v==='number'?words(v):typeof v==='string'&&v.includes(' ')?v:fmt(v)
 }
 function grid(q,selected,start){
   return '<div class="puzzle">'+q.cells.map((v,j)=>v===null?'<i></i>':
@@ -170,7 +227,7 @@ function play(r){
     '<div class="choices">'+q.options.map((v,k)=>btn(showValue(v,m),'answer(game.round.questions['+i+'].options['+k+'])',v===a[i]?'chosen':'')).join('')+'</div>'
   return '<div class="panel case"><strong>'+titles()[m]+' · '+t('Attempt ','උත්සාහය ')+(game.history[m].length+1)+'</strong>'+
     '<div class="steps">'+range(5).map(j=>btn((j+1)+(a[j]===null?'':' •'),'jump('+j+')',i===j?'chosen':'')).join('')+'</div>'+
-    '<h3>'+questionText(q,m)+'</h3>'+controls+'<div>'+
+    (m>=5?'<p>'+t('Choose the correct number name.','මෙම සංඛ්‍යාව නිවැරදිව කියවෙන ආකාරය තෝරන්න.')+'</p>':'')+'<h3>'+questionText(q,m)+'</h3>'+controls+'<div>'+
     (i?btn('← '+t('Back','ආපසු'),'jump('+(i-1)+')'):'')+
     (i<4?btn(t('Next','ඊළඟ')+' →','jump('+(i+1)+')','go'):'')+
     (!a.includes(null)?btn(t('Submit all 5','පිළිතුරු 5ම යවන්න'),'submitMission()','go'):
@@ -178,6 +235,7 @@ function play(r){
     '</div><p>'+t('You can change any answer before submitting.','යැවීමට පෙර ඕනෑම පිළිතුරක් වෙනස් කළ හැකියි.')+'</p></div>'
 }
 function explanation(q,m){
+  if(m>=5)return [1e9,1e6,1e3,1].map(k=>Math.floor(q.n/k)%1000*k).filter(Boolean).map(fmt).join(' + ')
   if(!m)return t('Row, column','පේළිය, තීරුව')+' · '+[q.path[0],q.path.at(-1)].map(j=>'('+(Math.floor(j/12)+1)+', '+(j%12+1)+')').join(' → ')
   if(m===3)return q.digit+' × '+fmt(10**q.power)+' = '+fmt(q.answer)
   if(m===4)return [...q.options].sort((a,b)=>a-b).map(fmt).join(' < ')
@@ -190,11 +248,11 @@ function review(r){
     r.questions.map((q,i)=>'<div class="clue"><b>'+(q.answer===r.answers[i]?'✓ ':'✗ ')+(i+1)+'. '+questionText(q,r.m)+'</b><p>'+
       t('Your answer','ඔබේ පිළිතුර')+' · '+showValue(r.answers[i],r.m)+'</p><strong>'+
       t('Correct answer','නිවැරදි පිළිතුර')+' · '+showValue(q.answer,r.m)+'</strong><p>'+explanation(q,r.m)+'</p></div>').join('')+
-    (passed()<5?btn(r.score===100?t('Next mission →','ඊළඟ මෙහෙයුම →'):t('Retry with new numbers','අලුත් සංඛ්‍යා සමඟ නැවත උත්සාහ කරන්න'),'begin('+passed()+')','go'):'')+'</div>'
+    (passed()<total?btn(r.score===100?t('Next mission →','ඊළඟ මෙහෙයුම →'):t('Retry with new numbers','අලුත් සංඛ්‍යා සමඟ නැවත උත්සාහ කරන්න'),'begin('+passed()+')','go'):'')+'</div>'
 }
 function dashboard(){
-  return '<div class="panel"><h2>🔎 '+gameName()+'</h2><p>'+t('Five missions. Score 5/5 to unlock each next mission. Answers appear only after submission.','මෙහෙයුම් පහකි. ඊළඟ මෙහෙයුම සඳහා පිළිතුරු පහම නිවැරදි විය යුතුය. නිවැරදි පිළිතුරු පෙන්වන්නේ යැවූ පසුවයි.')+'</p>'+
-    (game.name?'':'<form onsubmit="register(event)"><label>'+t('Your first name or nickname','ඔබේ නම හෝ කෙටි නම')+' <input id="student" maxlength="40" pattern=".*\\S.*" required></label> <button class="go">'+t('Join the case','අරඹමු')+'</button></form>')+
+  return '<div class="panel"><h2>🔎 '+gameName()+'</h2><p>'+t('Seven missions. Score 5/5 to unlock each next mission. Answers appear only after submission.','මෙහෙයුම් හතකි. ඊළඟ මෙහෙයුම සඳහා පිළිතුරු පහම නිවැරදි විය යුතුය. නිවැරදි පිළිතුරු පෙන්වන්නේ යැවූ පසුවයි.')+'</p>'+
+    (game.name?'':'<form onsubmit="register(event)"><label>'+t('Your full name','ඔබේ සම්පූර්ණ නම')+' <input id="student" maxlength="150" pattern=".*\\S.*" required></label> <button class="go">'+t('Join the case','අරඹමු')+'</button></form>')+
     titles().map((s,i)=>'<div class="clue">'+(i<passed()?'✓ ':i>passed()?'🔒 ':'🔍 ')+(i+1)+'. '+s+'</div>').join('')+
     (game.name?btn(t('Start mission','මෙහෙයුම අරඹන්න'),'begin(0)','go'):'')+'</div>'
 }
@@ -202,59 +260,100 @@ function catalog(){
   const path=pathLabels(),depth=page===2?3:page===0?0:page===1?0:page-2
   const crumbs='<div class="crumbs">'+path.slice(0,depth).map((s,i)=>btn(s,'go('+(i+3)+')')).join(' › ')+'</div>'
   if(page===2)return '<h2>'+t('My progress','මගේ ප්‍රගතිය')+'</h2>'+crumbs+
-    '<div class="panel"><h3>'+gameName()+' · '+passed()+'/5</h3><progress max="5" value="'+passed()+'"></progress>'+
-    btn(t('Open','විවෘත කරන්න'),'go(5)','go')+'</div>'+(passed()===5?report():'')
+    '<div class="panel"><h3>'+gameName()+' · '+passed()+'/7</h3><progress max="7" value="'+passed()+'"></progress>'+
+    btn(t('Open','විවෘත කරන්න'),'go(5)','go')+'</div>'+(passed()===total?report():'')
   if(depth<3)return crumbs+'<article><div class="tile"><b>01</b></div><div><strong>'+t('GRADE 6','6 ශ්‍රේණිය')+'</strong><h3>'+path[depth]+'</h3></div>'+btn(t('Open','විවෘත කරන්න')+' →','go('+(depth+3)+')')+'</article>'
   const r=game.round
-  return crumbs+(storageError?'<p>'+t('Progress cannot be saved on this device.','මෙම උපාංගයේ ප්‍රගතිය සුරැකිය නොහැක.')+'</p>':'')+
-    (!r?dashboard():'<div class="row"><strong>🔎 '+esc(game.name)+'</strong>'+t('Mission ','මෙහෙයුම ')+(r.m+1)+'/5</div>'+
-    (!r.done?play(r):(passed()===5?report():'')+review(r)))
+  return crumbs+btn(soundOn?t('🔊 Sound on','🔊 හඬ සක්‍රියයි'):t('🔇 Sound off','🔇 හඬ අක්‍රියයි'),'toggleSound()')+(storageError?'<p>'+t('Progress cannot be saved on this device.','මෙම උපාංගයේ ප්‍රගතිය සුරැකිය නොහැක.')+'</p>':'')+
+    (!r?dashboard():'<div class="row"><strong>🔎 '+esc(game.name)+'</strong>'+t('Mission ','මෙහෙයුම ')+(r.m+1)+'/7</div>'+
+    (!r.done?play(r):(passed()===total?report():'')+review(r)))
 }
-function reportLines(){
-  const s=results()
-  const lines=[
-    'Dinuka Perera   •   Mathematics   |   ගණිතයේ නියත A',
-    t('Grade 6  /  First Term  /  Module 01  /  Place Value','6 ශ්‍රේණිය  /  පළමු වාරය  /  මොඩියුලය 01  /  ස්ථානීය අගය'),
-    gameName()+'   ·   '+game.date, game.name,
-    s.mark+' / 100     '+'★'.repeat(s.stars)+'☆'.repeat(5-s.stars),
-    t('Attempts','උත්සාහ')+' '+s.count+'     '+t('Retries','නැවත උත්සාහ')+' '+(s.count-5),
-    t('First attempts','පළමු උත්සාහ')+' '+s.first+'%   ·   '+t('All attempts','සියලු උත්සාහ')+' '+s.overall.toFixed(2)+'%',
-    t('Mastery 100%   ·   5 of 5 missions complete','ප්‍රවීණතාව 100%   ·   මෙහෙයුම් 5ම සම්පූර්ණයි'),
-    t('Mark = 50% first average + 30% overall average + 20% mastery','ලකුණ = පළමු සාමාන්‍යයෙන් 50% + මුළු සාමාන්‍යයෙන් 30% + ප්‍රවීණතාවෙන් 20%'),
-    t('Scores in attempt order','උත්සාහ කළ පිළිවෙළට ලකුණු')]
-  game.history.forEach((h,i)=>{
-    lines.push((i+1)+'. '+titles()[i]+'   ·   '+t('Retries','නැවත උත්සාහ')+' '+(h.length-1))
-    for(let j=0;j<h.length;j+=9)lines.push('   '+h.slice(j,j+9).map(x=>x+'%').join('  →  '))
-  })
-  const weak=game.history.findIndex(h=>h[0]===Math.min(...game.history.map(a=>a[0])))
-  lines.push(s.first===100?t('Perfect on every first attempt!','පළමු උත්සාහ සියල්ලම නිවැරදියි!'):
-    t('Practise next — ','තව පුහුණු වෙමු — ')+titles()[weak])
-  return lines
+function cardData(){
+  const s=results(),weak=game.history.findIndex(h=>h[0]===Math.min(...game.history.map(a=>a[0])))
+  return {
+    heading:t('Mathematics progress report','ගණිතය • ප්‍රගති වාර්තාව'),
+    subject:t('Grade 6   /   First Term   /   Module 01   /   Place Value','6 ශ්‍රේණිය   /   පළමු වාරය   /   මොඩියුලය 01   /   ස්ථානීය අගය'),
+    label:t('Final score','අවසන් ලකුණු'),mark:s.mark+' / 100',stars:'★'.repeat(s.stars)+'☆'.repeat(5-s.stars),
+    message:t('Well done! You mastered all seven missions.','බොහොම හොඳයි! ඔයා මෙහෙයුම් හතම සාර්ථකව අවසන් කළා.'),
+    stats:[[t('Total attempts','මුළු උත්සාහ ගණන'),s.count],[t('Retries','නැවත උත්සාහ කළ වාර ගණන'),s.count-total],
+      [t('First attempt average','පළමු උත්සාහවල සාමාන්‍යය'),+s.first.toFixed(2)+'%'],
+      [t('Overall average','සියලු උත්සාහවල සාමාන්‍යය'),+s.overall.toFixed(2)+'%']],
+    headers:[t('Mission','මෙහෙයුම'),t('Scores in order','ලකුණු ලැබුණු පිළිවෙළ'),t('Retries','නැවත උත්සාහ')],
+    advice:s.first===100?t('Every answer was correct on your first try!','ඔයා පළමු උත්සාහයේදීම හැම ප්‍රශ්නයකටම නිවැරදිව පිළිතුරු දුන්නා!'):
+      t('For extra practice, revisit ','තව ටිකක් පුහුණු වෙන්න මේ මෙහෙයුම නැවත කර බලන්න — ')+titles()[weak],
+    rule:t('Score = 50% of the first attempt average + 30% of the overall average + 20 points for completion.',
+      'අවසන් ලකුණට පළමු උත්සාහවල සාමාන්‍යයෙන් 50%ක් සහ සියලු උත්සාහවල සාමාන්‍යයෙන් 30%ක් එකතු කරනවා. මෙහෙයුම් හතම සම්පූර්ණ කළ නිසා තවත් ලකුණු 20ක් ලැබෙනවා.')
+  }
+}
+function editName(){
+  const n=window.prompt(t('Full name for your report','වාර්තාවේ සඳහන් කළ යුතු සම්පූර්ණ නම'),game.name)
+  if(n?.trim()&&n.trim().length<=150){game.name=n.trim();update()}
 }
 function report(){
-  return '<div class="panel certificate">'+reportLines().map((s,i)=>i===4?'<h2>'+esc(s)+'</h2>':'<p>'+esc(s)+'</p>').join('')+
-    btn(t('Download PDF','PDF බාගත කරන්න'),'downloadCard()','go')+
-    btn(t('Play again','නැවත කරමු'),'restart()')+'</div>'
+  const d=cardData()
+  return `<div class="record">
+    <div class="award"><div><b>Dinuka Perera Mathematics</b>
+      <h2>${d.heading}</h2><div>${d.subject}</div><h3>${esc(game.name)}</h3>${game.date}</div>
+      <div class="medal">${d.label}<div>${d.mark}</div><span>${d.stars}</span></div></div>
+    <h3>${d.message}</h3>
+    <div class="metrics">${d.stats.map(([a,b])=>'<div><b>'+b+'</b>'+a+'</div>').join('')}</div>
+    <table><thead><tr>${d.headers.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>
+    ${game.history.map((h,i)=>'<tr><td>'+titles()[i]+'</td><td>'+h.map(x=>'<span class="'+(x===100?'win':'try')+'">'+x+'%</span>').join(' ')+'</td><td>'+(h.length-1)+'</td></tr>').join('')}
+    </tbody></table>
+    <p><b>${d.advice}</b></p><p>${d.rule}</p>
+    ${btn(t('Download PDF','වාර්තාව බාගත කරන්න'),'downloadCard()','go')}
+    ${btn(t('Edit full name','සම්පූර්ණ නම වෙනස් කරන්න'),'editName()')}
+    ${btn(t('Play again','නැවත කරමු'),'restart()')}</div>`
 }
-// Rasterize with browser text shaping so Sinhala ligatures survive PDF export.
 async function downloadCard(){
-  const lines=reportLines()
   await document.fonts.ready
-  const images=[]
-  for(let offset=0;offset<lines.length;offset+=24){
+  const d=cardData(),images=[],rows=[]
+  game.history.forEach((h,i)=>{
+    for(let j=0;j<h.length;j+=6)rows.push([titles()[i],h.slice(j,j+6).map(x=>x+'%').join(' → '),j?'':String(h.length-1)])
+  })
+  for(let offset=0;offset<rows.length;offset+=9){
     const canvas=document.createElement('canvas')
     canvas.width=1240;canvas.height=1754
-    const c=canvas.getContext('2d')
-    c.fillStyle='#f7f7ee';c.fillRect(0,0,1240,1754)
-    c.fillStyle='#123c44';c.fillRect(0,0,1240,142)
-    c.fillStyle='#fff';c.font='bold 42px Arial';c.fillText('DP   /   NUMBER DETECTIVE',70,90)
-    lines.slice(offset,offset+24).forEach((s,i)=>{
-      const hero=i+offset===4
-      c.fillStyle=hero?'#986000':'#123c44'
-      c.font='bold '+(hero?50:32)+'px Nunito, "Abhaya Libre", sans-serif'
-      c.fillText(s,70,222+i*60,1100)
+    const c=canvas.getContext('2d'),navy='#102f44',teal='#0b6a62',gold='#ffce60',white='#ffffff'
+    function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+    function label(s,x,y,w,size=28,color=navy,align='left'){
+      c.textAlign=align;c.fillStyle=color
+      c.font='bold '+size+'px Nunito, "Abhaya Libre", sans-serif'
+      c.fillText(String(s),x,y,w)
+    }
+    box(0,0,1240,1754,white)
+    box(0,0,1240,390,navy);box(0,390,1240,12,gold)
+    label('Dinuka Perera Mathematics   •   ගණිතයේ නියත A',60,70,1100,34,gold)
+    label(d.heading,60,148,765,49,white)
+    label(d.subject,60,209,755,27,white)
+    const split=game.name.length>36?game.name.lastIndexOf(' ',Math.ceil(game.name.length/2)+8):-1
+    label(split>0?game.name.slice(0,split):game.name,60,289,750,42,white)
+    if(split>0)label(game.name.slice(split+1),60,345,750,42,white)
+    box(850,103,330,235,teal)
+    label(d.label,1015,161,300,29,white,'center')
+    label(d.mark,1015,237,305,56,white,'center')
+    label(d.stars,1015,301,290,46,gold,'center')
+    label(d.message,60,474,1120,36,teal)
+    d.stats.forEach(([name,v],i)=>{
+      const x=60+i*284
+      box(x,520,268,139,'#e5f4ef')
+      label(v,x+134,581,242,43,teal,'center')
+      label(name,x+134,630,245,24,navy,'center')
     })
-    c.fillText('Dinuka Perera Mathematics    •    '+(images.length+1),70,1700)
+    function row(items,y,bg,fg){
+      box(60,y,1120,70,bg)
+      label(items[0],80,y+45,375,26,fg)
+      label(items[1],475,y+45,504,25,fg)
+      label(items[2],1081,y+45,174,25,fg,'center')
+    }
+    row(d.headers,710,navy,white)
+    rows.slice(offset,offset+9).forEach((r,i)=>row(r,780+i*70,i%2?white:'#eef5f6',navy))
+    label(d.advice,60,1470,1120,31,teal)
+    const parts=d.rule.split('. ')
+    parts.forEach((s,i)=>label(s+(i<parts.length-1?'.':''),60,1537+i*45,1120,25))
+    box(60,1640,1120,4,teal)
+    label(gameName()+'   •   '+game.date,60,1700,900,28)
+    label((images.length+1)+' / '+Math.ceil(rows.length/9),1170,1700,180,26,navy,'right')
     images.push(atob(canvas.toDataURL('image/jpeg',.94).split(',')[1]))
   }
   const objects=['<< /Type /Catalog /Pages 2 0 R >>',
