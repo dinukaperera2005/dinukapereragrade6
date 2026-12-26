@@ -21,10 +21,10 @@ function topMenu(labels){
  const link=(n,label,active=page===n)=>btn(label,'go('+n+')',active?'on':'')
  const branch=(label,content,active)=>`<details><summary class="${active?'on':''}">${label}</summary><div>${content}</div></details>`
  const [term,mod,lesson]=pathLabels()
- const about=t('About us','අප ගැන'),times=t('Class timetable','පන්ති කාලසටහන')
+ const times=t('Class timetable','පන්ති කාලසටහන')
  return link(0,labels[0])+branch(labels[1],
  branch(term,branch(mod,link(5,lesson),page>=4&&page<18),page>=3&&page<18),page===1||page>=3&&page<18)+
- link(2,labels[2])+branch(about,link(18,t('About us','අප ගැන'))+link(19,times),page>=18)
+ link(2,labels[2])+link(19,times)
 }
 document.addEventListener('click',e=>{
  document.querySelectorAll('nav details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})
@@ -46,7 +46,7 @@ function aboutPage(){
  <a href="assets/timetable-2027.webp" target="_blank" rel="noopener" style="display:block;max-width:900px;margin:18px auto;text-align:center">
  <img src="assets/timetable-2027.webp" width="1200" height="1200" style="display:block;width:100%;height:auto;border-radius:16px;margin-bottom:12px" alt="${t('Dinuka Perera Mathematics 2027 timetable for Grades 6–11 at ECSL Mawathagama','දිනුක පෙරේරා ගණිතය 2027 පන්ති කාලසටහන • 6–11 ශ්‍රේණි • ECSL මාවතගම')}">
  ${t('Open full-size timetable','කාලසටහන විශාල කර බලන්න')} ↗</a></div>`
- return page===18?profile+timetable:timetable+btn(t('About us →','අප ගැන →'),'go(18)','go')
+ return page===18?profile+timetable:timetable
 }
 const themeButton = document.getElementById('theme')
 const root = document.documentElement
