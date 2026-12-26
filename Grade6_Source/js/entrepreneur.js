@@ -1,10 +1,10 @@
 const farm=(()=>{
-const key='dp.entrepreneur.1',icons=['👩🏽‍🌾','👨🏽‍🌾','🧑🏽‍🌾','🌻'],ops=['+','−','×','÷']
+const key='dp.entrepreneur.1',icons=['👩🏽‍🌾','👨🏽‍🌾','🧑🏽‍🌾','🌻','🚜','🐝','🐮','🐣','🐰','🦊','🐼','🦉','🐘','🥭','🌽','🍉','🌴','🚀','🏆','💎'],ops=['+','−','×','÷']
 let data={people:[],active:-1},error=false,mode='adventure',demo=null,screen='home',draft={}
 try{data=JSON.parse(localStorage.getItem(key))||data}catch{error=true}
 const player=()=>data.people[data.active]
 const round=()=>mode==='adventure'?player()?.round:demo
-const titles=()=>[t('Where is Mathematics?','ගොවිපොළේ ගණිතය සොයමු'),t('Maths Warm-Up','මතකය අවදි කරමු'),t('Operation Detective','ගණිත කර්මය සොයමු'),t('Missing Number','සැඟවුණු සංඛ්‍යාව'),t('Speed Calculator','වේගයෙන් ගණන් හදමු')]
+const titles=()=>["🌾 "+t('Where is Mathematics?','ගොවිපොළේ ගණිතය සොයමු'),"🧠 "+t('Maths Warm-Up','මතකය අවදි කරමු'),"🔎 "+t('Operation Detective','ගණිත කර්මය සොයමු'),"🧩 "+t('Missing Number','සැඟවුණු සංඛ්‍යාව'),"⚡ "+t('Speed Calculator','වේගයෙන් ගණන් හදමු')]
 const labels=()=>[t('Addition','එකතු කිරීම'),t('Subtraction','අඩු කිරීම'),t('Multiplication','ගුණ කිරීම'),t('Division','බෙදීම')]
 const spots=()=>[['🌱',t('Seedlings','පැළ')],['🥭',t('Harvest','අස්වැන්න')],['💧',t('Water tank','ජල ටැංකිය')],['📦',t('Packing shed','ඇසුරුම් මඩුව')],['🛒',t('Market','වෙළෙඳසල')]]
 function save(){
@@ -33,7 +33,8 @@ function task(k,i){
  if(op===3){b=rand(2,k===1?12:9);a=b*rand(2,k===1?90:12)}
  const value=[a+b,a-b,a*b,a/b][op]
  const hole=i%3
- return {a,b,op,value,hole,variant:i,answer:k===0?i:k===3?[a,b,value][hole]:value,input:'',choice:null,hint:false}
+ const farmOrder=k===0?shuffle(range(4)):null
+ return {a,b,op,value,hole,variant:i,farmOrder,answer:k===0?farmOrder.indexOf(0):k===3?[a,b,value][hole]:value,input:'',choice:null,hint:false}
 }
 function start(k){
  const p=player()
@@ -83,7 +84,32 @@ function field(q){
  t(`Pack ${a} tomatoes in bags of ${b}. How many full bags can you make?`,`තක්කාලි ගෙඩි ${a}ක් මල්ලකට ගෙඩි ${b} බැගින් අසුරනවා. මලු කීයක් පිරවිය හැකිද?`)
  ][variant]
 }
+function farmQuiz(q){
+ const n=q.a%8+3,b=q.b%6+3,total=n*b,price=total*10,paid=1000
+ const rows=[
+ [t(`🌱 A farmer wants to plant tomato seedlings ${n*5} cm apart. Which tool should she use to mark the gaps?`,`🌱 ගෙවිලියක් තක්කාලි පැළ දෙකක් අතර පරතරය සෙන්ටිමීටර් ${n*5}ක් වන ලෙස පැළ සිටුවන්න සූදානම් වෙනවා. ඒ දුර මනින්න සුදුසු උපකරණය කුමක්ද?`),
+ [t('Measuring tape','මිනුම් පටිය'),t('Weighing scale','තරාදිය'),t('Measuring jug','මිනුම් භාජනය'),t('Clock','ඔරලෝසුව')],
+ t('The gap is a length. A measuring tape has centimetre marks.','පැළ අතර පරතරය දිගක්. මිනුම් පටියේ ඇති සෙන්ටිමීටර් සලකුණු යොදාගෙන ඒ දුර මනින්න පුළුවන්.')],
+ [t(`🥭 Each of ${b} baskets holds ${n} kg of mangoes. What is the total mass of the mangoes?`,`🥭 කූඩ ${b}ක අඹ අසුරා තිබෙනවා. එක් කූඩයක අඹ කිලෝග්‍රෑම් ${n}ක් තිබෙනවා. කූඩ සියල්ලේම ඇති අඹවල මුළු ස්කන්ධය කොපමණද?`),
+ [total,n+b,total-1,total+n].map(x=>x+' kg'),
+ t('Multiply the mass in one basket by the number of baskets.','එක් කූඩයක ඇති අඹවල ස්කන්ධය කූඩ ගණනින් ගුණ කරන්න.')+` ${n} × ${b} = ${total} kg`],
+ [t(`💧 A tank holds ${total*10} litres of water. After watering the garden, ${n*10} litres remain. How many litres were used?`,`💧 ටැංකියක වතුර ලීටර් ${total*10}ක් තිබුණා. ගෙවත්තට වතුර දැමූ පසු ඉතිරි වුණේ ලීටර් ${n*10}ක්. ගෙවත්තට වතුර ලීටර් කීයක් දැම්මාද?`),
+ [total-n,total+n,n,total].map(x=>t(x*10+' litres','ලීටර් '+x*10)),
+ t('Subtract what is left from the starting volume.','මුලින් තිබුණු ජල පරිමාවෙන් ඉතිරි වූ ජල පරිමාව අඩු කරන්න.')+` ${total*10} − ${n*10} = ${(total-n)*10} L`],
+ [t(`📦 A farmer packs ${total} tomatoes, ${b} in each bag. How many bags does he fill?`,`📦 ගොවියෙක් තක්කාලි ගෙඩි ${total}ක් මල්ලකට ගෙඩි ${b} බැගින් අසුරනවා. ඔහු මලු කීයක් පුරවනවාද?`),
+ [n,n+1,n-1,total].map(x=>t(x+' bags','මලු '+x)),
+ t('Divide the total by the number in each bag.','මුළු ගෙඩි ගණන එක් මල්ලක ඇති ගෙඩි ගණනින් බෙදන්න.')+` ${total} ÷ ${b} = ${n}`],
+ [t(`🛒 Carrots cost Rs. ${n*10} per kilogram. A customer buys ${b} kg and pays with a Rs. 1,000 note. How much change should the customer receive?`,`🛒 කැරට් කිලෝග්‍රෑම් එකක මිල රුපියල් ${n*10}යි. කැරට් කිලෝග්‍රෑම් ${b}ක් මිලදී ගත් අයෙක් රුපියල් 1 000ක නෝට්ටුවක් දුන්නා. ඔහුට ආපසු ලැබිය යුතු මුදල කීයද?`),
+ [paid-price,paid-n*10,paid-price+10,paid-price-10].map(x=>t('Rs. ','රු. ')+x),
+ t('First find the cost, then subtract it from the payment.','මුලින් කැරට්වල මුළු මිල සොයන්න. එය දුන් මුදලින් අඩු කරන්න.')+` ${n*10} × ${b} = ${price}. 1 000 − ${price} = ${paid-price}.`]
+ ]
+ return rows[q.variant]
+}
+function difficult(q,k){
+ return k===0?q.farmOrder&&q.variant===4:k===2?q.variant===5||q.variant===7:k===3?q.hole!==2&&(q.op===1||q.op===3):false
+}
 function placeTask(q){
+ if(q.farmOrder){const [prompt,options,why]=farmQuiz(q);return [prompt,why,q.farmOrder.map(j=>options[j])]}
  const a=q.answer===0?20+q.a%31:q.a%9+2,b=q.b%7+2
  return [
  [t(`Where would you measure a gap of ${a} centimetres between new plants?`,`අලුතින් සිටුවන පැළ අතර සෙන්ටිමීටර් ${a}ක පරතරයක් මනින්නේ කොතැනදීද?`),t('Measure the distance between planting holes.','පැළ සිටුවන වළවල් අතර දුර මනින්න.')],
@@ -102,7 +128,7 @@ function question(q,k){
  return k===0?placeTask(q)[0]:k===2?field(q):k===3?equation(q,true):`${fmt(q.a)} ${ops[q.op]} ${fmt(q.b)} = □`
 }
 function help(q,k){
- if(!k)return t('Look at what you need to measure, count or pay. Then choose the matching part of the farm.','මනින්නේ, ගණන් කරන්නේ හෝ ගෙවන්නේ මොනවාදැයි සිතා සුදුසු තැන තෝරන්න.')
+ if(!k)return t('Find the cost of all the carrots first.','මුලින් කැරට් සියල්ලටම ගෙවිය යුතු මුදල සොයන්න.')
  if(k===3&&q.hole!==2)return t('Use the completed side to work backwards. Check by putting your number in the box.','ලැබී ඇති පිළිතුරෙන් ආපස්සට සිතන්න. හිස් කොටුවට ඔබේ අගය යොදා බලන්න.')
  return [t('Combine the two amounts. Start with the ones.','ප්‍රමාණ දෙක එකතු කරන්න. එකස්ථානයෙන් පටන් ගන්න.'),t('Find the difference between the two amounts.','ප්‍රමාණ දෙක අතර වෙනස සොයන්න.'),t('How many equal groups are there?','සමාන කාණ්ඩ කීයක් තියෙනවාද?'),t('Use the multiplication table to check how many equal groups fit.','සමාන කාණ්ඩ ගණන සොයන්න ගුණන වගුව භාවිත කරන්න.')][q.op]
 }
@@ -118,7 +144,7 @@ function workout(q,k){
 function play(r){
  const {k,i,qs}=r,q=current()
  if(r.done)return review(r)
- const choices=k===0?spots().map(x=>x.join(' ')):k===2?labels().map((x,j)=>ops[j]+' '+x):[]
+ const choices=k===0?(placeTask(q)[2]||spots().map(x=>x.join(' '))):k===2?labels().map((x,j)=>ops[j]+' '+x):[]
  return `<div class="panel case"><strong>${titles()[k]} · ${i+1} / ${qs.length}</strong>
  <progress value="${qs.filter(x=>ready(x,k)).length}" max="${qs.length}"></progress>
  ${k===4?'<p>'+t('Your time includes breaks. Aim for accuracy first.','ගතවන කාලයට විවේක කාලයත් ඇතුළත්. මුලින්ම නිවැරදිව පිළිතුරු දෙන්න.')+'</p>':''}
@@ -126,7 +152,7 @@ function play(r){
  ${k===2?'<p>'+t('Choose the operation and enter your answer.','ගණිත කර්මය තෝරා පිළිතුර ලියන්න.')+'</p>':''}
  <div class="choices">${choices.map((s,j)=>button(s,'choose('+j+')',q.choice===j?'chosen':'')).join('')}</div>
  ${k?`<label>${t('Answer','පිළිතුර')} <input inputmode="numeric" maxlength="9" value="${esc(q.input)}" oninput="farm.type(this.value);this.value=this.value.replace(/[^0-9]/g,'')"></label>`:''}
- <div>${button('💡 '+t('Hint','ඉඟියක්'),'hint()')}${q.hint?'<p>'+help(q,k)+'</p>':''}</div>
+ ${difficult(q,k)?`<div>${button('💡 '+t('Hint','ඉඟියක්'),'hint()')}${q.hint?'<p>'+help(q,k)+'</p>':''}</div>`:''}
  ${r.notice&&!ready(q,k)?'<p role="alert">'+t('Complete this question before submitting.','යැවීමට පෙර මේ ප්‍රශ්නයට පිළිතුරු දෙන්න.')+'</p>':''}
  ${i?button('← '+t('Back','ආපසු'),'jump('+(i-1)+')'):''}
  ${i<qs.length-1?button(t('Next →','ඊළඟ →'),'jump('+(i+1)+')','go'):button(t('Submit all answers','සියලු පිළිතුරු යවන්න'),'finish()','go')}
@@ -142,7 +168,7 @@ function review(r){
  ${k===1?labels().map((s,j)=>'<p>'+s+' · '+r.qs.filter(q=>q.op===j&&correct(q,k)).length+'/5</p>').join(''):''}
  ${k<4?button(t('Next game →','ඊළඟ ක්‍රීඩාව →'),'start('+(k+1)+')','go'):button(t('My farm','මගේ ගොවිපොළ'),'home()','go')}
  ${button(t('Try again','නැවත උත්සාහ කරන්න'),'start('+k+')')}
- ${r.qs.map((q,j)=>`<div class="clue"><b>${correct(q,k)?'✓':'✗'} ${j+1}. ${question(q,k)}</b><p>${t('Your answer','ඔබේ පිළිතුර')} · ${!k?spots()[q.choice][1]:(k===2?ops[q.choice]+' · ':'')+esc(q.input)}</p><strong>${t('Answer','පිළිතුර')} · ${!k?spots()[q.answer][1]:fmt(q.answer)}</strong><p>${workout(q,k)}</p></div>`).join('')}</div>`
+ ${r.qs.map((q,j)=>`<div class="clue"><b>${correct(q,k)?'✓':'✗'} ${j+1}. ${question(q,k)}</b><p>${t('Your answer','ඔබේ පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.choice]??spots()[q.choice][1]):(k===2?ops[q.choice]+' · ':'')+esc(q.input)}</p><strong>${t('Answer','පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.answer]??spots()[q.answer][1]):fmt(q.answer)}</strong><p>${workout(q,k)}</p></div>`).join('')}</div>`
 }
 function show(){current().reveal=true;render()}
 function form(){
@@ -151,7 +177,7 @@ function form(){
  <label>${t('Player name','ඔබේ නම')} <input required maxlength="60" name="name" value="${esc(draft.name||'')}" oninput="farm.draft.name=this.value"></label>
  <label>${t('Farm name','ගොවිපොළේ නම')} <input required maxlength="50" name="land" value="${esc(draft.land||'')}" oninput="farm.draft.land=this.value"></label>
  <label>${t('Business name','ව්‍යාපාරයේ නම')} <input required maxlength="60" name="business" value="${esc(draft.business||'')}" oninput="farm.draft.business=this.value"></label>
- <label>${t('Avatar','රුව')} <select name="icon" onchange="farm.draft.icon=this.value">${icons.map((x,i)=>`<option value="${i}" ${+draft.icon===i?'selected':''}>${x}</option>`).join('')}</select></label>
+ <label>Icon <select name="icon" onchange="farm.draft.icon=this.value">${icons.map((x,i)=>`<option value="${i}" ${+draft.icon===i?'selected':''}>${x}</option>`).join('')}</select></label>
  <button class="go">${t('Start adventure','ගමන අරඹමු')}</button></form>`
 }
 function hub(p){
