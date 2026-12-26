@@ -9,13 +9,13 @@ const get=k=>elements[k]??={innerHTML:'',dataset:{},addEventListener(){},setAttr
 const context=vm.createContext({confirm:()=>true,localStorage,sessionStorage,document:{getElementById:get,querySelector:get,documentElement:get('html'),addEventListener(){}},location:{hash:'',reload(){reloads++}},history:{pushState(){}},window:{DP_CLASS:{url:'https://test.supabase.co',key:'sb_publishable_test'},addEventListener(){},matchMedia:()=>({}),scrollTo(){}},AbortSignal,setInterval(){},setTimeout(){},crypto:require('node:crypto').webcrypto,console,fetch:async(u,o)=>{
  const b=JSON.parse(o.body)
  if(role==='disabled')return {ok:false,status:403}
- const result=u.includes('/auth/')?{access_token:'test',expires_at:9999999999}:b.action==='me'?{id:role,name:'Test',teacher:role==='teacher',medium:'si'}:b.action==='results'?{items:logged,usage:[]}:b.action==='roster'?[{id:'child',code:'TEST',medium:'si',name:'Test',class_name:'Math',enabled:true}]:{}
+ const result=u.includes('/auth/')?{access_token:'test',expires_at:9999999999}:b.action==='me'?{id:role,name:'Test',teacher:role==='teacher',medium:'si',tracking:true}:b.action==='results'?{items:logged,usage:[]}:b.action==='roster'?[{id:'child',code:'TEST',medium:'si',name:'Test',class_name:'Math',enabled:true}]:{}
  if(b.action==='record')logged.push({...b,created_at:new Date().toISOString()})
  return {ok:true,json:()=>result}
 }})
 vm.runInContext(fs.readFileSync('Grade6_Source/js/classroom.js','utf8').replace('return {bar,record','return {act,flush,open,bar,record'),context)
 const x=code=>vm.runInContext(code,context)
-x.launch=async()=>{if(await x('school.verify()'))x(sources)}
+x.launch=async()=>{if(await x('school.verify()'))x(sources.replace("return {progress:()=>","return {make,placeDetails,progress:()=>").replace("return {names:titles,","return {task,count,attemptQuestion,names:titles,"))}
 return x
 }
 ;(async()=>{
@@ -31,6 +31,53 @@ x('begin(0);game.round.answers=game.round.questions.map(q=>q.answer);submitMissi
 x('school.record("farm",0,80,false,1,{land:"Test",coins:100});school.record("farm",1,12.5,true);school.record("place",1,60)')
 await x('school.flush()')
 assert.equal(logged.length,4)
+assert.equal(logged[0].questions.length,5)
+assert.ok(logged[0].questions.every(q=>q[4]&&q[0]==='si'))
+for(const medium of ['si','en']){
+ const all=x(`(()=>{
+ si=${medium==='si'}
+ const batches=[]
+ for(let m=0;m<7;m++){
+ const questions=generate(m)
+ batches.push(missionDetails({m,questions,answers:questions.map(q=>q.answer)}))
+ }
+ for(let k=1;k<=11;k++){
+ const qs=range(5).map(i=>{
+ const q=pv.make(k,i)
+ if(k===6)[q.input,q.extra]=q.right.split(' / ')
+ else if(k===2){q.touched=true;q.cash=q.bills.map(b=>Math.floor(q.right/b)%1000)}
+ else if([1,5,7].includes(k))q.input=q.right
+ else {q.choice=q.right;q.verdict=q.claim===q.right}
+ return q
+ })
+ if(k===10)qs.push(pv.make(k,5))
+ batches.push(pv.placeDetails({qs},k))
+ }
+ for(let k=0;k<49;k++){
+ batches.push(range(farm.count(k)).map(i=>{
+ const q=farm.task(k,i)
+ q.input=String(q.answer);q.choice=k===0?q.answer:q.op
+ if(q.parts)q.entries=q.parts.map(String)
+ return farm.attemptQuestion(q,k)
+ }))
+ }
+ return JSON.parse(JSON.stringify(batches))
+ })()`)
+ assert.equal(all.length,67)
+ for(const [j,batch] of all.entries()){
+ assert.ok(batch.length>0&&JSON.stringify(batch).length<60000)
+ if(j===16)assert.equal(batch.length,5)
+ for(const row of batch){
+ assert.ok(row[4]&&row[0]===medium&&row[1]&&row[2]!=null&&row[3]!=null,'Invalid activity '+j+' '+JSON.stringify(row))
+ }
+ }
+ console.log(medium,all.flat().length,'questions, bytes each',Math.round(Buffer.byteLength(JSON.stringify(all))/all.flat().length))
+}
+const wrong=x('(()=>{const q=farm.task(2,0);q.lang="si";q.hint=true;q.choice=1;q.input="0";return farm.attemptQuestion(q,2)})()')
+assert.deepEqual(Array.from(wrong.slice(4,6)),[false,true])
+assert.equal(wrong[0],'si')
+assert.equal(wrong[2][1],'0')
+x('si=true')
 await x('school.login({id:"TEST",password:"example"})')
 x=load();await x.launch()
 assert.equal(x('completed()'),1)

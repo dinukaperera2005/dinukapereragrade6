@@ -161,6 +161,7 @@ function begin(m){
 function answer(value){
   const r=game.round
   if(r.done)return
+  r.questions[r.index].lang=si?"si":"en"
   r.answers[r.index]=value
   r.start=null
   update()
@@ -181,13 +182,21 @@ function pickCell(j){
   }
   r.start=j;update()
 }
+function missionDetails(r){
+ return r.questions.map((q,i)=>{
+    const {answer,lang,cells,...params}=q
+    if(cells)params.grid=cells.map(n=>n??'_').join('')
+    const concept=['grid',typeof answer==='string'?'grouping':'reading','numerals','digit-value','comparison','millions','billions'][r.m]
+    return [lang??(si?'si':'en'),concept,r.answers[i],answer,r.answers[i]===answer,false,params]
+  })
+}
 function submitMission(){
   const r=game.round
   if(r.done||r.answers.includes(null))return
   r.done=true
   r.score=r.questions.reduce((s,q,i)=>s+20*(r.answers[i]===q.answer),0)
   game.history[r.m].push(r.score)
-  school.record('detective',r.m,r.score)
+  school.record('detective',r.m,r.score,false,0,{},missionDetails(r))
   successSound()
   if(completed()===total)game.date=new Date().toLocaleDateString('en-GB')
   update()

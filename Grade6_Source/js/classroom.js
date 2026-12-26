@@ -97,10 +97,10 @@ async function flush(){
  syncLabel()
  return posting
 }
-function record(area,game,score,practice=false,hints=0,extra={}){
+function record(area,game,score,practice=false,hints=0,extra={},questions){
  if(!student)return
  try{
- sessionStorage.setItem(out,JSON.stringify([...queue(),{event_id:crypto.randomUUID(),area,game,score,practice,hints,extra}]))
+ sessionStorage.setItem(out,JSON.stringify([...queue(),{event_id:crypto.randomUUID(),area,game,score,practice,hints,extra,...(me.tracking&&questions?{questions}:{})}]))
  syncLabel();flush()
  }catch{alert(t('Could not save this result.','මෙම ප්‍රතිඵලය සුරැකිය නොහැක.'))}
 }
@@ -150,6 +150,7 @@ function list(){
 }
 function roster(){
  content().innerHTML=`<h2>${t('My students','මගේ සිසුන්')} · <span id="classCount"></span></h2>
+ ${me.tracking?'':'<p role="status">'+t('Question tracking is off. Update the classroom Edge Function to start recording individual answers.','එක් එක් ප්‍රශ්නයට දුන් පිළිතුරු සුරැකීමට classroom Edge Function යාවත්කාලීන කරන්න.')+'</p>'}
  ${cards([[t('Active accounts','සක්‍රිය ගිණුම්'),rows.filter(x=>x.enabled).length],[t('Archived','අක්‍රිය ගිණුම්'),rows.filter(x=>!x.enabled).length],[t('Active · last 7 days','පසුගිය දින 7 තුළ භාවිත කළ'),rows.filter(x=>Date.now()-Date.parse(x.last_seen)<604800000).length],[t('Attempts','උත්සාහ'),rows.reduce((n,x)=>n+Number(x.attempts),0)]])}
  <details><summary>＋ ${t('Add a student','සිසුවකු එක් කරන්න')}</summary><form data-action="create"><label>${t('Student ID','ශිෂ්‍ය අංකය')}<input name="code" required pattern="[A-Za-z0-9\\-]{4,24}" placeholder="DP06001"></label><label>${t('Name','නම')}<input required name="name" maxlength="60"></label><label>${t('Class','පන්තිය')}<input name="class_name" required maxlength="60"></label><label>${t('Medium','මාධ්‍යය')}<select name="medium"><option value="si">සිංහල</option><option value="en">English</option></select></label>${password()}<button>${t('Create account','ගිණුම සාදන්න')}</button></form></details>
  <div class="filters"><select id="status"><option value="">${t("All students","සියලු සිසුන්")}</option><option value="active" selected>${t("Active","සක්‍රිය")}</option><option value="archived">${t("Archived","අක්‍රිය")}</option></select><input id="classSearch" placeholder="${t('Search name, ID or class','නම, අංකය හෝ පන්තිය')}">${button(t('Refresh','යාවත්කාලීන කරන්න'),'roster')}${button('CSV','csv')}</div>

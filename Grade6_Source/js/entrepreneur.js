@@ -122,7 +122,7 @@ function unitName(q){return q.unit==='million'?t('million rupees','රුපි�
 function retailPrompt(q){
  return (q.bill?`<span class="receipt">${t('Item · Mass (kg) · Cost (Rs.)','එළවළුව · ස්කන්ධය (kg) · මිල (රු.)')} ${q.bill.map(([m,v],j)=>`<span>${stalls()[j]} · ${m} · ${fmt(v)}</span>`).join('')}</span>`:q.item?stalls()[q.i]+' · ':'')+t(...q.prompt)
 }
-function tender(n){const q=current();q.input=n?String(Math.min(9999,+q.input+n)):'';draw()}
+function tender(n){current().lang=si?'si':'en';const q=current();q.input=n?String(Math.min(9999,+q.input+n)):'';draw()}
 function design(key,v){round()[key]=+v;draw()}
 function sign(r){
  return `<div class="stall" style="--ink:${['#12604f','#79345b','#24498c'][r.tint||0]}"><h2>${shops()[r.shop||0]}</h2><strong>250 g · ${t('Prices in rupees','මිල රුපියල්වලින්')}</strong>${r.qs.map(q=>`<p>${stalls()[q.i]} <b>${r.done?q.answer:q.input||'…'}</b></p>`).join('')}<small>Dinuka Perera Mathematics</small></div>`
@@ -539,7 +539,7 @@ function grow(k,i){
  return q
 }
 const notes=[1000,500,100,50,20,10,5,2,1]
-function money(j,delta){
+function money(j,delta){current().lang=si?'si':'en';
  const q=current()
  q.cash[j]=Math.max(0,q.cash[j]+delta)
  q.input=String(q.cash.reduce((s,n,i)=>s+n*notes[i],0))
@@ -584,8 +584,8 @@ function working(q,k){
  return parts.map(fmt).join(' ')+' = '+fmt(answer)+([5,8,9,11,12].includes(k)?t(' rupees',' රුපියල්'):[13,14,15].includes(k)?' kg':'')
 }
 function crop(j){current().crop=j;draw()}
-function plant(d){current().input=String(Math.max(0,Math.min(99,+current().input+d)));draw()}
-function pad(v){
+function plant(d){current().lang=si?'si':'en';current().input=String(Math.max(0,Math.min(99,+current().input+d)));draw()}
+function pad(v){current().lang=si?'si':'en';
  const q=current()
  q.input=v<0?q.input.slice(1):(String(v)+q.input).slice(-9)
  draw()
@@ -658,11 +658,26 @@ function start(k){
 function resume(k){if(mode==='practice'&&k!==undefined)demo=practices()[k];screen='play';render()}
 const current=()=>round().qs[round().i]
 function jump(i){round().i=i;draw()}
-function choose(v){current().choice=v;draw()}
-function type(v){if(round().k===46){v=v.replace(/\D/g,'').slice(0,1);const digit=document.querySelector('.leLock b.active');if(digit)digit.textContent=v||'–'}if(round().k===29){const tag=document.querySelectorAll('.stall p b')[round().i];if(tag)tag.textContent=v.replace(/\D/g,'').slice(0,9)||'…'}current().input=v.replace(/[^0-9]/g,'').slice(0,9);save();const el=document.querySelector('.le .case progress');if(el)el.value=round().qs.filter(q=>ready(q,round().k)).length;const dot=document.querySelector('.le .case .leQuestions button.chosen');if(dot)dot.textContent=String(round().i+1)+(ready(current(),round().k)?' •':'');const msg=document.querySelector('.le [role=alert]');if(msg&&ready(current(),round().k))msg.remove?.()}
+function choose(v){current().lang=si?'si':'en';current().choice=v;draw()}
+function type(v){current().lang=si?'si':'en';if(round().k===46){v=v.replace(/\D/g,'').slice(0,1);const digit=document.querySelector('.leLock b.active');if(digit)digit.textContent=v||'–'}if(round().k===29){const tag=document.querySelectorAll('.stall p b')[round().i];if(tag)tag.textContent=v.replace(/\D/g,'').slice(0,9)||'…'}current().input=v.replace(/[^0-9]/g,'').slice(0,9);save();const el=document.querySelector('.le .case progress');if(el)el.value=round().qs.filter(q=>ready(q,round().k)).length;const dot=document.querySelector('.le .case .leQuestions button.chosen');if(dot)dot.textContent=String(round().i+1)+(ready(current(),round().k)?' •':'');const msg=document.querySelector('.le [role=alert]');if(msg&&ready(current(),round().k))msg.remove?.()}
 function hint(){current().hint=true;draw()}
 function ready(q,k){if(q.entries?.includes(""))return false;return k===0?q.choice!==null:q.input!==''&&(k!==2||q.choice!==null)}
 function correct(q,k){return (!q.parts||q.parts.every((v,i)=>+q.entries[i]===v))&&ready(q,k)&&(k===0?q.choice===q.answer:+q.input===q.answer&&(k!==2||q.choice===q.op))}
+function attemptQuestion(q,k){
+ const lang=q.lang??(si?'si':'en'),ix=lang==='si'?1:0
+ const params={}
+ for(const key of ['a','b','c','op','variant','hole','farmOrder','i','item','bill','unit','tickets','offers','points','whole','rem','crop','groups'])
+   if(q[key]!=null&&(!Array.isArray(q[key])||q[key].length))params[key]=q[key]
+ if(q.prompt)params.text=q.prompt[ix]
+ if(q.rows?.length)params.rows=q.rows.map(row=>[row[ix],...row.slice(2)])
+ if(q.steps)params.operations=q.steps.map(step=>step[1])
+ else if(q.work)params.operations=Array.from(q.work.matchAll(/[+−×÷]/g),m=>'+−×÷'.indexOf(m[0]))
+ if(q.offers||q.tickets)params.choice=q.choice
+ const concept=k===0?'farm-context':k===20?'multiply-powers':k===26?'divide-powers':k===25?'remainder':k>=27?'business':k===14?'mixed':['add','subtract','multiply','divide'][q.op]||'mixed'
+ const given=k===0?q.choice:k===2?[q.choice,q.input]:q.parts?.length?[...q.entries,q.input]:q.input
+ const expected=k===2?[q.op,q.answer]:q.parts?.length?[...q.parts,q.answer]:q.answer
+ return [lang,concept,given,expected,correct(q,k),!!q.hint,params]
+}
 function finish(){
  const r=round(),k=r.k
  if(r.done)return
@@ -682,7 +697,7 @@ function finish(){
   h.push({date:new Date().toLocaleDateString("en-GB"),mark:r.mark,seconds:r.seconds,skills:range(4).map(j=>r.qs.filter(q=>q.op===j&&correct(q,k)).length)})
  }
  const owner=player()
- school.record('farm',k,r.mark,mode==='practice',r.qs.filter(q=>q.hint).length,{coins:r.coins,xp:r.xp,seconds:r.seconds,investment:owner?.investment,sale:owner?.sale,icon:owner?.icon,land:owner?.land,business:owner?.business})
+ school.record('farm',k,r.mark,mode==='practice',r.qs.filter(q=>q.hint).length,{coins:r.coins,xp:r.xp,seconds:r.seconds,investment:owner?.investment,sale:owner?.sale,icon:owner?.icon,land:owner?.land,business:owner?.business},r.qs.map(q=>attemptQuestion(q,k)))
  draw();successSound()
 }
 function field(q){

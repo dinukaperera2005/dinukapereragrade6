@@ -173,13 +173,21 @@ function start(){
  state[k]={index:0,qs:range(k===10?1:5).map(i=>make(k,i)),scores:old?.scores||[],end:k===10?Date.now()+60000:0}
  refresh()
 }
+function placeDetails(r,k){
+ return r.qs.filter(q=>selected(q,k)!==null).map(q=>{
+ const {right,choice,input,extra,field,touched,lang,verdict,...params}=q
+ const concept=['','digit-order','composition','shift','digit-value','clues','extremes','digit-position','units','forms','digit-value','powers'][k]
+ const given=selected(q,k)
+ return [lang??(si?'si':'en'),concept,k===4?[verdict,given]:given,k===4?[q.claim===right,right]:right,correct(q,k),false,k===10?{n:q.n,p:q.p,opts:q.opts}:params]
+ })
+}
 function finish(k){
  const r=state[k]
  if(!r||r.done)return
  if(k!==10&&r.qs.some(q=>selected(q,k)===null))return
  r.done=true
  const solved=r.qs.filter(q=>correct(q,k)).length
- if(k!==10||r.qs.some(q=>q.choice!==null)){const mark=k===10?solved:solved*20;r.scores.push(mark);school.record('place',k,mark)}
+ if(k!==10||r.qs.some(q=>q.choice!==null)){const mark=k===10?solved:solved*20;r.scores.push(mark);school.record('place',k,mark,false,0,{},placeDetails(r,k))}
  saveRun()
  if(k===id()){successSound();render()}
 }
@@ -192,6 +200,7 @@ function act(v){
  const k=id(),r=current()
  if(!r||r.done||k===10&&expired())return
  const q=r.qs[r.index]
+ q.lang=si?"si":"en"
  if(k===1||k===6){
    if(typeof v==='string')q.field=v
    else{
@@ -217,6 +226,7 @@ function act(v){
 }
 function slot(field,j,drop=false){
  const r=current(),q=r.qs[r.index]
+ q.lang=si?"si":"en"
  q.field=field
  let a=q[field].padEnd(q.cards.length,' ').split('')
  if(drop&&dragged!==null){
