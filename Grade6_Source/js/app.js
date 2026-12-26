@@ -23,9 +23,8 @@ function topMenu(labels){
  const [term,mod,lesson]=pathLabels()
  const games=pv.names().map(([,name],i)=>link(i+6,(i+1)+'. '+name)).join('')
  const about=t('About us','අප ගැන'),times=t('Class timetable','පන්ති කාලසටහන')
- return link(0,labels[0])+branch(labels[1],link(1,t('All activities','සියලු ක්‍රියාකාරකම්'))+
- branch(term,branch(mod,link(5,lesson),page>=4&&page<18),page>=3&&page<18),page===1||page>=3&&page<18)+
- branch(t('Games','ක්‍රීඩා'),link(5,t('All games','සියලු ක්‍රීඩා'))+games,page>=6&&page<18)+
+ return link(0,labels[0])+branch(labels[1],link(5,t('All games','සියලු ක්‍රීඩා'))+
+ branch(term,branch(mod,link(5,lesson),page>=4&&page<18),page>=3&&page<18)+'<div class="quickGames">'+games+'</div>',page===1||page>=3&&page<18)+
  link(2,labels[2])+branch(about,link(18,t('About us','අප ගැන'))+link(19,times),page>=18)
 }
 document.addEventListener('click',e=>{
@@ -72,7 +71,7 @@ systemTheme.addEventListener?.('change', refreshTheme)
 function render() {
   refreshTheme()
   root.lang = si ? 'si' : 'en'
-  const labels = [t('Home','මුල් පිටුව'), t('Activities','ක්‍රියාකාරකම්'), t('My progress','මගේ ප්‍රගතිය')]
+  const labels = [t('Home','මුල් පිටුව'), t('Games','ක්‍රීඩා'), t('My progress','මගේ ප්‍රගතිය')]
   $('nav').innerHTML = topMenu(labels)
   $('.switch').innerHTML = btn('English','si=false;render()',si?'':'on') +
     btn('සිංහල','si=true;render()',si?'on':'')
