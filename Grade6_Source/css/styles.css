@@ -386,3 +386,39 @@ mark {background:#ffcc62;color:#112d3d;border-radius:6px;padding:0 3px}
   .record th,.record td {padding:9px 4px}
   .record th:last-child {width:23%}
 }
+
+.pvTitle {margin:22px 0}
+.pvMenu {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px}
+.pvMenu button {text-align:left;padding:22px;border:1px solid #d9e4df;border-radius:22px;background:white;box-shadow:0 4px 0 #123b4310;display:flex;flex-direction:column;position:relative;align-items:flex-start}
+.pvMenu button:hover {border-color:#15997f;transform:translateY(-4px)}
+.pvMenu span {font-size:32px;background:#d6f5ed;padding:8px 13px;border-radius:16px}
+.pvMenu button:nth-child(3n+2) span {background:#ffefc6}
+.pvMenu button:nth-child(3n) span {background:#e3e7fe}
+.pvMenu strong {margin:16px 0 4px;letter-spacing:0}
+.pvMenu button::after {content:'↗';position:absolute;top:26px;right:24px;font-size:1.3em}
+.pvMenu h3 {font-size:1.19em}
+.pvMenu p {font-size:.94em}
+[data-theme=dark] .pvMenu button {background:#162837;border-color:#305463}
+.pv h3,.pv .choices button,.pv .clue {overflow-wrap:anywhere}
+.pv .choices button {min-width:0}
+.pvSlots,.pvKeys,.pvClues {display:flex;justify-content:center;gap:5px;margin:18px auto}
+.pvSlots button,.pvKeys button,.pvBill button,.pvClues span {background:#e3f3ed;color:#174944;border:1px solid #86baaf;font-weight:900;padding:0;border-radius:10px;min-height:46px;flex:1;max-width:58px;min-width:0}
+.pvSlots button[draggable] {background:#ffce69;cursor:grab;color:#263646;border-color:#dc9c28}
+.pvSlots button:disabled {opacity:.3}
+.pvSlots button:hover,.pvKeys button:hover,.pvBill button:hover {outline:2px solid #18876f}
+.pv button.chosen {background:#ffce69!important;color:#142b3a!important}
+.pvBill {display:grid;grid-template-columns:1fr 52px 50px 52px;align-items:center;max-width:430px;margin:10px auto}
+.pvKeys {display:grid;grid-template-columns:repeat(3,1fr);max-width:250px}
+.pvKeys button {max-width:none}
+.pvKeys button:first-child {grid-area:4/2}
+.pvKeys button:last-child {grid-area:4/3}
+.pvCode,.pvClock,.pvResult {margin:20px auto;background:#113d49;color:#ffda87;border-radius:16px;padding:18px;font-size:1.2em}
+.pvCode {letter-spacing:.3em;font-size:1.6em;max-width:360px}
+.pvClues {display:grid;grid-template-columns:1fr 1fr;font-size:.78em}
+.pvClues span {max-width:none;padding:10px}
+.unlock {font-size:2em;animation:unlock .65s ease-out}
+@keyframes unlock {from{transform:scale(.4) rotate(-25deg)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.unlock{animation:none}}
+@media(max-width:450px){.pvSlots{gap:2px}.pvSlots button{border-radius:6px}.pvBill{font-size:.85em}.pvClues{grid-template-columns:1fr}.pvClues span{min-height:0;padding:5px}}
+
+.pvSlots span {flex:1;max-width:58px;font-size:1.3em;border-bottom:2px solid #719ca3}

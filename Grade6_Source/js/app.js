@@ -3,7 +3,7 @@ const $ = selector => document.querySelector(selector)
 const t = (en, sinhala) => si ? sinhala : en
 const btn = (label, action, style='') =>
   `<button class="${style}" onclick="${action}">${label}</button>`
-function go(n) { page = n; render() }
+function go(n) { page = n; render(); window.scrollTo(0,0) }
 
 const themeButton = document.getElementById('theme')
 const root = document.documentElement
@@ -41,7 +41,7 @@ function render() {
     <div><strong>${grade}</strong><h1>${t('Maths Adventure','ගණිත චාරිකාව')}</h1>
     <p>${t('Explore maths, one step at a time.','පියවරෙන් පියවර ගණිතය ඉගෙන ගනිමු.')}</p>
     ${btn(labels[1]+' →','go(1)','go')}</div></section>` :
-    btn('← '+(page>=4?pathLabels()[page-4]:labels[page===3?1:0]),'go('+(page>=4?page-1:page===3?1:0)+')','back')
+    btn('← '+(page>=6?pathLabels()[2]:page>=4?pathLabels()[page-4]:labels[page===3?1:0]),'go('+(page>=6?5:page>=4?page-1:page===3?1:0)+')','back')
   $('main').innerHTML = html + catalog()
 }
 render()
