@@ -18,7 +18,7 @@ function factory(k,i){
  if(k===25){a=rand(3,26);b=rand(12,48)}
  const rem=k===25?rand(1,b-1):0
  const whole=a*b+rem
- const parts=k===18||k===19?[a*(b%10),a*(b-b%10)]:k===25?[a,rem]:[]
+ const parts=k===25?[a,rem]:[]
  return {a,b,whole,rem,variant:i,op:k<22?2:3,answer:k===25?a+1:k<22?a*b:a,parts,entries:parts.map(()=>''),input:'',hint:false,groups:range(k===22?b:0).map(()=>0)}
 }
 function factoryPrompt(q,k){
@@ -27,7 +27,7 @@ function factoryPrompt(q,k){
  switch(k){
  case 17:return t('Find the product in the highlighted cell.','පාට කළ කොටුවට අදාළ ගුණිතය සොයන්න.')
  case 18:return t(`Pack ${a} ${fruit} in each of ${b} boxes. How many fruits are needed altogether?`,`එක් පෙට්ටියකට ${fruit} ගෙඩි ${a} බැගින් පෙට්ටි ${b}ක් පුරවන්න ඕනෑ. මුළු ගෙඩි ගණන කීයද?`)
- case 19:return `<div class="vertical">${a}<div>× ${b}</div></div>`+t('Find the two partial products, then add them.','පළමුව කොටස් දෙකේ ගුණිත සොයා ඒවා එකතු කරන්න.')
+ case 19:return `<div class="vertical">${a}<div>× ${b}</div></div>`+t('Enter the product.','ගුණිතය ලියන්න.')
  case 20:return t(`Each seed packet costs Rs. ${fmt(a)}. What is the cost of ${fmt(b)} packets in rupees?`,`බීජ පැකට් එකක මිල රුපියල් ${fmt(a)}යි. පැකට් ${fmt(b)}ක මිල රුපියල් කීයද?`)
  case 21:{
  const item=[t('milk bottles','කිරි බෝතල්'),t('tea packets','තේ පැකට්'),t('jam jars','ජෑම් බෝතල්'),t('rice bags','සහල් මලු'),t('cans of fish','මාළු ටින්')][i]
@@ -56,13 +56,13 @@ function factoryControls(q,k){
  return `<table class="timesGrid"><tr><th>×</th>${ys.map(y=>`<th>${y}</th>`).join('')}</tr>${xs.map(x=>`<tr><th>${x}</th>${ys.map(y=>'<td>'+(x===q.a&&y===q.b?'<mark> ? </mark>':x*y)+'</td>').join('')}</tr>`).join('')}</table>`
  }
  if(k===22)return `<p>${t('Optional sharing board · left','බෙදා බලමු · ඉතිරි ගෙඩි')} ${q.whole-q.groups.reduce((a,b)=>a+b,0)}</p><div class="leSteps">${q.groups.map((x,j)=>`<div>🧺 ${j+1}<br>${button('−','share('+j+',-1)')} ${x} ${button('+','share('+j+',1)')}</div>`).join('')}</div>`
- const labels=k===25?[t('Full crates','සම්පූර්ණයෙන් පිරවූ පෙට්ටි ගණන'),t('Kilograms left over','ඉතිරි කිලෝග්‍රෑම් ගණන')]:[q.a+' × '+q.b%10,q.a+' × '+(q.b-q.b%10)]
+ if(k!==25)return ''
+ const labels=[t('Full crates','සම්පූර්ණයෙන් පිරවූ පෙට්ටි ගණන'),t('Kilograms left over','ඉතිරි කිලෝග්‍රෑම් ගණන')]
  return q.parts.map((v,j)=>`<label>${labels[j]} <input inputmode="numeric" maxlength="9" value="${esc(q.entries[j])}" oninput="this.value=this.value.replace(/[^0-9]/g,'');farm.partial(${j},this.value)"></label>`).join('')+(k===25?t('Minimum crates in total','අවශ්‍ය අවම පෙට්ටි ගණන'):'')
 }
 function factoryWork(q,k){
  const {a,b,whole:w}=q
  if(k===25)return `${fmt(w)} = ${b} × ${a} + ${q.rem}. `+t(`The last ${q.rem} kg need one more crate.`,`ඉතිරි කිලෝග්‍රෑම් ${q.rem} සඳහා තවත් පෙට්ටියක් අවශ්‍යයි.`)
- if(q.parts.length)return `${a} × ${b} = ${fmt(q.parts[0])} + ${fmt(q.parts[1])} = ${fmt(w)}`
  if(k===24){
  let rem=0,started=false
  return [...String(w)].map(d=>{
@@ -367,40 +367,37 @@ function reportHTML(p){
  window.onbeforeprint=()=>{previous=sections.map(s=>s.open);sections.forEach(s=>s.open=true)}
  window.onafterprint=()=>sections.forEach((s,i)=>s.open=previous[i])</script></body></html>`
 }
-function htmlReport(preview){
+function htmlReport(){
  const html=reportHTML(player())
- if(preview){
  const dialog=document.createElement('dialog')
  dialog.style.cssText='width:min(1040px,96vw);max-width:96vw;padding:8px;border:none;border-radius:20px;background:#eef4ef'
- dialog.innerHTML=`<div style="display:flex;gap:10px;justify-content:end;padding:5px">${button(t('Download HTML','HTML වාර්තාව බාගන්න'),'htmlReport(false)','go')}<button onclick="this.closest('dialog').close()">${t('Close','වසන්න')} ×</button></div><iframe title="${t('Progress report','ප්‍රගති වාර්තාව')}" style="width:100%;height:77vh;border:0"></iframe>`
+ dialog.innerHTML=`<div style="display:flex;gap:10px;justify-content:end;padding:5px">${button(t('Download PDF','PDF වාර්තාව බාගන්න'),'download(false)','go')}<button onclick="this.closest('dialog').close()">${t('Close','වසන්න')} ×</button></div><iframe title="${t('Progress report','ප්‍රගති වාර්තාව')}" style="width:100%;height:77vh;border:0"></iframe>`
  dialog.onclose=()=>dialog.remove()
  document.body.appendChild(dialog)
  dialog.querySelector('iframe').srcdoc=html
  dialog.showModal()
- return
- }
- const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}))
- a.download='Little-Entrepreneur-Progress.html'
- a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 function reportActions(){
- return button(t('View progress report','ප්‍රගති වාර්තාව බලන්න'),'htmlReport(true)','go')+button(t('Download HTML','HTML වාර්තාව බාගන්න'),'htmlReport(false)')
+ return button(t('View progress report','ප්‍රගති වාර්තාව බලන්න'),'htmlReport()','go')+button(t('Download PDF','PDF වාර්තාව බාගන්න'),'download(false)')
 }
 function award(p){
  if(!p||mode!=='adventure'||!p.history[48]?.length)return ''
  const v=summary(p)
  return `<section class="leMedal"><small>DINUKA PERERA · ${t('GRADE 6 MATHEMATICS','6 ශ්‍රේණිය ගණිතය')}</small><h2>${esc(p.name)}</h2><strong>${v.score} / 100</strong><div>${v.stars}</div><p>${t('49 games completed · Retries','ක්‍රීඩා 49ම අවසන් · නැවත කළ උත්සාහ ගණන')} ${v.retries}</p>
- <p>${scoreRule()}</p>${reportActions()}${button(t('Report PDF','PDF වාර්තාව බාගන්න'),'download(false)','go')}${button(t('Certificate PDF','සහතිකය බාගන්න'),'download(true)')}</section>`
+ <p>${scoreRule()}</p>${reportActions()}${button(t('Certificate PDF','සහතිකය බාගන්න'),'download(true)')}</section>`
 }
 function scoreRule(){return t('Games 1–48 contribute 30% for first attempts and 20% for best scores. Completion adds 10%. Your best championship score contributes 40%.','පළමු ක්‍රීඩා 48 සඳහා පළමු උත්සාහවල සාමාන්‍යයෙන් 30%ක් හා හොඳම ලකුණුවල සාමාන්‍යයෙන් 20%ක් ලැබේ. සියලු ක්‍රීඩා අවසන් කිරීමට ලකුණු 10ක් ද අවසන් තරගයේ හොඳම ලකුණෙන් 40%ක් ද ලැබේ.')}
 async function download(cert){
  const p=player()
- if(!p?.history[48]?.length)return
+ if(!p)return
+ const played=p.history.filter(h=>h.length),complete=played.length===titles().length
+ if(cert&&!complete)return
  await document.fonts.ready
- const v=summary(p),names=titles(),images=[]
+ const average=(rows,best)=>rows.length?(rows.reduce((sum,h)=>sum+(best?Math.max(...h.map(x=>x.mark)):h[0].mark),0)/rows.length).toFixed(1):'—'
+ const attempts=played.reduce((sum,h)=>sum+h.length,0)
+ const v=complete?summary(p):{retries:attempts-played.length},names=titles(),images=[]
  const navy='#102f44',green='#116855',gold='#ffcf69',white='#ffffff'
- const pageCount=cert?1:4
+ const pageCount=cert?1:5
  for(let j=0;j<pageCount;j++){
  const canvas=document.createElement('canvas');canvas.width=1240;canvas.height=1754
  const c=canvas.getContext('2d')
@@ -423,19 +420,47 @@ async function download(cert){
  line(t('Final mark','අවසන් ලකුණ'),1385,38,green)
  line(p.history[48][0].date||'',1530,36)
  line('Dinuka Perera Mathematics',1630,40,green)
+ }else if(!j){
+ box(65,265,1110,305,green)
+ line(t('PROGRESS REPORT','ප්‍රගති වාර්තාව'),345,30,gold,113,645,'left')
+ line(p.name,423,52,white,113,660,'left')
+ line(p.business||p.land||'',493,33,white,113,645,'left')
+ const value=complete?v.score:Math.round(100*played.length/names.length)
+ for(const [fraction,color] of [[1,'#387e71'],[value/100,gold]]){
+ c.beginPath();c.strokeStyle=color;c.lineWidth=15;c.arc(975,410,112,-Math.PI/2,Math.PI*2*fraction-Math.PI/2);c.stroke()
+ }
+ line(value+'%',414,55,white,975,184)
+ line(complete?t('Final mark','අවසන් ලකුණ'):t('Completed','ප්‍රගතිය'),463,25,gold,975,175)
+ line(`${played.length} / ${names.length} `+t('games completed','ක්‍රීඩා අවසන්')+'    ·    '+t('Attempts','උත්සාහ')+' '+attempts+'    ·    '+t('Retries','නැවත උත්සාහ')+' '+v.retries,640,34)
+ line(t('Chapter','පරිච්ඡේදය'),725,30,green,90,500,'left')
+ line(t('Completed','අවසන් කළ ගණන'),725,26,green,797,240)
+ line(t('Best average','හොඳම ලකුණුවල සාමාන්‍යය'),725,26,green,1043,239)
+ chapters().forEach((title,i)=>{
+ const group=p.history.slice(starts[i],starts[i+1]),finished=group.filter(h=>h.length),y=746+60*i
+ box(65,y,1110,59,i%2?white:'#edf6ef')
+ line((i+1)+'. '+title,y+40,29,navy,90,535,'left')
+ box(650,y+25,122,10,'#d3e3de');box(650,y+25,122*finished.length/group.length,10,green)
+ line(finished.length+' / '+group.length,y+40,26,navy,840,100)
+ line(finished.length?average(finished,true)+'%':'—',y+40,29,green,1043,160)
+ })
+ box(65,1502,1110,135,'#fff2d1')
+ line(complete?v.stars:t('Next game','මීළඟ ක්‍රීඩාව'),1557,36,green)
+ line(complete?t('All 49 games completed','ක්‍රීඩා 49ම අවසන්'):names[p.history.findIndex(h=>!h.length)],1610,32)
+ line(new Date().toLocaleDateString('en-GB')+'     ·     1 / 5',1682,26)
  }else{
  line(p.name,282,45)
  box(65,319,1110,126,navy)
- line(v.stars+'     '+v.score+' / 100',402,58,gold)
- line(t('First average','පළමු සාමාන්‍යය')+' '+v.first.toFixed(1)+'%    ·    '+t('Best average','හොඳම ලකුණුවල සාමාන්‍යය')+' '+v.high.toFixed(1)+'%    ·    '+t('Championship','අවසන් තරගය')+' '+v.exam+'%',508,29)
- line(t('49 completed','ක්‍රීඩා 49ම අවසන්')+'   ·   '+t('Total attempts','මුළු උත්සාහ ගණන')+' '+(49+v.retries)+'   ·   '+t('Retries','නැවත උත්සාහ')+' '+v.retries,564,30,green)
+ line(complete?v.stars+'     '+v.score+' / 100':played.length+' / 49 '+t('games completed','ක්‍රීඩා අවසන්'),402,58,gold)
+ if(!complete)line(t('First attempt average','පළමු උත්සාහවල සාමාන්‍යය')+' '+average(played,false)+(played.length?'%':'')+'    ·    '+t('Best average','හොඳම ලකුණුවල සාමාන්‍යය')+' '+average(played,true)+(played.length?'%':''),508,29)
+ else line(t('First average','පළමු සාමාන්‍යය')+' '+v.first.toFixed(1)+'%    ·    '+t('Best average','හොඳම ලකුණුවල සාමාන්‍යය')+' '+v.high.toFixed(1)+'%    ·    '+t('Championship','අවසන් තරගය')+' '+v.exam+'%',508,29)
+ line(t('Completed','අවසන් කළ ගණන')+' '+played.length+'   ·   '+t('Total attempts','මුළු උත්සාහ ගණන')+' '+attempts+'   ·   '+t('Retries','නැවත උත්සාහ')+' '+v.retries,564,30,green)
  const row=(r,y,color)=>r.forEach((val,l)=>line(val,y,27,color,[94,735,860,985,1110][l],l?116:565,l?'center':'left'))
  box(65,606,1110,64,green)
  row([t('Game','ක්‍රීඩාව'),t('First','පළමු'),t('Best','හොඳම'),t('Tries','උත්සාහ'),t('Retries','නැවත')],649,white)
- p.history.slice(j*13,j*13+13).forEach((h,l)=>{
- const n=j*13+l
+ p.history.slice((j-1)*13,j*13).forEach((h,l)=>{
+ const n=(j-1)*13+l
  box(65,676+l*63,1110,62,l%2?white:'#e7f4ef')
- row([(n+1)+'. '+names[n].split(' ').slice(1).join(' '),h[0].mark+'%',Math.max(...h.map(x=>x.mark))+'%',h.length,h.length-1],718+l*63,navy)
+ row([(n+1)+'. '+names[n].split(' ').slice(1).join(' '),h.length?h[0].mark+'%':'—',h.length?Math.max(...h.map(x=>x.mark))+'%':'—',h.length,Math.max(0,h.length-1)],718+l*63,navy)
  })
  scoreRule().split('. ').forEach((part,i)=>line(part,1540+i*43,26,green))
  line(`${j+1} / ${pageCount}`,1682,27)
@@ -568,6 +593,12 @@ function extras(q,k){
  return ''
 }
 function clearCash(){current().cash.fill(0);current().input='';draw()}
+// Preserve final answers in rounds saved with the older partial-product fields.
+for(const owner of [data,...data.people]){
+ for(const r of [owner.round,...Object.values(owner.practices||{})]){
+ if(r?.k===18||r?.k===19)for(const q of r.qs){q.parts=[];q.entries=[]}
+ }
+}
 for(const p of data.people)while(p.history.length<starts[starts.length-1])p.history.push([])
 const player=()=>data.people[data.active]
 const practices=()=>((player()||data).practices??={})
