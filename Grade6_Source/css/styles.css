@@ -318,3 +318,24 @@ html[data-theme="dark"] {color-scheme:dark}
   header>div {justify-content:center}
   .logo {width:fit-content; margin:0 20%}
 }
+
+.trailHead {margin-top:34px}
+.badge {font-size:34px;flex-shrink:0}
+.trail h3 {margin-top:24px}
+.track {display:grid;grid-template-columns:repeat(9,1fr);position:relative;margin:24px auto;max-width:820px;direction:ltr}
+.track::before {content:"";position:absolute;left:5.555%;right:5.555%;top:calc(50% - 2px);height:4px;background:currentColor}
+.track .tick {display:grid;grid-template-rows:40px 36px 40px;align-items:center;justify-items:center;position:relative;padding:0;min-width:0;border-radius:10px}
+.track .tick:hover {transform:none}
+.track .tick:not(:disabled):hover,.track .tick:focus-visible {background:rgba(32,177,155,.18)!important}
+.tick span {font-size:clamp(19px,4vw,30px)}
+.tick i {height:26px;border-left:4px solid;border-radius:3px}
+.tick small {font:800 clamp(12px,2.8vw,19px) Nunito,Arial,sans-serif}
+.tick:disabled {opacity:1;cursor:default;color:inherit}
+.tick.hit i,.tick.miss i {width:22px;height:22px;border:3px solid currentColor;border-radius:50%;background:#24be92}
+.tick.miss i {background:#fa806c}
+.trail [role=status] {min-height:32px}
+@media(max-width:480px){
+  .panel.trail {padding:24px 2%}
+  .tick small {font-size:11px}
+  .track {margin:14px auto}
+}
