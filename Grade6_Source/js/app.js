@@ -224,6 +224,8 @@ function home(grade){
 let lastView=-1
 function animateView(){
  const changed=lastView!==page
+ if(changed&&lastView!=null&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+ document.getElementById('dpRoute')?.animate?.([{transform:'scaleX(0)',opacity:1},{transform:'scaleX(1)',opacity:1,offset:.75},{transform:'scaleX(1)',opacity:0}],{duration:390,easing:'ease-out'})
  lastView=page
  if(!changed||page===0||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
  const main=$('main')
@@ -241,7 +243,7 @@ function render() {
   $('.switch').innerHTML = btn('English','si=false;render()',si?'':'on') +
     btn('සිංහල','si=true;render()',si?'on':'')
   if(school.me?.teacher && /^#(teacher-dashboard|student-results\/[a-f0-9-]{36})$/.test(location.hash)){
-    page=31
+    page=31;lastView=31
     school.bar()
     return school.teacherPage(location.hash.split('/')[1])
   }

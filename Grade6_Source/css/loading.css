@@ -1,0 +1,7 @@
+#dpWait{position:fixed;z-index:9999;top:clamp(12px,4vh,40px);left:50%;transform:translateX(-50%);background:#103e43;color:white;border:1px solid #55ae9a;border-radius:28px;box-shadow:0 8px 25px #082c3c30;padding:12px 20px;width:max-content;max-width:92vw;pointer-events:none}
+#dpWait[hidden]{display:none}
+#dpRoute{position:fixed;inset:0 0 auto;height:4px;transform-origin:left;opacity:0;z-index:9998;background:linear-gradient(90deg,#0a8776,#4fc6aa,#ffba45);pointer-events:none}
+#dpWait:not([hidden]),#gateStatus[data-loading=yes],:is(#schoolStatus,#classMessage)[data-loading=yes]{display:inline-flex;align-items:center;gap:.65em}
+#dpWait::before,#gateStatus[data-loading=yes]::before,:is(#schoolStatus,#classMessage)[data-loading=yes]::before{content:"";width:1em;height:1em;flex:none;border:.16em solid #53c6af66;border-top-color:#19ab94;border-right-color:#ffba45;border-radius:50%;animation:dpTurn .75s linear infinite}
+@keyframes dpTurn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#dpWait::before,#gateStatus[data-loading=yes]::before,:is(#schoolStatus,#classMessage)[data-loading=yes]::before{animation:none}}

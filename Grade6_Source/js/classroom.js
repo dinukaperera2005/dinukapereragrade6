@@ -67,9 +67,22 @@ async function login(b){
  location.reload()
 }
 const queue=()=>JSON.parse(sessionStorage.getItem(out)||'[]')
+const pending=new Map()
+function loading(label){
+ const token={}
+ function paint(){
+ const node=el('dpWait')
+ if(!node)return
+ node.hidden=!pending.size
+ node.textContent=Array.from(pending.values()).pop()||''
+ }
+ pending.set(token,label);paint()
+ return ()=>{pending.delete(token);paint()}
+}
 function syncLabel(){
  if(!student||!el('schoolStatus'))return
- el('schoolStatus').textContent=queue().length?t('Pending sync','සුරැකීමට ඇත'):t('Results synced','ප්‍රතිඵල සුරැකිණි')
+ el('schoolStatus').dataset.loading=posting?'yes':'no'
+ el('schoolStatus').textContent=posting?t('Syncing…','සුරකිමින්…'):queue().length?t('Pending sync','සුරැකීමට ඇත'):t('Results synced','ප්‍රතිඵල සුරැකිණි')
 }
 async function flush(){
  if(!student)return
@@ -81,6 +94,7 @@ async function flush(){
  sessionStorage.setItem(out,JSON.stringify(queue().filter(e=>e.event_id!==event.event_id)))
  }
  })().catch(()=>{}).finally(()=>{posting=null;syncLabel()})
+ syncLabel()
  return posting
 }
 function record(area,game,score,practice=false,hints=0,extra={}){
@@ -156,7 +170,7 @@ async function teacherPage(id,notice=''){
  root.onsubmit=e=>{e.preventDefault();act(e.target.dataset.action,Object.fromEntries(new FormData(e.target)))}
  root.oninput=e=>{if(e.target.closest('.filters'))id?activitiesList():list()}
  window.scrollTo(0,0)
- message(t('Loading…','පූරණය වෙමින් පවතී…'))
+ const done=loading(id?t('Loading results…','ප්‍රතිඵල ලබා ගනිමින්…'):t('Loading students…','සිසුන්ගේ තොරතුරු ලබා ගනිමින්…'))
  try{
  const data=await api('roster')
  if(!current())return
@@ -173,7 +187,7 @@ async function teacherPage(id,notice=''){
  if(batch.items.length<250)break
  }
  selected=r;detail(r,usage);message(notice)
- }catch{if(current())message(t('Could not load records. Check your connection and refresh.','දත්ත ලබාගත නොහැක. සම්බන්ධතාව පරීක්ෂා කර යළි උත්සාහ කරන්න.'))}
+ }catch{if(current())message(t('Could not load records. Check your connection and refresh.','දත්ත ලබාගත නොහැක. සම්බන්ධතාව පරීක්ෂා කර යළි උත්සාහ කරන්න.'))}finally{done()}
 }
 function detail(r,usage){
  const save=`<button>${t('Save','සුරකින්න')}</button>`
@@ -221,6 +235,8 @@ function download(data,filename){
 async function act(action,b){
  if(working)return
  working=true
+ const operation=action.split(':')[0]
+ const finish=['remove','restore','create','edit','reset','access','delete','logout'].includes(operation)?loading(operation==='logout'?t('Signing out…','ඉවත් වෙමින්…'):t('Saving changes…','වෙනස්කම් සුරකිමින්…')):()=>{}
  try{
  const [op,id]=action.split(':')
  message('')
@@ -251,7 +267,7 @@ async function act(action,b){
  case 'export':download([['Activity','Date (Sri Lanka)','Mode','Score','Unit','Hints','Seconds'],...groups.flatMap(g=>g.games.flatMap(a=>a.items.map(x=>[a.name,stamp(x.created_at),x.practice?'Practice':'Game',x.score,a.unit,x.hints,x.extra?.seconds])))],selected.code+'-results.csv');break
  case 'csv':csv();break
  case 'progress':dialog().close();go(2);break
- case 'sync':await flush();message(el('schoolStatus').textContent);break
+ case 'sync':message(t('Syncing…','සුරකිමින්…'));el('classMessage').dataset.loading='yes';try{await flush()}finally{if(el('classMessage'))el('classMessage').dataset.loading='no'};message(el('schoolStatus').textContent);break
  case 'logout':
  await Promise.all([flush(),tick()])
  if(queue().length&&!confirm(t('Unsynced results will be lost. Sign out anyway?','සුරැකී නැති ප්‍රතිඵල මැකෙනු ඇත. ඉවත් වන්නද?')))break
@@ -270,7 +286,7 @@ async function act(action,b){
  }
  }catch(e){
  message(e.message==='409'?t('Check the ID or password. The ID may already exist.','අංකය හෝ මුරපදය පරීක්ෂා කරන්න.'):t('Could not complete this request. Check your login, account access and connection.','පිවිසුම් තොරතුරු හා අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න.'))
- }finally{working=false}
+ }finally{finish();working=false}
 }
 if(enabled){
  for(const root of [el('schoolBar'),dialog()])root.addEventListener('click',e=>{
@@ -282,5 +298,5 @@ if(enabled){
  dialog().addEventListener('close',()=>{dialog().innerHTML='';rows=[];selected=null})
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 }
-return {bar,record,teacherPage,read,write,verify,login,enabled,get me(){return me},get student(){return student}}
+return {bar,record,loading,teacherPage,read,write,verify,login,enabled,get me(){return me},get student(){return student}}
 })()

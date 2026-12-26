@@ -15,6 +15,7 @@ function paint(){
  const label=k=>copy[k][+sinhala]
  document.querySelectorAll('#entry [data-copy]').forEach(e=>e.textContent=label(e.dataset.copy))
  $id('gateLang').textContent=sinhala?'English':'සිංහල'
+ $id('gateStatus').dataset.loading=state==='checking'?'yes':'no'
  $id('gateStatus').textContent=state?label(state):''
  $id('gateRetry').hidden=state!=='offline'
  $id('gateGo').disabled=busy
@@ -41,7 +42,7 @@ form.onsubmit=async e=>{
 function load(name){
  return new Promise((resolve,reject)=>{
  const script=document.createElement('script')
- script.src='js/'+name+'.js?v=signin2';script.onload=resolve;script.onerror=reject
+ script.src='js/'+name+'.js?v=signin3';script.onload=resolve;script.onerror=reject
  document.head.appendChild(script)
  })
 }

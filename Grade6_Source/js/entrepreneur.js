@@ -388,6 +388,13 @@ function award(p){
 }
 function scoreRule(){return t('Games 1–48 contribute 30% for first attempts and 20% for best scores. Completion adds 10%. Your best championship score contributes 40%.','පළමු ක්‍රීඩා 48 සඳහා පළමු උත්සාහවල සාමාන්‍යයෙන් 30%ක් හා හොඳම ලකුණුවල සාමාන්‍යයෙන් 20%ක් ලැබේ. සියලු ක්‍රීඩා අවසන් කිරීමට ලකුණු 10ක් ද අවසන් තරගයේ හොඳම ලකුණෙන් 40%ක් ද ලැබේ.')}
 async function download(cert){
+ const finish=school.loading(t('Preparing PDF…','PDF ගොනුව සකසමින්…'))
+ try{
+ await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
+ return await buildPDF(cert)
+ }finally{finish()}
+}
+async function buildPDF(cert){
  const p=player()
  if(!p)return
  const played=p.history.filter(h=>h.length),complete=played.length===titles().length

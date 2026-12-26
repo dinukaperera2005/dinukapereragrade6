@@ -337,6 +337,13 @@ function report(){
     ${(school.student?btn(t('Missions','මෙහෙයුම්'),'restart()'):btn(t('Play again','නැවත කරමු'),'restart()'))}</div>`
 }
 async function downloadCard(){
+ const finish=school.loading(t('Preparing PDF…','PDF ගොනුව සකසමින්…'))
+ try{
+ await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
+ return await buildPDF()
+ }finally{finish()}
+}
+async function buildPDF(){
   await document.fonts.ready
   const d=cardData(),images=[],rows=[]
   game.history.forEach((h,i)=>{
