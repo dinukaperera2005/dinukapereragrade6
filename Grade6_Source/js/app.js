@@ -42,7 +42,10 @@ function aboutPage(){
  <h1>Dinuka Perera Mathematics</h1><b>ගණිතයේ නියත A</b>
  <p>${t('Explore Grade 6 mathematics through games in English and Sinhala. Try each activity at your own pace and review your answers.','සිංහලෙන් හෝ ඉංග්‍රීසියෙන් ක්‍රීඩා කරමින් 6 ශ්‍රේණියේ ගණිතය ඉගෙන ගනිමු. ඔබේ වේගයට ක්‍රියාකාරකම් කරලා පිළිතුරු පරීක්ෂා කර බලන්න.')}</p>
  ${btn(times+' ↓',"document.getElementById('times').scrollIntoView()",'go')}</div>`
- const timetable=`<div id="times"><h2>${times}</h2><div class="panel"><p>${t('Class times and contact details will be added here.','පන්ති පැවැත්වෙන වේලාවන් සහ සම්බන්ධ කරගත හැකි විස්තර ළඟදීම මෙහි පළ වේ.')}</p></div></div>`
+ const timetable=`<div id="times"><h2>2027 · ${times}</h2>
+ <a href="assets/timetable-2027.webp" target="_blank" rel="noopener" style="display:block;max-width:900px;margin:18px auto;text-align:center">
+ <img src="assets/timetable-2027.webp" width="1200" height="1200" style="display:block;width:100%;height:auto;border-radius:16px;margin-bottom:12px" alt="${t('Dinuka Perera Mathematics 2027 timetable for Grades 6–11 at ECSL Mawathagama','දිනුක පෙරේරා ගණිතය 2027 පන්ති කාලසටහන • 6–11 ශ්‍රේණි • ECSL මාවතගම')}">
+ ${t('Open full-size timetable','කාලසටහන විශාල කර බලන්න')} ↗</a></div>`
  return page===18?profile+timetable:timetable+btn(t('About us →','අප ගැන →'),'go(18)','go')
 }
 const themeButton = document.getElementById('theme')
