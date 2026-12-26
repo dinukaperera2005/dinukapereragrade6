@@ -14,7 +14,7 @@ insert into public.dp_people(id,code,name,teacher,medium)
 values ('YOUR-TEACHER-UID'::uuid,'TEACHER-DP','Dinuka Perera',null,'si');
 ```
 
-5. Edge Functions තුළ **classroom** නමින් function එකක් සාදා [index.ts](supabase/functions/classroom/index.ts) ගොනුවේ සම්පූර්ණ Raw පිටපත ඇතුළත් කර Deploy කරන්න. මෙම function එකට පමණක් legacy JWT verification අක්‍රිය කරන්න. Function එක තුළ Auth සේවාව මගින් සෑම ඉල්ලීමකටම පරිශීලකයා තහවුරු කරයි. SUPABASE_URL හා SUPABASE_SERVICE_ROLE_KEY යන server secrets function එකට තිබිය යුතුයි. කිසිදු රහස් යතුරක් GitHub වෙත නොදමන්න.
+5. Edge Functions තුළ **classroom** නමින් function එකක් සාදා [index.ts](supabase/functions/classroom/index.ts) ගොනුවේ සම්පූර්ණ Raw පිටපත ඇතුළත් කර Deploy කරන්න. JWT verification සක්‍රියව තබන්න. Function එක තුළ Auth සේවාව මගින් සෑම ඉල්ලීමකටම පරිශීලකයා තහවුරු කරයි. SUPABASE_URL හා SUPABASE_SERVICE_ROLE_KEY යන server secrets function එකට තිබිය යුතුයි. කිසිදු රහස් යතුරක් GitHub වෙත නොදමන්න.
 6. Project Connect / API Keys වෙතින් Project URL හා **sb_publishable_** වලින් ඇරඹෙන පොදු යතුර ලබාගන්න. [class-config.js](Grade6_Source/js/class-config.js) ගොනුවේ හිස් අගයන් දෙක පමණක් පුරවන්න. URL එක අවසානයට / යොදන්න එපා.
 
 ```js
@@ -25,7 +25,7 @@ window.DP_CLASS={url:'https://PROJECTREF.supabase.co',key:'sb_publishable_REPLAC
 
 ## Deployment notes
 
-Keep the website publish directory at Grade6_Source. No frontend build is required. The backend is separate. If using the Supabase CLI instead of the dashboard, link a new dedicated project, apply the migration with `supabase db push` and deploy with `supabase functions deploy classroom --no-verify-jwt`. Do not deploy the function without its internal getUser and ownership checks. Use the supplied school-owner SQL manually once. The synthetic addresses dp6-ID@example.com are internal login identifiers only. Never enable outbound email flows for these student aliases. Use teacher resets.
+Keep the website publish directory at Grade6_Source. No frontend build is required. The backend is separate. If using the Supabase CLI instead of the dashboard, link a new dedicated project, apply the migration with `supabase db push` and deploy with `supabase functions deploy classroom`. Do not deploy the function without its internal getUser and ownership checks. Use the supplied school-owner SQL manually once. The synthetic addresses dp6-ID@example.com are internal login identifiers only. Never enable outbound email flows for these student aliases. Use teacher resets.
 
 ## Before enrolling children
 
