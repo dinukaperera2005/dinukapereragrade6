@@ -13,33 +13,43 @@ const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const units = ['','one','two','three','four','five','six','seven','eight','nine']
 const su = ['','එක','දෙක','තුන','හතර','පහ','හය','හත','අට','නවය']
-const st = ['','එක්දහස්','දෙදහස්','තුන්දහස්','හාරදහස්','පන්දහස්','හයදහස්','හත්දහස්','අටදහස්','නවදහස්']
 const sh = ['','එක්සිය','දෙසිය','තුන්සිය','හාරසිය','පන්සිය','හයසිය','හත්සිය','අටසිය','නවසිය']
 const total=7
-// The reading exercises use groups with hundreds and units, including zero groups.
+// Read each three-digit group before its scale, as in the Grade 6 module.
+const enTens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety']
+const enTeens=['ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen']
+const siTeens=['දහය','එකොළහ','දොළහ','දහතුන','දහහතර','පහළොව','දහසය','දහහත','දහඅට','දහනවය']
+const siWhole=['','','විස්ස','තිහ','හතළිහ','පනහ','හැට','හැත්තෑව','අසූව','අනූව']
+const siTens=['','','විසි','තිස්','හතළිස්','පනස්','හැට','හැත්තෑ','අසූ','අනූ']
+const beforeScale=['','එක්','දෙ','තුන්','හතර','පන්','හය','හත්','අට','නව']
+function groupName(g,scale){
+  const h=Math.floor(g/100),r=g%100,d=Math.floor(r/10),u=g%10
+  const en=r<10?units[u]:r<20?enTeens[u]:[enTens[d],units[u]].filter(Boolean).join('-')
+  const one=scale?beforeScale[u]:su[u]
+  const tail=r<10?one:r<20?siTeens[u]:u?siTens[d]+' '+one:scale?siTens[d]:siWhole[d]
+  const hundred=h===1&&!r?'සිය':sh[h]
+  const prefix=hundred+(h&&!r&&!scale?'ය':'')
+  return t([h?units[h]+' hundred':'',en].filter(Boolean).join(' '),
+    [prefix,tail].filter(Boolean).join(' '))
+}
 function bigWords(n){
-  const groups=[1e9,1e6,1000,1].map(scale=>Math.floor(n/scale)%1000)
-  const names=['billion','million','thousand','']
-  return groups.map((g,i)=>{
+  if(!n)return t('zero','බිංදුව')
+  return [1e9,1e6,1000,1].map((k,i)=>{
+    const g=Math.floor(n/k)%1000
     if(!g)return ''
-    const h=Math.floor(g/100), u=g%10
-    const en=[h?units[h]+' hundred':'',units[u],names[i]].filter(Boolean).join(' ')
-    const value=[sh[h],su[u]].filter(Boolean).join(' ')
-    const sinhala=i===2?st[g]:i===3?value:(i?'මිලියන ':'බිලියන ')+value+'යි'
-    return t(en,sinhala)
+    const scale=t(['billion','million','thousand',''][i],['බිලියන','මිලියන','දහස්',''][i])
+    return [groupName(g,scale),scale].filter(Boolean).join(' ')
   }).filter(Boolean).join(' ')
 }
 function reading(m,i){
-  const digit=()=>rand(1,9)
-  const group=()=>digit()*100+digit()
-  const top=i<2?digit():group()
-  const million=m===5?top:i===1?0:i===4?group():digit()
-  const thousand=i===2?0:digit()
-  const end=i===0?digit():group()
+  const group=()=>rand(100,999)
+  const top=i<2?rand(1,9):group()
+  const million=m===5?top:i===1?0:group()
+  const thousand=i===2?0:group()
+  const end=i===0?rand(1,9):group()
   const n=(m===6?top*1e9:0)+million*1e6+thousand*1000+end
-  const other=d=>d%9+1
-  const options=[n,n+other(end%10)-end%10,n+(other(thousand)-thousand)*1000,
-    n+(other(top%10)-top%10)*(m===6?1e9:1e6)]
+  const shift=x=>x%10===9?-1:1
+  const options=[n,n+shift(end),n+shift(thousand)*1000,n+shift(top)*(m===6?1e9:1e6)]
   return {n,answer:n,options:shuffle(options)}
 }
 let soundOn=true, audioContext
@@ -68,11 +78,7 @@ function successSound(){
     }
   }catch{}
 }
-function words(n){
-  const a=Math.floor(n/1000), b=Math.floor(n/100)%10, c=n%10
-  return t(units[a]+' thousand '+(b?units[b]+' hundred ':'')+units[c],
-    [st[a],sh[b],su[c]].filter(Boolean).join(' '))
-}
+const words=bigWords
 const titles = () => [
   t('Hidden numbers','සැඟවුණු සංඛ්‍යා'),t('Groups & number names','ඉලක්කම් කාණ්ඩ හා සංඛ්‍යා නාම'),
   t('Decode the clues','ඉඟි කියවමු'),t('Digit values','ඉලක්කමකින් නිරූපිත අගය'),
@@ -128,14 +134,14 @@ function fresh(){
 let game=fresh(), storageError=false
 try { game=JSON.parse(localStorage.getItem(key))||fresh() } catch {storageError=true}
 while(game.history.length<total)game.history.push([])
-const passed = () => game.history.filter(h=>h.includes(100)).length
+const completed = () => game.history.filter(h=>h.length>0).length
 function save(){
   try {localStorage.setItem(key,JSON.stringify(game)); storageError=false}
   catch {storageError=true}
 }
 function update(){save();render()}
 function begin(m){
-  if(m!==passed()||m>=total||game.round&&!game.round.done)return
+  if((m!==completed()&&m!==game.round?.m)||m>=total||game.round&&!game.round.done)return
   const previous=game.round
   let questions=generate(m)
   if(previous?.m===m){
@@ -177,8 +183,8 @@ function submitMission(){
   r.done=true
   r.score=r.questions.reduce((s,q,i)=>s+20*(r.answers[i]===q.answer),0)
   game.history[r.m].push(r.score)
-  if(r.score===100)successSound()
-  if(passed()===total)game.date=new Date().toLocaleDateString('en-GB')
+  successSound()
+  if(completed()===total)game.date=new Date().toLocaleDateString('en-GB')
   update()
 }
 function results(){
@@ -244,29 +250,30 @@ function explanation(q,m){
 }
 function review(r){
   return '<div class="panel"><h2>'+titles()[r.m]+' · '+r.score+'%</h2><p>'+
-    (r.score===100?t('Mission complete!','මෙහෙයුම සාර්ථකයි!'):t('Review the clues. Score 100% to unlock the next mission.','පිළිතුරු බලන්න. ඊළඟ මෙහෙයුමට යාමට 100% අවශ්‍යයි.'))+'</p>'+
+    (r.score===100?t('Mission complete!','මෙහෙයුම සාර්ථකයි!'):t('Review your answers. Retrying is optional.','පිළිතුරු පරීක්ෂා කර බලන්න. කැමති නම් නැවත උත්සාහ කරන්න.'))+'</p>'+
     r.questions.map((q,i)=>'<div class="clue"><b>'+(q.answer===r.answers[i]?'✓ ':'✗ ')+(i+1)+'. '+questionText(q,r.m)+'</b><p>'+
       t('Your answer','ඔබේ පිළිතුර')+' · '+showValue(r.answers[i],r.m)+'</p><strong>'+
       t('Correct answer','නිවැරදි පිළිතුර')+' · '+showValue(q.answer,r.m)+'</strong><p>'+explanation(q,r.m)+'</p></div>').join('')+
-    (passed()<total?btn(r.score===100?t('Next mission →','ඊළඟ මෙහෙයුම →'):t('Retry with new numbers','අලුත් සංඛ්‍යා සමඟ නැවත උත්සාහ කරන්න'),'begin('+passed()+')','go'):'')+'</div>'
+    (completed()<total?btn(t('Next mission →','ඊළඟ මෙහෙයුම →'),'begin('+completed()+')','go'):'')+
+    btn(t('Retry with new numbers','අලුත් සංඛ්‍යා සමඟ නැවත උත්සාහ කරන්න'),'begin('+r.m+')')+'</div>'
 }
 function dashboard(){
-  return '<div class="panel"><h2>🔎 '+gameName()+'</h2><p>'+t('Seven missions. Score 5/5 to unlock each next mission. Answers appear only after submission.','මෙහෙයුම් හතකි. ඊළඟ මෙහෙයුම සඳහා පිළිතුරු පහම නිවැරදි විය යුතුය. නිවැරදි පිළිතුරු පෙන්වන්නේ යැවූ පසුවයි.')+'</p>'+
+  return '<div class="panel"><h2>🔎 '+gameName()+'</h2><p>'+t('Submit all five answers to see your score and continue. You can also retry with new numbers.','පිළිතුරු පහම යැවූ පසු ලකුණු බලලා ඊළඟ මෙහෙයුමට යන්න. කැමති නම් අලුත් සංඛ්‍යා සමඟ නැවත උත්සාහ කරන්න.')+'</p>'+
     (game.name?'':'<form onsubmit="register(event)"><label>'+t('Your full name','ඔබේ සම්පූර්ණ නම')+' <input id="student" maxlength="150" pattern=".*\\S.*" required></label> <button class="go">'+t('Join the case','අරඹමු')+'</button></form>')+
-    titles().map((s,i)=>'<div class="clue">'+(i<passed()?'✓ ':i>passed()?'🔒 ':'🔍 ')+(i+1)+'. '+s+'</div>').join('')+
+    titles().map((s,i)=>'<div class="clue">'+(i<completed()?'✓ ':i>completed()?'🔒 ':'🔍 ')+(i+1)+'. '+s+'</div>').join('')+
     (game.name?btn(t('Start mission','මෙහෙයුම අරඹන්න'),'begin(0)','go'):'')+'</div>'
 }
 function catalog(){
   const path=pathLabels(),depth=page===2?3:page===0?0:page===1?0:page-2
   const crumbs='<div class="crumbs">'+path.slice(0,depth).map((s,i)=>btn(s,'go('+(i+3)+')')).join(' › ')+'</div>'
   if(page===2)return '<h2>'+t('My progress','මගේ ප්‍රගතිය')+'</h2>'+crumbs+
-    '<div class="panel"><h3>'+gameName()+' · '+passed()+'/7</h3><progress max="7" value="'+passed()+'"></progress>'+
-    btn(t('Open','විවෘත කරන්න'),'go(5)','go')+'</div>'+(passed()===total?report():'')
+    '<div class="panel"><h3>'+gameName()+' · '+completed()+'/7</h3><progress max="7" value="'+completed()+'"></progress>'+
+    btn(t('Open','විවෘත කරන්න'),'go(5)','go')+'</div>'+(completed()===total?report():'')
   if(depth<3)return crumbs+'<article><div class="tile"><b>01</b></div><div><strong>'+t('GRADE 6','6 ශ්‍රේණිය')+'</strong><h3>'+path[depth]+'</h3></div>'+btn(t('Open','විවෘත කරන්න')+' →','go('+(depth+3)+')')+'</article>'
   const r=game.round
   return crumbs+btn(soundOn?t('🔊 Sound on','🔊 හඬ සක්‍රියයි'):t('🔇 Sound off','🔇 හඬ අක්‍රියයි'),'toggleSound()')+(storageError?'<p>'+t('Progress cannot be saved on this device.','මෙම උපාංගයේ ප්‍රගතිය සුරැකිය නොහැක.')+'</p>':'')+
     (!r?dashboard():'<div class="row"><strong>🔎 '+esc(game.name)+'</strong>'+t('Mission ','මෙහෙයුම ')+(r.m+1)+'/7</div>'+
-    (!r.done?play(r):(passed()===total?report():'')+review(r)))
+    (!r.done?play(r):(completed()===total?report():'')+review(r)))
 }
 function cardData(){
   const s=results(),weak=game.history.findIndex(h=>h[0]===Math.min(...game.history.map(a=>a[0])))
@@ -274,7 +281,7 @@ function cardData(){
     heading:t('Mathematics progress report','ගණිතය • ප්‍රගති වාර්තාව'),
     subject:t('Grade 6   /   First Term   /   Module 01   /   Place Value','6 ශ්‍රේණිය   /   පළමු වාරය   /   මොඩියුලය 01   /   ස්ථානීය අගය'),
     label:t('Final score','අවසන් ලකුණු'),mark:s.mark+' / 100',stars:'★'.repeat(s.stars)+'☆'.repeat(5-s.stars),
-    message:t('Well done! You mastered all seven missions.','බොහොම හොඳයි! ඔයා මෙහෙයුම් හතම සාර්ථකව අවසන් කළා.'),
+    message:t('Well done! You completed all seven missions.','බොහොම හොඳයි! ඔයා මෙහෙයුම් හතම සාර්ථකව අවසන් කළා.'),
     stats:[[t('Total attempts','මුළු උත්සාහ ගණන'),s.count],[t('Retries','නැවත උත්සාහ කළ වාර ගණන'),s.count-total],
       [t('First attempt average','පළමු උත්සාහවල සාමාන්‍යය'),+s.first.toFixed(2)+'%'],
       [t('Overall average','සියලු උත්සාහවල සාමාන්‍යය'),+s.overall.toFixed(2)+'%']],
