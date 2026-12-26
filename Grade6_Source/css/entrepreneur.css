@@ -56,3 +56,13 @@
 .le .receipt span,.le .stall p{display:block;background:#fffaf0;color:var(--ink,#184e48);margin:6px 0;border-radius:10px;padding:8px;font-variant-numeric:tabular-nums}
 .le .stall p{display:flex;justify-content:space-between;flex-wrap:wrap}
 .le .stall p b{color:inherit}
+
+.le .leLedger{display:block;max-width:580px;margin:14px auto 22px;border-radius:16px;background:#fff9e8;color:#184a40;padding:10px 18px;border-top:6px solid #edac36;box-shadow:0 4px 0 #143d3522}
+.le .leLedger>span{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;align-items:center;text-align:left;padding:9px 0}
+.le .leLedger>span+span{border-top:1px dashed #aac3ae}
+.le .leLedger small,.le .leLedger b{color:inherit;line-height:1.5}
+.le .leLedger b{font-variant-numeric:tabular-nums;margin-left:auto}
+.le .leTickets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:580px;margin:16px auto;gap:10px}
+.le .leTickets button{padding:14px 6px;min-height:52px;border-style:dashed;overflow-wrap:anywhere}
+.le .leTickets button.chosen{background:#ffce62;color:#143d35;border:2px solid #ab6513}
+@media(max-width:400px){.le .leTickets{grid-template-columns:1fr}}
