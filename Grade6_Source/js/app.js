@@ -10,7 +10,30 @@ function change(i,v){d[i]=(d[i]+v+10)%10;feedback=0;render();document.getElement
 function check(){if(feedback===1){q++;best=Math.max(best,q);d.fill(0);feedback=0}else feedback=+d.join('')===targets[q]?1:2;render()}
 
 // Render the selected page in the current language.
+const themeButton = document.getElementById('theme')
+const root = document.documentElement
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
+let manualTheme = !!root.dataset.theme
+
+function refreshTheme() {
+  if (!manualTheme) root.dataset.theme = systemTheme.matches ? 'dark' : 'light'
+  const dark = root.dataset.theme === 'dark'
+  themeButton.setAttribute('aria-pressed', String(dark))
+  themeButton.setAttribute('aria-label', t('Dark mode', 'අඳුරු තේමාව'))
+  themeButton.title = dark ? t('Switch to light mode', 'දීප්තිමත් තේමාවට මාරු වන්න')
+                           : t('Switch to dark mode', 'අඳුරු තේමාවට මාරු වන්න')
+}
+
+themeButton.onclick = () => {
+  manualTheme = true
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
+  try { localStorage.setItem('dp.maths.theme', root.dataset.theme) } catch {}
+  refreshTheme()
+}
+systemTheme.addEventListener?.('change', refreshTheme)
+
 function render(){
+ refreshTheme()
 document.documentElement.lang=si?'si':'en'
 let labels=[t('Home','මුල් පිටුව'),t('Activities','ක්‍රියාකාරකම්'),t('My progress','මගේ ප්‍රගතිය')],names=si?['දහස්','සිය','දස','එකස්']:['Thousands','Hundreds','Tens','Ones']
 $('nav').innerHTML=labels.map((a,i)=>btn(a,'go('+i+')',i===(page===3?1:page)?'on':'')).join('')
