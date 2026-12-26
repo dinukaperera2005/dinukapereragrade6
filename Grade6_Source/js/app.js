@@ -117,9 +117,15 @@ document.addEventListener('keydown',e=>{
 function aboutPage(){
  const times=t('Class timetable','පන්ති කාලසටහන')
  const profile=`<div class="profile"><strong>${t('ABOUT US','අප ගැන')}</strong>
- <h1>Dinuka Perera Mathematics</h1><b>ගණිතයේ නියත A</b>
+ <h1 class="dpBrand">Dinuka Perera <span>Mathematics</span></h1>
+ <b class="dpMotto" lang="si">ගණිතයේ නියත <em>A</em></b>
  <p>${t('Explore Grade 6 mathematics through games in English and Sinhala. Try each activity at your own pace and review your answers.','සිංහලෙන් හෝ ඉංග්‍රීසියෙන් ක්‍රීඩා කරමින් 6 ශ්‍රේණියේ ගණිතය ඉගෙන ගනිමු. ඔබේ වේගයට ක්‍රියාකාරකම් කරලා පිළිතුරු පරීක්ෂා කර බලන්න.')}</p>
- <p style="margin-top:1em;line-height:1.75">${t('Dinuka Perera studied at Maliyadeva College, Kurunegala. He earned district rankings from the Grade 5 Scholarship Examination through to the Advanced Level, with nine A grades at Ordinary Level and three A grades at Advanced Level. He is now an engineering undergraduate at the University of Moratuwa.','ශිෂ්‍යත්ව විභාගයේ සිටම සාමාන්‍ය පෙළ A9 සහ උසස් පෙළ A3 සමඟ දිස්ත්‍රික් ශ්‍රේණි සහිතව කුරුණෑගල මලියදේව විද්‍යාලයෙන් උගත් මොරටුව විශ්ව විද්‍යාලයේ ඉංජිනේරු පීඨයේ විද්‍යාර්ථයෙකි.')}</p>
+ <div class="teacherBio">
+ <div class="teacherPhoto"><img src="assets/dinuka-perera.webp" alt="${t('Dinuka Perera','දිනුක පෙරේරා')}"></div>
+ <div class="teacherText"><h2>${t('About Teacher','ගුරුවරයා ගැන')}</h2>
+ <div class="teacherName">${t('Dinuka Perera','දිනුක පෙරේරා')}</div>
+ <p>${t('Dinuka Perera studied at Maliyadeva College, Kurunegala. He earned district rankings from the Grade 5 Scholarship Examination through to the Advanced Level, with nine A grades at Ordinary Level and three A grades at Advanced Level. He is now an engineering undergraduate at the University of Moratuwa.','ශිෂ්‍යත්ව විභාගයේ සිටම සාමාන්‍ය පෙළ A9 සහ උසස් පෙළ A3 සමඟ දිස්ත්‍රික් ශ්‍රේණි සහිතව කුරුණෑගල මලියදේව විද්‍යාලයෙන් උගත් මොරටුව විශ්වවිද්‍යාලයේ ඉංජිනේරු පීඨයේ විද්‍යාර්ථයෙකි.')}</p>
+ </div></div>
  <h2>${t('Contact us','අප අමතන්න')}</h2>
  <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:18px">
  ${[
