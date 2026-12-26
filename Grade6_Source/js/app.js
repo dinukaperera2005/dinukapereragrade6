@@ -3,7 +3,7 @@ const $ = selector => document.querySelector(selector)
 const t = (en, sinhala) => si ? sinhala : en
 const btn = (label, action, style='') =>
   `<button class="${style}" onclick="${action}">${label}</button>`
-const routes=['home','activities','progress','term-1','module-01','place-value','number-detective','builder','bank','scanner','teacher','vault','battle','missing-digit','explorer','transformer','speed','think']
+const routes=['home','activities','progress','term-1','module-01','place-value','number-detective','builder','bank','scanner','teacher','vault','battle','missing-digit','explorer','transformer','speed','think','about','timetable']
 function go(n){
   if(page!==n) history.pushState(null,'','#'+routes[n])
   page=n;render();window.scrollTo(0,0)
@@ -14,22 +14,39 @@ function restorePage(){
 }
 window.addEventListener('hashchange',restorePage)
 function trail(labels){
-  if(!page)return ''
-  const path=pathLabels(),games=pv.names()
-  const steps=[[0,labels[0]]]
-  if(page===2)steps.push([2,labels[2]])
-  else{
-    steps.push([1,labels[1]])
-    path.forEach((s,i)=>{if(page>=3+i)steps.push([3+i,s])})
-    if(page>=6)steps.push([page,games[page-6][1]])
-  }
-  const links=steps.map(([n,s])=>n===page?'<b aria-current="page">'+s+'</b>':btn(s,'go('+n+')')).join(' <span>›</span> ')
-  return '<div class="route">'+links+'</div>'+(page<6?'':`<div class="gameBar">
-    ${btn('← '+t('All games','සියලු ක්‍රීඩා'),'go(5)')}
-    <select aria-label="${t('Switch game','ක්‍රීඩාව වෙනස් කරන්න')}" onchange="go(Number(this.value))">
-    ${games.map(([icon,title],i)=>'<option value="'+(6+i)+'" '+(page===6+i?'selected':'')+'>'+(i+1)+'. '+title+'</option>').join('')}</select></div>`)
+ const back=page>=18?0:page>=6?5:page>=4?page-1:page===3?1:0
+ return btn('← '+(back===5?t('All games','සියලු ක්‍රීඩා'):back>=3?pathLabels()[back-3]:labels[back]),'go('+back+')','back')
 }
-
+function topMenu(labels){
+ const link=(n,label,active=page===n)=>btn(label,'go('+n+')',active?'on':'')
+ const branch=(label,content,active)=>`<details><summary class="${active?'on':''}">${label}</summary><div>${content}</div></details>`
+ const [term,mod,lesson]=pathLabels()
+ const games=pv.names().map(([,name],i)=>link(i+6,(i+1)+'. '+name)).join('')
+ const about=t('About us','අප ගැන'),times=t('Class timetable','පන්ති කාලසටහන')
+ return link(0,labels[0])+branch(labels[1],link(1,t('All activities','සියලු ක්‍රියාකාරකම්'))+
+ branch(term,link(3,term)+link(4,mod)+link(5,lesson),page>=3&&page<18),page===1||page>=3&&page<18)+
+ branch(t('Games','ක්‍රීඩා'),link(5,t('All games','සියලු ක්‍රීඩා'))+games,page>=6&&page<18)+
+ link(2,labels[2])+branch(about,link(18,t('About us','අප ගැන'))+link(19,times),page>=18)
+}
+document.addEventListener('click',e=>{
+ document.querySelectorAll('nav details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+ const list=document.querySelectorAll('nav details[open]')
+ const d=list[list.length-1]
+ if(d){d.open=false;d.querySelector('summary').focus()}
+ }
+})
+function aboutPage(){
+ const times=t('Class timetable','පන්ති කාලසටහන')
+ const profile=`<div class="profile"><strong>${t('ABOUT US','අප ගැන')}</strong>
+ <h1>Dinuka Perera Mathematics</h1><b>ගණිතයේ නියත A</b>
+ <p>${t('Explore Grade 6 mathematics through games in English and Sinhala. Try each activity at your own pace and review your answers.','සිංහලෙන් හෝ ඉංග්‍රීසියෙන් ක්‍රීඩා කරමින් 6 ශ්‍රේණියේ ගණිතය ඉගෙන ගනිමු. ඔබේ වේගයට ක්‍රියාකාරකම් කරලා පිළිතුරු පරීක්ෂා කර බලන්න.')}</p>
+ ${btn(times+' ↓',"document.getElementById('times').scrollIntoView()",'go')}</div>`
+ const timetable=`<div id="times"><h2>${times}</h2><div class="panel"><p>${t('Class times and contact details will be added here.','පන්ති පැවැත්වෙන වේලාවන් සහ සම්බන්ධ කරගත හැකි විස්තර ළඟදීම මෙහි පළ වේ.')}</p></div></div>`
+ return page===18?profile+timetable:timetable+btn(t('About us →','අප ගැන →'),'go(18)','go')
+}
 const themeButton = document.getElementById('theme')
 const root = document.documentElement
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
@@ -56,8 +73,7 @@ function render() {
   refreshTheme()
   root.lang = si ? 'si' : 'en'
   const labels = [t('Home','මුල් පිටුව'), t('Activities','ක්‍රියාකාරකම්'), t('My progress','මගේ ප්‍රගතිය')]
-  $('nav').innerHTML = labels.map((label,i) =>
-    btn(label, 'go('+i+')', i === (page >= 3 ? 1 : page) ? 'on' : '')).join('')
+  $('nav').innerHTML = topMenu(labels)
   $('.switch').innerHTML = btn('English','si=false;render()',si?'':'on') +
     btn('සිංහල','si=true;render()',si?'on':'')
   const grade = t('GRADE 6 · MATHEMATICS','6 ශ්‍රේණිය · ගණිතය')
@@ -65,8 +81,8 @@ function render() {
     <img src="assets/mountains.svg" alt="">
     <div><strong>${grade}</strong><h1>${t('Maths Adventure','ගණිත චාරිකාව')}</h1>
     <p>${t('Explore maths, one step at a time.','පියවරෙන් පියවර ගණිතය ඉගෙන ගනිමු.')}</p>
-    ${btn(t('Play Place Value →','ස්ථානීය අගය ක්‍රීඩා →'),'go(5)','go')}</div></section>` :
+    ${btn(labels[1]+' →','go(1)','go')}</div></section>` :
     trail(labels)
-  $('main').innerHTML = html + catalog()
+  $('main').innerHTML = html + (page>=18?aboutPage():catalog())
 }
 restorePage()

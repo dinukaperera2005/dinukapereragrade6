@@ -265,11 +265,11 @@ function dashboard(){
 }
 function catalog(){
   const path=pathLabels(),depth=page===2?3:page===0?0:page===1?0:page-2
-  const crumbs=''
+  const crumbs='<div class="crumbs">'+path.slice(0,depth).map((s,i)=>btn(s,'go('+(i+3)+')')).join(' › ')+'</div>'
   if(page===2)return '<h2>'+t('My progress','මගේ ප්‍රගතිය')+'</h2>'+crumbs+
     '<div class="panel"><h3>'+gameName()+' · '+completed()+'/7</h3><progress max="7" value="'+completed()+'"></progress>'+
     btn(t('Open','විවෘත කරන්න'),'go(6)','go')+'</div>'+(completed()===total?report():'')+pv.menu(true)
-  if(depth<3)return '<article><div class="tile"><b>01</b></div><div><strong>'+path.slice(0,2).join(' · ')+'</strong><h3>'+path[2]+'</h3><p>'+t('12 games','ක්‍රීඩා 12ක්')+'</p></div>'+btn(t('View games →','ක්‍රීඩා බලන්න →'),'go(5)')+'</article>'
+  if(depth<3)return crumbs+'<article><div class="tile"><b>01</b></div><div><strong>'+t('GRADE 6','6 ශ්‍රේණිය')+'</strong><h3>'+path[depth]+'</h3></div>'+btn(t('Open','විවෘත කරන්න')+' →','go('+(depth+3)+')')+'</article>'
   if(page===5)return crumbs+pv.menu()
   const r=game.round
   return crumbs+btn(soundOn?t('🔊 Sound on','🔊 හඬ සක්‍රියයි'):t('🔇 Sound off','🔇 හඬ අක්‍රියයි'),'toggleSound()')+(storageError?'<p>'+t('Progress cannot be saved on this device.','මෙම උපාංගයේ ප්‍රගතිය සුරැකිය නොහැක.')+'</p>':'')+
