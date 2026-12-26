@@ -1,6 +1,6 @@
 # Dinuka Perera Mathematics · Grade 6 classroom setup
 
-GitHub keeps the code. Supabase runs the accounts and database. Until both public configuration values are set, students can keep using guest mode. No paid services or student email inboxes are required for this pilot.
+GitHub keeps the code. Supabase runs the accounts and database. The website requires an enabled account. Missing configuration or an unavailable service keeps the site locked. The client gate does not make static files private. No paid services or student email inboxes are required for this pilot.
 
 ## පළමු සැකසුම
 
@@ -30,7 +30,7 @@ Keep the website publish directory at Grade6_Source. No frontend build is requir
 ## Before enrolling children
 
 - Use two fictional students and a second test teacher first. Verify that a student cannot open the roster and each teacher can only see their own students. Disable a test student and try signing in again. Re-enable and verify password reset.
-- Try all three game families. Wait for Results synced. Sign out, then sign in in another browser. Completed scores and adventure unlocks should return. Check that practice never unlocks adventure games. Guest saves remain device-specific.
+- Try all three game families. Wait for Results synced. Sign out, then sign in in another browser. Completed scores and adventure unlocks should return. Check that practice never unlocks adventure games. Previous guest saves are left untouched and are not used by signed-in accounts.
 - Check a student detail page, active minutes, class filter and CSV in both languages. After signing out on a shared device close all tabs and keep downloaded files private.
 - Explain the data collected to families before use. Prefer nicknames or initials. Collect no birthdays, student email addresses or phone numbers. Decide how long to retain records. Disable access from the dashboard, or delete the student from Supabase Auth to remove linked records via cascading deletes. Removing a teacher requires reassigning or removing students first.
 - Scores are calculated in the browser and validated for type and range on the server. They are for formative learning, not secure examinations. Activity is an estimate based on visible, focused tabs with recent interaction. Last active includes login. Timed counts are separate from percentage averages. Unfinished work, local settings and unsent attempts do not transfer. Sign in again for other-device results. Avoid simultaneous play on multiple devices.
@@ -38,6 +38,6 @@ Keep the website publish directory at Grade6_Source. No frontend build is requir
 
 ## Local checks
 
-From the repository root with Node 24 or newer run `node tests/classroom.cjs` and `node tests/classroom-edge.cjs`. These use mocks and do not replace live database and authentication tests.
+From the repository root with Node 24 or newer run `node tests/sign-in.cjs`, `node tests/classroom.cjs` and `node tests/classroom-edge.cjs`. These use mocks and do not replace live database and authentication tests.
 
 [Supabase function deployment](https://supabase.com/docs/guides/functions/quickstart-dashboard) · [Authentication](https://supabase.com/docs/guides/functions/auth) · [Server secrets](https://supabase.com/docs/guides/functions/secrets)

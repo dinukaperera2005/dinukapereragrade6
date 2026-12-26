@@ -1,0 +1,38 @@
+#entry{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:clamp(12px,4vw,55px);background:radial-gradient(#16887118 1.2px,transparent 1.4px) 0 0/20px 20px}
+.gateBox{display:grid;grid-template-columns:1fr 1fr;width:min(1040px,100%);overflow:hidden;background:#fff;border-radius:32px;box-shadow:0 22px 70px #193c4820;animation:dp-rise .5s ease both}
+#entry .gateArt{display:flex;flex-direction:column;background:var(--sky);margin:0;justify-content:space-between}
+.gateBrand,.gateLang,.pwRow{display:flex;align-items:center;gap:10px}
+.gateBrand{flex-wrap:wrap;margin:32px;font:900 19px Nunito,sans-serif}
+.gateBrand b{background:#123c47;color:#fff;padding:10px;border-radius:14px}
+.gateBrand small{font:800 17px 'Abhaya Libre',serif;color:var(--teal)}
+.gateTitle{padding:8px 8% 0;text-align:center}
+.gateTitle small{font-weight:900;color:var(--teal)}
+#entry h1{font-size:clamp(34px,4.6vw,54px);line-height:1.14;letter-spacing:normal;margin:10px 0}
+#entry svg{width:100%;display:block;margin-top:auto}
+#entry .nightSky,[data-theme=dark] #entry .rays{display:none}
+[data-theme=dark] #entry .nightSky{display:inline}
+.gateForm{padding:clamp(22px,4vw,52px);align-self:center}
+.gateLang{justify-content:end;margin-bottom:32px}
+.gateForm button{font-size:16px;padding:8px 13px;background:#e5f5ef;color:#114e44}
+.gateForm h2{font-size:clamp(28px,3vw,38px);margin:0}
+.gateForm p{margin:6px 0 20px}
+.gateForm label{display:block;margin:16px 0 6px}
+#entry input{width:100%;min-width:0;padding:13px;border:1px solid #8aaba8;border-radius:13px;font:inherit;background:#f7fbfa;color:#163c44}
+#entry input:focus-visible,#entry button:focus-visible{outline:3px solid #efb942;outline-offset:2px}
+#entry #gateGo{width:100%;background:#106855;color:white;font-size:19px;padding:14px;margin:24px 0 10px;box-shadow:0 4px #073e34}
+#entry #gateGo:disabled{opacity:.6}
+#gateStatus:not(:empty){padding:10px 14px;border-radius:12px;background:#fff1c9;color:#61390c;margin:12px 0}
+.gateForm small{display:block;font-size:.86em;margin-top:18px;line-height:1.5;opacity:.85}
+[data-theme=dark] .gateBox{background:#102032;color:#f5faf8}
+[data-theme=dark] #entry input{background:#192f40;color:#fff}
+@media(max-width:760px){
+.gateBox{grid-template-columns:100%;border-radius:22px}
+#entry .gateArt{display:grid;grid-template-columns:58% 42%;align-items:end}
+.gateBrand{margin:14px 16px 0;grid-column:1/-1;font-size:16px}
+.gateBrand b{padding:6px}
+.gateTitle{padding:18px 6px;align-self:center}
+.gateTitle small{font-size:12px}
+#entry h1{font-size:clamp(22px,5vw,34px)}
+.gateLang{margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){#entry *{animation:none!important;transition:none!important}}

@@ -2,13 +2,22 @@ const school=(()=>{
 const {url,key}=window.DP_CLASS,enabled=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)&&key.startsWith('sb_publishable_'),prefix='dp.class.',authKey=prefix+'login',out=prefix+'queue'
 let auth,rows=[],selected,working=false,posting,refreshing,seconds=0,last=Date.now(),touch=last
 try{if(enabled)auth=JSON.parse(sessionStorage.getItem(authKey))}catch{}
-const me=auth?.profile,student=me&&!me.teacher
-const read=k=>(me?sessionStorage:localStorage).getItem(me?prefix+k:k)
-const write=(k,v)=>(me?sessionStorage:localStorage).setItem(me?prefix+k:k,v)
+let me=null,student=false
+async function verify(){
+ if(!enabled||!auth?.access_token)return false
+ const profile=await api('me')
+ if(!profile?.id||profile.id!==auth.profile?.id||typeof profile.teacher!=='boolean')throw Error('403')
+ const initial=!me
+ me=profile;student=!me.teacher
+ if(initial&&student)track()
+ return true
+}
+const read=k=>sessionStorage.getItem(prefix+k)
+const write=(k,v)=>sessionStorage.setItem(prefix+k,v)
 const el=id=>document.getElementById(id)
 function clear(){for(const k of Object.keys(sessionStorage))if(k.startsWith(prefix))sessionStorage.removeItem(k)}
 async function request(path,body,jwt){
- const r=await fetch(url+path,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(jwt?{Authorization:'Bearer '+jwt}:{})},body:JSON.stringify(body)})
+ const r=await fetch(url+path,{signal:AbortSignal.timeout(20000),method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(jwt?{Authorization:'Bearer '+jwt}:{})},body:JSON.stringify(body)})
  if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
@@ -17,14 +26,14 @@ async function api(action,b={}){
  if(auth.expires_at<Date.now()/1000+60){
  refreshing??=token('refresh_token',{refresh_token:auth.refresh_token}).then(x=>{
  auth={...x,profile:auth.profile}
- if(me&&sessionStorage.getItem(authKey))sessionStorage.setItem(authKey,JSON.stringify(auth))
+ if(auth.profile&&sessionStorage.getItem(authKey))sessionStorage.setItem(authKey,JSON.stringify(auth))
  }).finally(()=>refreshing=null)
  await refreshing
  }
  return request('/functions/v1/classroom',{action,...b},auth.access_token)
 }
 function restore(profile,events){
- const detective=fresh(),place={},p={name:profile.name,land:'',business:'',icon:0,cash:10000,coins:0,xp:0,history:range(49).map(()=>[]),round:null}
+ const detective={name:'',history:Array.from({length:7},()=>[]),round:null,date:''},place={},p={name:profile.name,land:'',business:'',icon:0,cash:10000,coins:0,xp:0,history:Array.from({length:49},()=>[]),round:null}
  detective.name=p.name
  for(const r of events){
  const k=r.game,x=r.extra,date=new Date(r.created_at).toLocaleDateString('en-GB',{timeZone:'Asia/Colombo'})
@@ -86,7 +95,7 @@ async function tick(){
  const duration=Math.min(seconds,90);seconds=0
  try{await api('tick',{seconds:duration})}catch{seconds=Math.min(90,seconds+duration)}
 }
-if(student){
+function track(){
  setTimeout(flush,0)
  for(const e of ['pointerdown','keydown','scroll','pointermove'])window.addEventListener(e,()=>touch=Date.now(),{passive:true})
  setInterval(()=>{
@@ -102,8 +111,8 @@ if(student){
 const button=(label,action)=>`<button type="button" data-do="${action}">${label}</button>`
 const password=()=>`<label>${t('New password · 12–64 characters','නව මුරපදය · අක්ෂර 12–64')}<input name="password" type="password" required minlength="12" maxlength="64" autocomplete="new-password"></label>`
 function bar(){
- if(!enabled)return
- el('schoolBar').innerHTML=`<div>${me?`<b>${esc(me.name)}</b> <small id="schoolStatus" role="status"></small>`:t('Guest · Saved on this browser','ආගන්තුක · ප්‍රගතිය මෙම බ්‍රවුසරයේ පමණි')} ${button(me?me.teacher?t('Teacher dashboard','ගුරු පුවරුව'):t('My account','මගේ ගිණුම'):t('Sign in','පිවිසෙන්න'),'open')}${me?button(t('Sign out','ඉවත් වන්න'),'logout'):''}</div>`
+ if(!me)return
+ el('schoolBar').innerHTML=`<div><b>${esc(me.name)}</b> <small id="schoolStatus" role="status"></small> ${button(me.teacher?t('Teacher dashboard','ගුරු පුවරුව'):t('My account','මගේ ගිණුම'),'open')}${button(t('Sign out','ඉවත් වන්න'),'logout')}</div>`
  syncLabel()
 }
 const dialog=()=>el('classDialog'),content=()=>el('classContent')
@@ -112,9 +121,7 @@ function open(){
  const d=dialog()
  d.innerHTML=`<div class="classHead"><b>Dinuka Perera · Mathematics</b>${button('✕','close')}</div><p id="classMessage" role="status"></p><div id="classContent"></div>`
  d.showModal()
- if(!me){
- content().innerHTML=`<h2>${t('Class sign in','ගිණුමට පිවිසෙන්න')}</h2><form data-action="login"><label>${t('Student ID or teacher email','ශිෂ්‍ය අංකය හෝ ගුරුවරයාගේ විද්‍යුත් තැපැල් ලිපිනය')}<input name="id" required autocomplete="username"></label><label>${t('Password','මුරපදය')}<input name="password" type="password" required autocomplete="current-password"></label><button>${t('Sign in','පිවිසෙන්න')}</button></form><p>${t('Ask your teacher for a password reset. Guest scores stay separate. Signed-in results, hints and estimated active time are shared with your teacher. Sign out on shared devices.','මුරපදය අමතක නම් ගුරුවරයා අමතන්න. ආගන්තුක ප්‍රතිඵල වෙනම සුරැකේ. ගිණුමට පිවිසුණු පසු ප්‍රතිඵල, ඉඟි භාවිතය හා ක්‍රියාකාරී කාලය ගුරුවරයාට දැකිය හැකියි. භාවිතයෙන් පසු ගිණුමෙන් ඉවත් වන්න.')}</p>`
- }else if(student)content().innerHTML=`<h2>${esc(me.name)}</h2><p>${esc(me.code)} · ${t('Sign in again to load results from another device. Finish your current game before signing out.','වෙනත් උපාංගයක ප්‍රතිඵල බැලීමට නැවත පිවිසෙන්න. ඉවත් වීමට පෙර ක්‍රීඩාව අවසන් කරන්න.')}</p>${button(t('Sync now','දැන් සුරකින්න'),'sync')}${button(t('My progress','මගේ ප්‍රගතිය'),'progress')}`
+ if(student)content().innerHTML=`<h2>${esc(me.name)}</h2><p>${esc(me.code)} · ${t('Sign in again to load results from another device. Finish your current game before signing out.','වෙනත් උපාංගයක ප්‍රතිඵල බැලීමට නැවත පිවිසෙන්න. ඉවත් වීමට පෙර ක්‍රීඩාව අවසන් කරන්න.')}</p>${button(t('Sync now','දැන් සුරකින්න'),'sync')}${button(t('My progress','මගේ ප්‍රගතිය'),'progress')}`
  else return roster()
 }
 const stamp=date=>date?new Date(date).toLocaleString('en-GB',{timeZone:'Asia/Colombo',dateStyle:'short',timeStyle:'short'}):'—'
@@ -173,7 +180,8 @@ async function act(key,b){
  case 'logout':
  await Promise.all([flush(),tick()])
  if(queue().length&&!confirm(t('Unsynced results will be lost. Sign out anyway?','සුරැකී නැති ප්‍රතිඵල මැකෙනු ඇත. ඉවත් වන්නද?')))break
- try{await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+auth.access_token}})}catch{}
+ document.documentElement.classList.add('locked');dialog().close();clear()
+ try{await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',signal:AbortSignal.timeout(5000),headers:{apikey:key,Authorization:'Bearer '+auth.access_token}})}catch{}
  clear();location.reload();break
  case 'create':case 'reset':case 'access':
  if(op==='access'&&!confirm(esc(selected.code)+' · '+t('Change access?','පිවිසීම වෙනස් කරන්නද?')))break
@@ -194,5 +202,5 @@ if(enabled){
  dialog().addEventListener('close',()=>{dialog().innerHTML='';rows=[];selected=null})
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 }
-return {bar,record,read,write,student,me}
+return {bar,record,read,write,verify,login,enabled,get me(){return me},get student(){return student}}
 })()
