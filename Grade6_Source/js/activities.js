@@ -140,6 +140,7 @@ try { game=JSON.parse(school.read(key))||fresh() } catch {storageError=true}
 while(game.history.length<total)game.history.push([])
 const completed = () => game.history.filter(h=>h.length>0).length
 function save(){
+  if(game.round&&!game.round.done&&page===6)game.round.updated=Date.now()
   try {school.write(key,JSON.stringify(game)); storageError=false}
   catch {storageError=true}
 }
@@ -278,9 +279,12 @@ function dashboard(){
     titles().map((s,i)=>school.student&&i<completed()?btn('✓ '+s,'begin('+i+')'):'<div class="clue">'+(i<completed()?'✓ ':i>completed()?'🔒 ':'🔍 ')+(i+1)+'. '+s+'</div>').join('')+
     (game.name?(completed()===total?report():btn(t('Start mission','මෙහෙයුම අරඹන්න'),'begin('+completed()+')','go')):'')+'</div>'
 }
+function availableGames(){
+ const practice=pv.progress(),academy=farm.progress()
+ return {5:[practice.done+Number(completed()===total),practice.size+1],24:[academy.done,academy.size]}
+}
 function progressPage(){
- const tree=syllabus(),practice=pv.progress(),academy=farm.progress()
- const topics={5:[practice.done+Number(completed()===total),practice.size+1],24:[academy.done,academy.size]}
+ const tree=syllabus(),topics=availableGames()
  const percentage=(a,b)=>Math.round(100*a/b)+'%'
  const pending=t('Coming soon','ළඟදීම')
  const modules=tree[3][1].map(id=>{

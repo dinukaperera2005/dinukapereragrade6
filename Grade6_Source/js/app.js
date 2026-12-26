@@ -196,18 +196,87 @@ function termArt(i){
  return `<svg class="termArt" preserveAspectRatio="xMidYMid slice" aria-hidden="true" viewBox="0 0 300 130"><path fill="${['#b9eee6','#dcd7ff','#ffceb2'][i]}" d="M0 0h300v130H0z"/><path fill="white" opacity=".8" d="M62 45a13 13 0 0 1 13-15 18 18 0 0 1 35 3 12 12 0 0 1 13 12Z"/>${art[i]}</svg>`
 }
 function connector(i){
+ const traveller=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'':`<g class="traveller" opacity="0"><animateMotion dur="7s" begin="${i?3.5:0}s" repeatCount="indefinite" path="ROAD" keyPoints="0;1;1" keyTimes="0;0.5;1" calcMode="linear"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.08;0.42;0.5;1" dur="7s" begin="${i?3.5:0}s" repeatCount="indefinite"/><g class="foxHead"><path fill="#fb8737" stroke="#943f25" stroke-width="1.5" d="M-15 -16L-5 -10Q0 -12 5 -10L15 -16V4Q0 22 -15 4Z"/><path fill="#fff4db" d="M-14 1Q-8 -3 0 5Q8 -3 14 1V4Q0 20 -14 4Z"/><g fill="#342638"><circle cx="-6" cy="-3" r="2"/><circle cx="6" cy="-3" r="2"/><circle cy="5" r="2"/></g></g></g>`
  const road=(type,box,d)=>`<svg class="termRoad ${type}" viewBox="${box}" preserveAspectRatio="none" aria-hidden="true">
- ${[32,26,3].map((size,j)=>`<path d="${d}" stroke-width="${size}" vector-effect="non-scaling-stroke" class="lane${j}"/>`).join('')}</svg>`
+ ${[32,26,3].map((size,j)=>`<path d="${d}" stroke-width="${size}" vector-effect="non-scaling-stroke" class="lane${j}"/>`).join('')}${traveller.replace('ROAD',d)}</svg>`
  return `<div class="bend bend${i}" aria-hidden="true">${road('wide','0 0 140 120','M0 0 C115 0 25 120 140 120')}${road('narrow','0 0 200 92','M0 0 C0 65 200 27 200 92')}<span>★</span></div>`
 }
+function recentRound(){
+ const runs=[...pv.pendingRounds(),...farm.pendingRounds()]
+ const r=game.round
+ if(r&&!r.done)runs.push({name:gameName()+' · '+t('Mission ','මෙහෙයුම ')+(r.m+1),at:r.updated||0,question:r.index+1,page:6})
+ return runs.sort((a,b)=>b.at-a.at)[0]
+}
+function continueJourney(){
+ const run=recentRound()
+ if(!run){refreshJourney();return}
+ run.open?.()
+ go(run.page)
+}
+function journeyAction(){
+ const run=recentRound()
+ if(!run)return ''
+ return `<button class="jumpBack" onclick="continueJourney()"><span class="playMark" aria-hidden="true">▶</span><span><b>${t('Continue playing','නැවත ක්‍රීඩා කරමු')}</b><small>${esc(run.name)} · ${run.practice?t('Practice · ','පුහුණුව · '):''}${t('Question ','ප්‍රශ්නය ')}${run.question}</small></span></button>`
+}
+function termStats(){
+ const [done,count]=Object.values(availableGames()).reduce(([d,c],[a,b])=>[d+a,c+b],[0,0])
+ const pct=Math.round(100*done/count)
+ return `<span class="termStats"><span><b>★ ${done}/${count}</b> ${t('games','ක්‍රීඩා')} <b>${pct}%</b></span><progress aria-label="${t('First term progress','පළමු වාරයේ ප්‍රගතිය')}" max="${count}" value="${done}"></progress></span>`
+}
+function refreshJourney(){
+ if(page!==0)return
+ const action=$('#journeyAction'),stats=$('#firstStats')
+ if(action)action.innerHTML=journeyAction()
+ if(stats)stats.innerHTML=termStats()
+}
+function challengeDay(date=new Date()){
+ const [year,month,day]=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Colombo',year:'numeric',month:'2-digit',day:'2-digit'}).format(date).split('-')
+ return Math.floor(Date.UTC(+year,+month-1,+day)/86400000)
+}
+function dailyProblem(day){
+ const a=12+day*13%77,b=3+day*7%16,c=1234+day*73%6400,d=154+day*17%900
+ const digit=1+day%9,n=a*1000+digit*100+day%100
+ switch(day%5){
+ case 0:return [t(`The school library has ${fmt(c)} books. It receives ${fmt(d)} more. How many books does it have now?`,`පාසල් පුස්තකාලයේ පොත් ${fmt(c)}ක් තිබුණා. තවත් පොත් ${fmt(d)}ක් ලැබුණා. දැන් පොත් කීයක් තිබෙනවාද?`),c+d,`${fmt(c)} + ${fmt(d)}`]
+ case 1:return [t(`A farmer picked ${fmt(c)} mangoes and sold ${fmt(d)} of them. How many are left?`,`ගොවියෙක් අඹ ගෙඩි ${fmt(c)}ක් කඩා ඉන් ${fmt(d)}ක් විකුණුවා. අඹ ගෙඩි කීයක් ඉතිරි වුණාද?`),c-d,`${fmt(c)} − ${fmt(d)}`]
+ case 2:return [t(`Each box holds ${a} pencils. How many pencils are in ${b} full boxes?`,`එක් පෙට්ටියක පැන්සල් ${a}ක් තිබෙනවා. එවැනි පෙට්ටි ${b}ක පැන්සල් කීයක් තිබෙනවාද?`),a*b,`${a} × ${b}`]
+ case 3:return [t(`A teacher shares ${fmt(a*b)} stickers equally among ${b} students. How many stickers does each student get?`,`ගුරුවරයෙක් ස්ටිකර් ${fmt(a*b)}ක් සිසුන් ${b} දෙනකු අතර සමසේ බෙදා දුන්නා. එක් සිසුවකුට ලැබුණු ස්ටිකර් ගණන කීයද?`),a,`${fmt(a*b)} ÷ ${b}`]
+ default:return [t(`In the number ${fmt(n)}, what value does the digit in the hundreds place represent?`,`${fmt(n)} යන සංඛ්‍යාවේ සියස්ථානයේ ඇති ඉලක්කමෙන් නිරූපණය වන අගය කීයද?`),digit*100,`${digit} × 100`]
+ }
+}
+const dailyKey=()=>'dp.daily.v1.'+school.me.id
+let solvedToday=null
+function dailyCard(){
+ const day=challengeDay(),[question,answer,work]=dailyProblem(day)
+ let solved=solvedToday===day
+ try{solved=solved||localStorage.getItem(dailyKey())===String(day)}catch{}
+ return `<div class="dailyQuest ${solved?'solved':''}"><div class="dailySeal" aria-hidden="true">${solved?'★':'?'}</div>
+ <div><b>${t('Daily challenge','අද දවසේ අභියෝගය')}</b><p>${question}</p>
+ ${solved?`<div role="status" class="dailyWin">${t('Well done!','හරිම අගෙයි!')} ${work} = ${fmt(answer)} ✓</div>`:
+ `<form onsubmit="checkDaily(event,${day})"><input name="answer" inputmode="numeric" required maxlength="10" pattern="[0-9 ]+" autocomplete="off" aria-label="${t('Your answer','ඔබේ පිළිතුර')}" placeholder="${t('Your answer','ඔබේ පිළිතුර')}"><button>${t('Check','පරීක්ෂා කරන්න')}</button></form><small role="status" id="dailyFeedback">${t('Just for fun · Try as often as you like.','විනෝදයට පමණයි · කැමති වාර ගණනක් උත්සාහ කරන්න.')}</small>`}</div></div>`
+}
+function checkDaily(event,day){
+ event.preventDefault()
+ if(day!==challengeDay()){$('#dailySlot').innerHTML=dailyCard();return}
+ const input=event.target.elements.answer,answer=input.value.replaceAll(' ','')
+ if(!answer||Number(answer)!==dailyProblem(day)[1]){
+ $('#dailyFeedback').textContent=t('Try again. Read the question once more.','ප්‍රශ්නය නැවත කියවා තවත් වරක් උත්සාහ කරන්න.')
+ input.select();return
+ }
+ solvedToday=day
+ try{localStorage.setItem(dailyKey(),String(day))}catch{}
+ $('#dailySlot').innerHTML=dailyCard()
+}
 function home(grade){
+ const first=school.me?.name?.trim().split(/\s+/)[0]||''
+ const hello=first?t('Hi, '+first+'!','ආයුබෝවන්, '+first+'!'):t('Welcome!','ආයුබෝවන්!')
  const tree=syllabus()
  const stages=tree[1][1].map((id,i)=>`<div class="stop rise" style="animation-delay:${i*.13}s"><button class="trailCard" onclick="go(${id})">
  ${termArt(i)}<span class="badge" aria-hidden="true">0${i+1}</span>
- <span class="termName"><span>${tree[id][0]}<small>${i?t('Coming soon','ළඟදීම'):t('3 modules','මොඩියුල 3ක්')}</small></span><span class="openTerm" aria-hidden="true">→</span></span></button></div>${i<2?connector(i):''}`).join('')
+ <span class="termName"><span>${tree[id][0]}<small>${i?t('Coming soon','ළඟදීම'):t('3 modules','මොඩියුල 3ක්')}</small>${i?'':'<span id="firstStats">'+termStats()+'</span>'}</span><span class="openTerm" aria-hidden="true">→</span></span></button></div>${i<2?connector(i):''}`).join('')
  return `<div class="adventureHome"><div class="summit"><div class="rise intro">
- <strong>${grade}</strong><h1>${t('Maths','ගණිත')} <span>${t('Adventure','චාරිකාව')}</span></h1>
- <p>${t('Welcome, young explorers, to your Grade 6 maths adventure!','6 ශ්‍රේණියේ රසවත් ගණිත චාරිකාවට පුංචි ඔයාලාව සාදරයෙන් පිළිගන්නවා!')}</p></div>
+ <strong>${grade}</strong><div class="hello">${esc(hello)} 👋</div><h1>${t('Maths','ගණිත')} <span>${t('Adventure','චාරිකාව')}</span></h1>
+ <p>${t('Welcome, young explorers, to your Grade 6 maths adventure!','6 ශ්‍රේණියේ රසවත් ගණිත චාරිකාවට පුංචි ඔයාලාව සාදරයෙන් පිළිගන්නවා!')}</p><div id="journeyAction">${journeyAction()}</div></div>
  <svg viewBox="0 0 600 420" aria-hidden="true">        <g class="rays" stroke="var(--orb)" stroke-width="7" stroke-linecap="round"><path d="M450 20v22M450 178v22M360 110h22M518 110h22M386 46l16 16M498 158l16 16M514 46l-16 16M402 158l-16 16"></path></g>
         <circle cx="450" cy="110" r="55" fill="var(--orb)"></circle>
           <g class="nightSky" fill="#ffffff"><circle class="star" cx="80" cy="50" r="3"></circle><circle class="star" cx="190" cy="90" r="2"></circle><circle class="star" cx="330" cy="40" r="3"></circle><circle class="star" cx="560" cy="60" r="2"></circle><circle cx="474" cy="94" r="46" fill="var(--sky)"></circle></g>
@@ -244,7 +313,7 @@ function home(grade){
 <g fill="#29243a"><ellipse cx="-23" cy="-23" rx="5" ry="8"/><ellipse cx="23" cy="-23" rx="5" ry="8"/><path d="M-9-8Q0-13 9-8Q0 8-9-8Z"/></g>
 <path stroke="#3f2832" stroke-width="3" fill="none" d="M-10 1Q0 12 10 1"/>
 </g></svg></div>
- <h2>${t('Your learning trail','ඔබේ ඉගෙනුම් මාවත')}</h2><div class="trailStops">${stages}</div></div>`
+ <h2>${t('Your learning trail','ඔබේ ඉගෙනුම් මාවත')}</h2><div class="trailStops">${stages}</div><div id="dailySlot">${dailyCard()}</div></div>`
 }
 let lastView=-1
 function animateView(){

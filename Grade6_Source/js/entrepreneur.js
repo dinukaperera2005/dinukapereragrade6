@@ -614,6 +614,7 @@ const titles=()=>["🌾 "+t('Where is Mathematics?','ගොවිපොළේ �
 const labels=()=>[t('Addition','එකතු කිරීම'),t('Subtraction','අඩු කිරීම'),t('Multiplication','ගුණ කිරීම'),t('Division','බෙදීම')]
 const spots=()=>[['🌱',t('Seedlings','පැළ')],['🥭',t('Harvest','අස්වැන්න')],['💧',t('Water tank','ජල ටැංකිය')],['📦',t('Packing shed','ඇසුරුම් මඩුව')],['🛒',t('Market','වෙළෙඳසල')]]
 function save(){
+ if(screen==="play"&&round()&&!round().done)round().updated=Date.now()
  try{school.write(key,JSON.stringify(data));error=false}catch{error=true}
 }
 function draw(){save();render()}
@@ -655,7 +656,7 @@ function start(k){
  else demo=practices()[k]=r
  screen='play';draw()
 }
-function resume(k){if(mode==='practice'&&k!==undefined)demo=practices()[k];screen='play';render()}
+function resume(k){if(mode==='practice'&&k!==undefined)demo=practices()[k];screen='play';draw()}
 const current=()=>round().qs[round().i]
 function jump(i){round().i=i;draw()}
 function choose(v){current().lang=si?'si':'en';current().choice=v;draw()}
@@ -873,5 +874,12 @@ function view(){
  ${p?`<label>${t('Player','ක්‍රීඩකයා')} <select onchange="farm.switchTo(+this.value)">${data.people.map((x,j)=>`<option value="${j}" ${j===data.active?'selected':''}>${esc(x.name)} · ${esc(x.land)}</option>`).join('')}</select></label>`:''}${hub(p)}`:
  button('← '+t('Farm dashboard','ගොවිපොළට'),'home()')+(screen==='profile'?form():play(round()))}</div>`
 }
-return {names:titles,download,htmlReport,voucher,design,poster,pickShop,tender,note,visit,crop,market,share,partial,plant,pad,money,clearCash,progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
+function pendingRounds(){
+ const runs=Object.values(player()?.practices??(!player()?data.practices:null)??{})
+ return [player()?.round,...runs].filter(r=>r&&!r.done&&r.qs).map(r=>({
+  name:titles()[r.k],at:r.updated||r.started||0,question:r.i+1,page:24,practice:r!==player()?.round,
+  open(){mode=this.practice?'practice':'adventure';if(this.practice)demo=r;screen='play';save()}
+ }))
+}
+return {names:titles,pendingRounds,download,htmlReport,voucher,design,poster,pickShop,tender,note,visit,crop,market,share,partial,plant,pad,money,clearCash,progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
 })()

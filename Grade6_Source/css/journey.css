@@ -1,0 +1,35 @@
+.adventureHome .hello{font-weight:900;color:var(--teal);font-size:1.25em;margin-top:18px;overflow-wrap:anywhere}
+.adventureHome .intro h1{margin-top:6px}
+.adventureHome .jumpBack{margin:16px 0 0;display:inline-flex;align-items:center;text-align:left;gap:14px;max-width:100%;color:#fff;background:#10685e;border-radius:18px;padding:12px 18px 12px 12px;box-shadow:0 4px 0 #084942}
+.adventureHome .jumpBack small{color:#dcfff5;font-size:.88em;line-height:1.4}
+.playMark{background:#ffd36a;color:#17324d;display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;padding-left:3px}
+.adventureHome .termName>span:first-child{flex:1;min-width:0}
+.adventureHome .termStats{display:block;margin-top:9px;color:var(--teal);font-size:16px;letter-spacing:0}
+.termStats b:last-child{float:right}
+.adventureHome .termStats progress{display:block;width:100%;margin-top:6px;height:8px;border:0;border-radius:20px;overflow:hidden;background:var(--line);accent-color:var(--teal)}
+.termStats progress::-webkit-progress-bar{background:var(--line)}
+.termStats progress::-webkit-progress-value{background:var(--teal);border-radius:20px}
+.bend span{display:none}
+.bend1 .wide .foxHead{transform:scaleY(-1)}
+.dailyQuest{position:relative;display:flex;align-items:center;gap:clamp(15px,3vw,36px);margin:36px auto 0;padding:clamp(20px,3vw,38px);border:1px solid var(--line);border-radius:26px;background:linear-gradient(120deg,#ffc45629,transparent 45%),var(--card);box-shadow:0 8px 24px #14273709}
+.dailyQuest>div:last-child{flex:1;min-width:0}
+.dailyQuest b{font-size:1.45em;font-weight:900}
+.dailyQuest p{color:var(--ink);font-size:1.1em;margin:6px 0 14px}
+.dailySeal{display:grid;place-items:center;flex:none;width:84px;aspect-ratio:1;transform:rotate(-9deg);font:900 52px Nunito,sans-serif;color:#583411;border-radius:24px;background:linear-gradient(135deg,#ffe899,#ffb32d);box-shadow:0 6px 0 #dc8e29,inset 0 0 0 5px #ffde82}
+.dailyQuest form{display:flex;gap:10px;flex-wrap:wrap}
+.dailyQuest input{width:min(210px,100%);background:var(--card);border:1px solid #7ca7a2;color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;min-width:0}
+.dailyQuest input::placeholder{color:var(--mute)}
+.dailyQuest button{background:#10685e;color:white;padding:10px 20px}
+.dailyQuest small{margin-top:9px}
+.dailyWin{font-size:1.2em;color:var(--teal);font-weight:900}
+@media(max-width:600px){
+.dailyQuest{display:block}
+.dailySeal{width:40px;font-size:25px;border-radius:12px;float:right;margin:0 0 12px 8px}
+.dailyQuest b{font-size:1.14em}
+.dailyQuest form input{flex:1 1 100px}
+.adventureHome .termStats{font-size:14px}
+.adventureHome .termName{padding:12px 5%}
+.adventureHome .jumpBack{margin-top:0}
+}
+@media(prefers-reduced-motion:no-preference){.solved .dailySeal{animation:dailyStar .48s ease-out}@keyframes dailyStar{from{transform:scale(.75) rotate(-38deg)}65%{transform:scale(1.1) rotate(5deg)}}}
+@media(prefers-reduced-motion:reduce){.traveller{display:none}.bend span{display:grid}}

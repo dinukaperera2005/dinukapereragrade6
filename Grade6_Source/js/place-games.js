@@ -26,7 +26,7 @@ const expand=n=>range(String(n).length).reverse().map(p=>digit(n,p)*10**p).filte
 function saveRun(){
  try{school.write(key,JSON.stringify(state))}catch{error=true}
 }
-function refresh(){saveRun();render()}
+function refresh(){if(current())current().updated=Date.now();saveRun();render()}
 function status(i){
  const r=state[i]
  if(!i)return completed()+' / 7'
@@ -189,7 +189,7 @@ function finish(k){
  const solved=r.qs.filter(q=>correct(q,k)).length
  if(k!==10||r.qs.some(q=>q.choice!==null)){const mark=k===10?solved:solved*20;r.scores.push(mark);school.record('place',k,mark,false,0,{},placeDetails(r,k))}
  saveRun()
- if(k===id()){successSound();render()}
+ if(k===id()){successSound();render()}else if(page===0)refreshJourney()
 }
 function expired(){
  const r=state[10]
@@ -288,5 +288,10 @@ function tick(){
  if(el)el.textContent=Math.max(0,Math.ceil((r.end-Date.now())/1000))
 }
 setInterval(tick,250)
-return {progress:()=>({size:names().length-1,done:range(names().length-1).filter(i=>state[i+1]?.scores?.length).length}),names,view,menu,act,slot,drop:(f,j)=>slot(f,j,true),drag:v=>dragged=v,start,finish,jump}
+function pendingRounds(){
+ return Object.entries(state).filter(([k,r])=>r.qs&&!r.done&&(+k!==10||r.end>Date.now())).map(([k,r])=>({
+  name:names()[k][1],at:r.updated||0,question:r.index+1,page:6+Number(k)
+ }))
+}
+return {progress:()=>({size:names().length-1,done:range(names().length-1).filter(i=>state[i+1]?.scores?.length).length}),pendingRounds,names,view,menu,act,slot,drop:(f,j)=>slot(f,j,true),drag:v=>dragged=v,start,finish,jump}
 })()
