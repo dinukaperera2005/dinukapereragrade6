@@ -179,7 +179,7 @@ function form(){
 }
 function introduction(){
  const purpose=t('Your goal in Adventure','ඔයාගේ ව්‍යාපාරික ගමනේ අරමුණ')
- const why=t('Why practise?','පුහුණු වෙන්නේ ඇයි?')
+ const why=t('Do you need to practice before the journey?','ව්‍යාපාරික ගමන පටන් ගන්න කලින් ඔයාට පුහුණු වෙන්න ඕනෑද?')
  return `<div class="clue">
  ${mode==='adventure'?`<h3>🌱 ${purpose}</h3>
  <p>${t('Imagine running your own farm. How many bags will you need for the harvest? How much change should you give a customer? Use addition, subtraction, multiplication and division to make these decisions.','ඔයාටම ගොවිපොළක් තියෙනවා කියලා හිතන්න. අස්වැන්න අසුරන්න මලු කීයක් ඕනෑද? බඩු ගන්න ආ කෙනෙකුට ඉතිරි මුදල් කීයක් දෙන්න ඕනෑද? එකතු කිරීම, අඩු කිරීම, ගුණ කිරීම සහ බෙදීම යොදාගෙන මේ වගේ ප්‍රශ්න විසඳමු.')}</p>
