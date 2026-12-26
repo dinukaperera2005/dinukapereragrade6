@@ -35,13 +35,37 @@ function coursePath(){
  for(const id of [4,22,23,3,1])if(tree[id][1].includes(path[0]))path.unshift(id)
  return path
 }
+function moduleIllustration(i){
+ const repeat=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join('')
+ const drawings=[
+ `<g transform="rotate(-8 145 60)">
+ <rect x="83" y="17" width="124" height="91" rx="12" fill="#b95e2f"/>
+ <rect x="83" y="12" width="124" height="91" rx="12" fill="#f5a347"/>
+ <rect x="92" y="21" width="106" height="73" rx="6" fill="#fff7db"/>
+ ${repeat(3,j=>`<g transform="translate(0 ${36+j*22})"><path d="M92 0H198" stroke="#926243" stroke-width="3"/>
+ ${repeat(6,b=>`<rect x="${96+b*13+(b>=[2,4,3][j]?21:0)}" y="-9" width="11" height="18" rx="5" fill="${['#13998a','#f57456','#5864b9'][j]}"/>`)}</g>`)}</g>
+ <g fill="currentColor" font-size="32"><text x="38" y="80">+</text><text x="226" y="55">÷</text><text x="277" y="91">×</text></g>`,
+ `<g transform="rotate(-13 145 65)"><path d="M71 97V20l93 77Z M88 82V54l34 28Z" fill="#ffbe4f" fill-rule="evenodd" stroke="#d58126" stroke-width="3" stroke-linejoin="round"/>
+ ${repeat(10,j=>`<path d="M${80+7*j} 96v-${j%2?5:9}" stroke="#92501b" stroke-width="2"/>`)}</g>
+ <circle cx="199" cy="59" r="44" fill="#574797"/><circle cx="199" cy="55" r="44" fill="#8f78df"/><circle cx="199" cy="55" r="36" fill="#fffdf6"/>
+ ${repeat(12,j=>`<path transform="rotate(${30*j} 199 55)" d="M199 24v5" stroke="#70669d" stroke-width="3" stroke-linecap="round"/>`)}
+ <path d="M185 47l14 8 12-19" fill="none" stroke="#302c5b" stroke-width="5" stroke-linecap="round"/><circle cx="199" cy="55" r="4" fill="#ff784b"/>
+ <path d="M266 75h33m-33 0 24-27m-8 27q0-8-5-12" stroke="currentColor" stroke-width="3" fill="none"/>`,
+ `<path d="M25 84Q108 3 165 62T305 36" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 7"/>
+ ${repeat(4,j=>`<g transform="translate(${65+j*60} ${[68,42,74,46][j]}) rotate(${[-10,6,-5,12][j]})"><rect x="-23" y="-18" width="46" height="46" rx="12" fill="#163654" opacity=".22"/><rect x="-23" y="-23" width="46" height="46" rx="12" fill="${['#087f78','#2363ad','#7955b6','#cb4f35'][j]}"/><text x="0" y="9" text-anchor="middle" fill="white" font-size="26">${[2,4,8,16][j]}</text></g>`)}`
+ ]
+ return `<svg class="moduleScene" viewBox="0 0 320 120" aria-hidden="true" font-family="Nunito, sans-serif" font-weight="900">
+ <ellipse cx="160" cy="64" rx="121" ry="51" fill="currentColor" opacity=".09"/>
+ <path fill="currentColor" opacity=".7" d="M39 17l3 9 9 3-9 3-3 9-3-9-9-3 9-3zm231 65 3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
+ <g fill="currentColor" opacity=".45"><circle cx="11" cy="61" r="4"/><circle cx="309" cy="31" r="5"/><circle cx="63" cy="104" r="4"/></g>${drawings[i]}</svg>`
+}
 function coursePage(){
  const tree=syllabus(),ids=coursePath(),[name,children]=tree[page||1]
  const crumbs=ids.slice(1).map(n=>btn(tree[n][0],'go('+n+')')).join(' › ')
  const head=crumbs?'<div class="crumbs">'+crumbs+'</div>':''
  if(page===24)return head+farm.view()
  if(!children?.length)return head+'<div class="panel"><h2>'+name+'</h2><p>'+t('Will be available soon!','ළඟදීම ලබා ගත හැකියි!')+'</p></div>'
- return head+children.map((n,i)=>`<article><div class="tile"><b>0${i+1}</b></div><div><strong>${name}</strong><h3>${tree[n][0]}</h3></div>${btn(t('Open','විවෘත කරන්න')+' →','go('+n+')')}</article>`).join('')
+ return head+children.map((n,i)=>`<article${page===3?` class="moduleRow mod${i}"`:""}><div class="tile"><b>0${i+1}</b></div><div><strong>${name}</strong><h3>${tree[n][0]}</h3></div>${page===3?moduleIllustration(i):""}${btn(t('Open','විවෘත කරන්න')+' →','go('+n+')')}</article>`).join('')
 }
 function trail(labels){
  const back=page>=6&&page<18?5:coursePath().at(-2)||0
