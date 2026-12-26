@@ -1,0 +1,88 @@
+/* Shared site chrome */
+:root{--paper:#faf9f5;--surface:#fff;--ink:#17324d;--accent:#0f766e;--wash:#e5f4ef;--hair:#89a89b44;--gold:#f6b93b;--coral:#f97350;--violet:#8b75d7;scroll-padding-top:100px}
+:root[data-theme=dark]{--paper:#0e1d2b;--surface:#162837;--ink:#e3eef8;--accent:#83ebcd;--wash:#195650;--hair:#87adbc42}
+html:not(.locked) body{background-color:var(--paper);color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='324' fill='none' stroke-width='3' stroke-linecap='round' opacity='.095'%3E%3Cpath stroke='%230f998c' d='M25 36h20m-10-10v20M225 122l14-24 14 24zM81 263h22m-22 8h22'/%3E%3Cpath stroke='%23f6933b' d='M286 256l16 16m0-16-16 16M128 114v16m-8-8h16'/%3E%3Ccircle stroke='%238b75d7' cx='48' cy='174' r='12'/%3E%3Cpath stroke='%238b75d7' d='M192 216h24m-12-10v1m0 18v1'/%3E%3C/svg%3E")}
+body p{font-weight:500;line-height:1.6}
+body:lang(si) p{line-height:1.75}
+body:lang(si) :is(h1,h2,h3){line-height:1.34;letter-spacing:0}
+main :is(.number,.digits,input[inputmode=numeric],.vertical){font-variant-numeric:tabular-nums;font-family:Nunito,'Abhaya Libre',sans-serif}
+:focus-visible{outline:3px solid #df9210;outline-offset:3px}
+body>header{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--hair)}
+body>header.raised{background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);box-shadow:0 5px 22px #112f4312}
+body>header>div{width:min(1320px,96%);min-height:76px;flex-wrap:nowrap;padding:10px 0;gap:10px;justify-content:space-between}
+header .logo{margin:0;padding:0;white-space:nowrap;text-align:left;line-height:1.2;font-size:19px}
+header .logo i{background:linear-gradient(135deg,#16485a,#0f766e);border-bottom:3px solid var(--gold);font-style:normal;letter-spacing:-1px;font-size:16px;line-height:23px;padding:9px}
+header .logo small{color:var(--accent);font-size:16px}
+header .tools{margin:0;width:auto;gap:7px;flex-shrink:0}
+header .switch{white-space:nowrap}
+header .switch button{padding:7px 9px}
+header #schoolBar summary span{max-width:105px}
+#schoolBar details>div{background:var(--surface);text-align:left}
+#schoolBar #schoolStatus:not(:empty){color:var(--accent)}
+#menuToggle{display:none}
+body header nav{order:0;width:auto;border:0;flex-wrap:nowrap;padding:0;gap:2px;font-size:.93em}
+body header nav>button,body header nav>details>summary{white-space:nowrap;position:relative;padding:10px 11px;font-weight:800}
+header nav>button.on:after,header nav>details>summary.on:before{content:"";position:absolute;height:3px;bottom:0;left:16%;right:16%;background:var(--accent);border-radius:4px}
+body :where(header,#sideMenu) nav details>div{position:static;width:auto;box-shadow:none;border:0;background:transparent;border-radius:0;padding:2px 0 2px 12px;border-left:2px solid var(--hair);margin-left:10px}
+body header nav>details:first-of-type>div{position:absolute;left:-24px;right:auto;top:calc(100% + 8px);width:365px;max-height:calc(100dvh - 100px);overflow:auto;padding:10px;border:1px solid var(--hair);background:var(--surface);border-radius:18px;box-shadow:0 14px 35px #0c334324;margin:0}
+body :is(header,#sideMenu) nav details>div :is(summary,button){padding:10px;width:100%;text-align:left;line-height:1.32}
+body :is(header,#sideMenu) nav details details summary:after{content:'＋';float:right}
+body :is(header,#sideMenu) nav details details[open]>summary:after{content:'−'}
+body :is(header,#sideMenu) nav details>div>button:first-child{color:var(--accent);font-size:.9em}
+#sideMenu{position:fixed;inset:0 auto 0 0;width:min(88vw,390px);max-width:none;height:100dvh;max-height:none;margin:0;padding:20px;border:0;background:var(--surface);color:var(--ink);overscroll-behavior:contain}
+#sideMenu::backdrop{background:#0f273b88;backdrop-filter:blur(4px)}
+body:has(#sideMenu[open]){overflow:hidden}
+.drawerHead{display:flex;align-items:center;justify-content:space-between;font-size:1.2em}
+#sideMenu nav{display:grid;justify-content:stretch;gap:8px;padding:16px 0;margin:14px 0;border-block:1px solid var(--hair)}
+#sideMenu nav :is(button,summary){text-align:left;font-size:1em}
+#sideMenu .switch{display:flex}
+#sideMenu .switch button{flex:1;padding:12px}
+.crumbs,.footLinks{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.crumbs{font-size:.93em;margin:20px 0;line-height:1.4}
+.crumbs button{color:var(--accent);padding:6px 9px;background:var(--surface);border:1px solid var(--hair)}
+.crumbs span{opacity:.65}
+.crumbs b{padding:5px}
+body>footer{gap:16px;flex-wrap:wrap;align-items:center;color:var(--ink);border-color:var(--hair);line-height:1.5}
+footer small{display:block;color:var(--accent);font:800 18px 'Abhaya Libre',serif}
+.footLinks a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
+.footLinks button{padding:9px}
+main button.go{background:#0f766e;color:white;box-shadow:0 3px #07534f}
+main button.go:hover{background:#09685f}
+main button.back{border:1px solid var(--accent);color:var(--accent)}
+body button:disabled{cursor:not-allowed;opacity:.58;transform:none}
+body button:active:not(:disabled){transform:scale(.97)}
+@media(max-width:1220px){
+ header #schoolBar summary span{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+ header #schoolBar summary:after{display:none}
+ header #schoolBar summary{padding:10px}
+ body header nav>button,body header nav>details>summary{padding:10px 7px}
+}
+@media(max-width:1060px){
+ body header nav,#language{display:none}
+ #menuToggle{display:grid;place-items:center;padding:10px;background:var(--wash);color:var(--accent)}
+ body>header>div{min-height:66px;gap:5px;width:94%}
+ header .logo{margin-right:auto}
+ header .tools{width:auto;gap:5px}
+}
+@media(max-width:440px){
+ header .logo i{display:none}
+ header .logo{font-size:16px;margin:auto}
+ header .logo small{font-size:14px}
+ header .tools{gap:2px}
+ .crumbs{gap:3px;margin:14px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ body,body>header,body>footer,main :is(.panel,article){transition:background-color .22s,color .22s,box-shadow .22s}
+ #sideMenu[open]{animation:slideMenu .23s ease-out}
+ header details[open]>div,#sideMenu details[open]>div,header nav>button.on:after,header nav summary.on:before{animation:menuEnter .2s ease-out}
+ @keyframes slideMenu{from{transform:translateX(-100%)}}
+ @keyframes menuEnter{from{opacity:0;transform:translateY(-4px)}}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+#sideMenu nav{grid-template-columns:minmax(0,1fr)}
+#sideMenu nav details>div{width:auto;overflow-wrap:anywhere}
+body header nav details details>div,#sideMenu nav details details>div{position:static;width:auto;background:transparent}
+main button:is([onclick*="finish("],[onclick*="submitMission("]){background:#107347;color:white;box-shadow:0 3px #075338}
+main .panel .clue~button[onclick^="begin("]:not(.go),main .pvResult+button.go{background:#ffba68;color:#422410;box-shadow:0 3px #be7424}
+@media(prefers-reduced-motion:no-preference){html[lang] main{transition:color .18s}#language .on,#sideMenu .switch .on{animation:menuEnter .18s ease-out}}

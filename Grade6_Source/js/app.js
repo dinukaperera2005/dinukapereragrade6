@@ -91,19 +91,48 @@ function coursePage(){
  return head+children.map((n,i)=>`<article class="moduleRow mod${i}"><div class="tile"><b>0${i+1}</b></div><div><strong>${name}</strong><h3>${tree[n][0]}</h3></div>${moduleIllustration(i,n)}${btn(t('Open','විවෘත කරන්න')+' →','go('+n+')')}</article>`).join('')
 }
 function trail(labels){
- const back=page>=6&&page<18?5:coursePath().at(-2)||0
- return btn('← '+(syllabus()[back]?.[0]||labels[0]),'go('+back+')','back')
+ const tree=syllabus(),path=coursePath()
+ const items=[[0,labels[0]],...path.map(id=>[id,tree[id]?.[0]||({2:labels[2],18:t('About us','අප ගැන'),19:t('Class timetable','පන්ති කාලසටහන')})[id]])]
+ if(page>=6&&page<=17)items.push([page,page===6?gameName():pv.names()[page-6][1]])
+ return `<div class="crumbs" role="navigation" aria-label="${t('Page path','පිටු මාර්ගය')}">${items.map(([id,label],i)=>i===items.length-1?`<b aria-current="page">${label}</b>`:btn(label,'go('+id+')')).join('<span aria-hidden="true">›</span>')}</div>`
 }
-function topMenu(labels){
+function topMenu(labels,mobile=false){
  const tree=syllabus(),path=coursePath()
  const link=(n,label)=>btn(label,'go('+n+')',page===n?'on':'')
  function item(n){
    const [label,children]=tree[n]
    if(!children?.length)return link(n,label)
-   return `<details name="level-${n===1?0:n===3?1:2}"><summary class="${path.includes(n)?'on':''}">${label}</summary><div>${children.map(item).join('')}</div></details>`
+   const level=n===1?0:n===3?1:2
+   return `<details name="${mobile?'side':'top'}-${level}" ${level&&path.includes(n)?'open':''}><summary class="${path.includes(n)?'on':''}">${label}</summary><div>${link(n,t('View','බලන්න')+' · '+label+' →')}${children.map(item).join('')}</div></details>`
  }
- return link(0,labels[0])+item(1)+link(2,labels[2])+link(19,t('Class timetable','පන්ති කාලසටහන'))+link(18,t('About us','අප ගැන'))
+ return link(0,labels[0])+item(1)+link(2,labels[2])+link(19,t('Timetable','කාලසටහන'))+link(18,t('About us','අප ගැන'))
 }
+function drawerOpen(){
+ const panel=$('#sideMenu')
+ if(!panel.open)panel.showModal()
+}
+function shell(labels){
+ const panel=$('#sideMenu'),title=t('Menu','මෙනුව')
+ if(panel.open)panel.close()
+ $('#menuToggle').setAttribute('aria-label',title)
+ const language=btn('EN','si=false;render()',si?'':'on')+btn('සිංහල','si=true;render()',si?'on':'')
+ const languageGroup=`<div class="switch" role="group" aria-label="${t('Language','භාෂාව')}">${language}</div>`
+ $('header nav').innerHTML=topMenu(labels)
+ $('header nav').setAttribute('aria-label',title)
+ $('#language').innerHTML=languageGroup
+ panel.setAttribute('aria-label',title)
+ panel.innerHTML=`<div class="drawerHead"><b>${title}</b><button aria-label="${t('Close','වසන්න')}" onclick="this.closest('dialog').close()">✕</button></div><nav aria-label="${title}">${topMenu(labels,true)}</nav>${languageGroup}`
+ panel.onclick=e=>{if(e.target===panel&&e.clientX>panel.getBoundingClientRect().right)panel.close()}
+ const icons=contacts().map(([href,color,label,detail,icon])=>`<a href="${href}" ${href.startsWith('https')?'target="_blank" rel="noopener noreferrer"':''} aria-label="${label}" title="${label}" style="background:${color}"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true">${icon}</svg></a>`).join('')
+ $('footer').innerHTML=`<div><b>© ${new Date().getFullYear()} Dinuka Perera Mathematics</b><small lang="si">ගණිතයේ නියත A</small></div><div class="footLinks">${btn(t('About us','අප ගැන'),'go(18)')}${btn(t('Contact','අප අමතන්න'),"go(18);document.getElementById('contact').scrollIntoView()")}${icons}</div>`
+}
+window.addEventListener('scroll',()=>{$('header').classList.toggle('raised',window.scrollY>8)},{passive:true})
+window.addEventListener('resize',()=>{if(window.innerWidth>1060&&$('#sideMenu').open)$('#sideMenu').close()})
+const contacts=()=>[
+ ['https://wa.me/94750305790','#08794b','WhatsApp','075 030 5790','<path fill="none" stroke="white" stroke-width="1.8" d="M4 17A9.5 9.5 0 1 1 7.3 20.3L2 22Z"/><path d="M8 6.8q-2 1-1 4 2 5 7 6 3 .7 3.4-2.6l-3.1-1.5-1.4 1.4Q10.5 13 9.6 11l1-1.4-1.2-2.8Z"/>'],
+ ['https://www.facebook.com/share/1GA6qZYrjt/','#125ccd','Facebook',t('Visit our page','අපේ පිටුව බලන්න'),'<path d="M14 22V13h3l.5-3.5H14V7.3c0-1 .3-1.8 1.8-1.8H18V2.3Q16.6 2 15 2c-3 0-5 1.9-5 5.1v2.4H7V13h3v9Z"/>'],
+ ['tel:+94776122451','#174453',t('Call us','අප අමතන්න'),'077 612 2451','<path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2q.5-.5 1.2-.2 1.9.7 4.4.7v5.1Q4 22 3 3h5q0 2.5.8 4.5.2.6-.2 1.2Z"/>']
+ ]
 document.addEventListener('click',e=>{
  document.querySelectorAll('nav details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})
 })
@@ -126,13 +155,9 @@ function aboutPage(){
  <div class="teacherName">${t('Dinuka Perera','දිනුක පෙරේරා')}</div>
  <p>${t('Dinuka Perera studied at Maliyadeva College, Kurunegala. He earned district rankings from the Grade 5 Scholarship Examination through to the Advanced Level, with nine A grades at Ordinary Level and three A grades at Advanced Level. He is now an engineering undergraduate at the University of Moratuwa.','ශිෂ්‍යත්ව විභාගයේ සිටම සාමාන්‍ය පෙළ A9 සහ උසස් පෙළ A3 සමඟ දිස්ත්‍රික් ශ්‍රේණි සහිතව කුරුණෑගල මලියදේව විද්‍යාලයෙන් උගත් මොරටුව විශ්වවිද්‍යාලයේ ඉංජිනේරු පීඨයේ විද්‍යාර්ථයෙකි.')}</p>
  </div></div>
- <h2>${t('Contact us','අප අමතන්න')}</h2>
+ <h2 id="contact">${t('Contact us','අප අමතන්න')}</h2>
  <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:18px">
- ${[
- ['https://wa.me/94750305790','#08794b','WhatsApp','075 030 5790','<path fill="none" stroke="white" stroke-width="1.8" d="M4 17A9.5 9.5 0 1 1 7.3 20.3L2 22Z"/><path d="M8 6.8q-2 1-1 4 2 5 7 6 3 .7 3.4-2.6l-3.1-1.5-1.4 1.4Q10.5 13 9.6 11l1-1.4-1.2-2.8Z"/>'],
- ['https://www.facebook.com/share/1GA6qZYrjt/','#125ccd','Facebook',t('Visit our page','අපේ පිටුව බලන්න'),'<path d="M14 22V13h3l.5-3.5H14V7.3c0-1 .3-1.8 1.8-1.8H18V2.3Q16.6 2 15 2c-3 0-5 1.9-5 5.1v2.4H7V13h3v9Z"/>'],
- ['tel:+94776122451','#174453',t('Call us','අප අමතන්න'),'077 612 2451','<path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2q.5-.5 1.2-.2 1.9.7 4.4.7v5.1Q4 22 3 3h5q0 2.5.8 4.5.2.6-.2 1.2Z"/>']
- ].map(([url,color,label,detail,icon])=>`<a href="${url}" ${url.startsWith('https')?'target="_blank" rel="noopener noreferrer"':''} style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:${color};color:white;text-decoration:none;flex:1 1 200px"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="white">${icon}</svg><span><b>${label}</b><br>${detail}</span></a>`).join('')}
+ ${contacts().map(([url,color,label,detail,icon])=>`<a href="${url}" ${url.startsWith('https')?'target="_blank" rel="noopener noreferrer"':''} style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:${color};color:white;text-decoration:none;flex:1 1 200px"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="white">${icon}</svg><span><b>${label}</b><br>${detail}</span></a>`).join('')}
  </div></div>`
  const timetable=`<div id="times"><h2>2027 · ${times}</h2>
  <a href="assets/timetable-2027.webp" target="_blank" rel="noopener" style="display:block;max-width:900px;margin:18px auto;text-align:center">
@@ -239,11 +264,11 @@ function render() {
   refreshTheme()
   root.lang = si ? 'si' : 'en'
   const labels = [t('Home','මුල් පිටුව'), t('Games','ක්‍රීඩා'), t('My progress','මගේ ප්‍රගතිය')]
-  $('nav').innerHTML = topMenu(labels)
-  $('.switch').innerHTML = btn('English','si=false;render()',si?'':'on') +
-    btn('සිංහල','si=true;render()',si?'on':'')
-  if(school.me?.teacher && /^#(teacher-dashboard|student-results\/[a-f0-9-]{36})$/.test(location.hash)){
-    page=31;lastView=31
+  const teacherRoute=school.me?.teacher && /^#(teacher-dashboard|student-results\/[a-f0-9-]{36})$/.test(location.hash)
+  if(teacherRoute)page=31
+  shell(labels)
+  if(teacherRoute){
+    lastView=31
     school.bar()
     return school.teacherPage(location.hash.split('/')[1])
   }

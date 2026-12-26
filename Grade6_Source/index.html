@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/classroom.css?v=2">
   <script defer src="js/class-config.js"></script>
-  <script defer src="js/classroom.js?v=7"></script>
+  <script defer src="js/classroom.js?v=8"></script>
 
 
   <link rel="stylesheet" href="css/entrepreneur.css">
@@ -21,9 +21,10 @@
 
 <style>.locked body>:not(#entry),html:not(.locked) #entry,#entry [hidden]{display:none!important}</style>
 <link rel="stylesheet" href="css/sign-in.css">
-<script defer src="js/sign-in.js?v=4"></script>
+<script defer src="js/sign-in.js?v=5"></script>
 <link rel="stylesheet" href="css/teacher.css?v=2">
 <link rel="stylesheet" href="css/loading.css">
+<link rel="stylesheet" href="css/shell.css">
 </head>
 <body>
 <div id="entry">
@@ -84,15 +85,15 @@
  <small data-copy="notice"></small>
  <noscript>Enable JavaScript to sign in.</noscript>
  </div></div></div>
-  <header><div><div class=logo><i>DPM</i>Dinuka Perera<small>ගණිතයේ නියත A</small></div><nav></nav><div class="tools">
-    <div class=switch></div>
+  <header><div><button id="menuToggle" onclick="drawerOpen()" aria-haspopup="dialog" aria-controls="sideMenu"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h13"/></svg></button><button class="logo" onclick="go(0)"><i>DPM</i>Dinuka Perera<small>ගණිතයේ නියත A</small></button><nav></nav><div class="tools">
+    <div id="language"></div>
     <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path class="moon" d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z"/>
         <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
       </svg>
     </button>
-  <div id="schoolBar"></div></div></div></header>
+  <div id="schoolBar"></div></div></div></header><dialog id="sideMenu"></dialog>
   <dialog id="classDialog" aria-label="Dinuka Perera Mathematics"></dialog>
   <div id="dpRoute" aria-hidden="true"></div><div id="dpWait" role="status" hidden></div>
   <main></main>
