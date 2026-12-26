@@ -50,3 +50,9 @@
 .leCarry {display:inline-block;color:#125444;background:#ffce62;border-radius:8px;padding:2px 8px;animation:carryAcross .65s both}
 @keyframes carryAcross{from{opacity:0;transform:translate(38px,12px)}to{opacity:1;transform:none}}
 .seedlings b{overflow-wrap:anywhere;max-width:66%}
+
+.le .receipt,.le .stall{display:block;margin:16px auto;padding:18px;border-radius:18px;max-width:420px;background:var(--ink,#184e48);color:white;box-shadow:0 5px 0 #123b3425}
+.le .stall h2,.le .stall strong,.le .stall small{color:white}
+.le .receipt span,.le .stall p{display:block;background:#fffaf0;color:var(--ink,#184e48);margin:6px 0;border-radius:10px;padding:8px;font-variant-numeric:tabular-nums}
+.le .stall p{display:flex;justify-content:space-between;flex-wrap:wrap}
+.le .stall p b{color:inherit}
