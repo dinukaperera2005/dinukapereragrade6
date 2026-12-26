@@ -483,11 +483,7 @@ nav details button {display:block;width:100%;text-align:left}
 .adventureHome h1{font:900 clamp(42px,6vw,74px)/1 Nunito,sans-serif;margin:16px 0;letter-spacing:-.045em}
 .adventureHome h1:lang(si){font:800 clamp(44px,5vw,64px)/1.13 'Abhaya Libre',serif;letter-spacing:0}
 .adventureHome h1 span{display:block;color:var(--teal)}
-.adventureHome .intro p{color:var(--mute);max-width:360px;line-height:1.5;margin-bottom:22px}
-.homeActions{display:flex;gap:12px;flex-wrap:wrap}
-.homeActions button{padding:13px 19px;border-radius:16px;font-weight:900}
-.adventureHome .homeActions .go{background:#ffcb56;color:#182f3c;box-shadow:0 4px #d99724;margin:0}
-.homeActions .progressLink{border:1px solid #679e9980;color:var(--ink)}
+.adventureHome .intro p{color:var(--mute);max-width:390px;line-height:1.55;font-size:clamp(18px,1.6vw,21px);text-wrap:pretty}
 .adventureHome .summit svg{width:100%;align-self:end;display:block}
 .adventureHome .nightSky,[data-theme=dark] .adventureHome .rays{display:none}
 [data-theme=dark] .adventureHome .nightSky{display:inline}
@@ -495,7 +491,28 @@ nav details button {display:block;width:100%;text-align:left}
 @keyframes foxHello{0%,30%,100%{transform:rotate(0)}8%,24%{transform:rotate(20deg)}16%{transform:rotate(-7deg)}}
 .adventureHome h2{text-align:center;margin:36px auto 21px;font-size:clamp(24px,3vw,32px);font-weight:900}
 .adventureHome h2:before,.adventureHome h2:after{content:"✦";font-size:.6em;color:#e79b22;margin:0 12px;vertical-align:middle}
-.trailStops{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.trailStops{display:grid;grid-template-columns:1fr 12% 1fr 12% 1fr;align-items:center;padding-bottom:120px}
+.trailStops .stop{position:relative;z-index:1}
+.trailStops .stop:nth-child(3){top:120px}
+.trailStops .bend{height:120px;position:relative;top:60px;pointer-events:none}
+.termRoad{position:absolute;inset:0 0 0 -6%;width:112%;height:100%;overflow:visible;fill:none}
+.termRoad.narrow{display:none}
+.bend1 .wide{transform:scaleY(-1)}
+.termRoad .lane0{stroke:#c68231}
+.termRoad .lane1{stroke:#ffda86}
+.termRoad .lane2{stroke:#99551a;stroke-dasharray:8 8;animation:roadFlow 2s linear infinite}
+@keyframes roadFlow{to{stroke-dashoffset:-32}}
+.bend span{position:absolute;left:50%;top:50%;translate:-50% -50%;background:#155b54;color:#ffe088;border:3px solid #fff5cc;box-shadow:0 3px 0 #986124;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:22px/1 sans-serif;animation:roadStar 3s ease-in-out infinite}
+.bend1 span{animation-delay:-1.5s}
+@keyframes roadStar{50%{transform:rotate(16deg) scale(1.1)}}
+.adventureHome .intro p:lang(si){font-size:clamp(21px,2vw,25px)}
+@media(prefers-reduced-motion:no-preference){
+ main button:active{scale:.97}
+ main .leAward{animation:awardPop .45s ease-out}
+ main details[open]>summary{animation:summaryGlow .6s ease-out}
+ @keyframes awardPop{from{scale:.87;opacity:.3}70%{scale:1.04}to{scale:1}}
+ @keyframes summaryGlow{from{background-color:#ffce6555}}
+}
 .adventureHome .trailCard{position:relative;overflow:hidden;width:100%;height:100%;padding:0;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 6px 0 var(--line);transition:transform .25s}
 .adventureHome .termArt{display:block;width:100%}
 [data-theme=dark] .termArt{filter:brightness(.83)}
@@ -509,17 +526,22 @@ nav details button {display:block;width:100%;text-align:left}
 .adventureHome .summit{grid-template-columns:1fr}
 .adventureHome .intro{padding:30px 16px 0;text-align:center}
 .adventureHome .intro p{margin:0 auto 20px}
-.homeActions{justify-content:center}
 .adventureHome .summit svg{max-width:510px;margin:8px auto 0}
-.trailStops{gap:12px}
+
 }
-@media(max-width:680px){
-.trailStops{grid-template-columns:1fr;gap:18px}
+@media(max-width:900px){
+.trailStops{grid-template-columns:100%;padding-bottom:0}
+.trailStops .stop{width:min(88%,490px)}
+.trailStops .stop:nth-child(3){top:0;justify-self:end}
+.trailStops .bend{height:80px;top:0;width:54%;justify-self:center}
+.termRoad.wide{display:none}
+.termRoad.narrow{display:block;inset:-8% 0;width:100%;height:116%}
+.bend1 .narrow{transform:scaleX(-1)}
+.bend span{width:30px;height:30px;font-size:17px}
 .adventureHome .trailCard{display:grid;grid-template-columns:36% 64%;align-items:center}
 .adventureHome .termArt{width:100%;height:100%;background:var(--sky)}
 .adventureHome .badge{left:7px;top:6px;font-size:13px;padding:3px 7px}
 .adventureHome .openTerm{width:30px;height:30px}
-.homeActions button{padding:10px 12px;font-size:16px}
 .adventureHome .termName{font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){.adventureHome *{animation:none!important;transition:none!important}.adventureHome button:hover{transform:none}}

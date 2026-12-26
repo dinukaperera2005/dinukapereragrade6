@@ -116,15 +116,19 @@ function termArt(i){
  ]
  return `<svg class="termArt" preserveAspectRatio="xMidYMid slice" aria-hidden="true" viewBox="0 0 300 130"><path fill="${['#b9eee6','#dcd7ff','#ffceb2'][i]}" d="M0 0h300v130H0z"/><path fill="white" opacity=".8" d="M62 45a13 13 0 0 1 13-15 18 18 0 0 1 35 3 12 12 0 0 1 13 12Z"/>${art[i]}</svg>`
 }
-function home(grade,labels){
+function connector(i){
+ const road=(type,box,d)=>`<svg class="termRoad ${type}" viewBox="${box}" preserveAspectRatio="none" aria-hidden="true">
+ ${[32,26,3].map((size,j)=>`<path d="${d}" stroke-width="${size}" vector-effect="non-scaling-stroke" class="lane${j}"/>`).join('')}</svg>`
+ return `<div class="bend bend${i}" aria-hidden="true">${road('wide','0 0 140 120','M0 0 C115 0 25 120 140 120')}${road('narrow','0 0 200 92','M0 0 C0 65 200 27 200 92')}<span>★</span></div>`
+}
+function home(grade){
  const tree=syllabus()
  const stages=tree[1][1].map((id,i)=>`<div class="stop rise" style="animation-delay:${i*.13}s"><button class="trailCard" onclick="go(${id})">
  ${termArt(i)}<span class="badge" aria-hidden="true">0${i+1}</span>
- <span class="termName"><span>${tree[id][0]}<small>${i?t('Coming soon','ළඟදීම'):t('3 modules','මොඩියුල 3ක්')}</small></span><span class="openTerm" aria-hidden="true">→</span></span></button></div>`).join('')
+ <span class="termName"><span>${tree[id][0]}<small>${i?t('Coming soon','ළඟදීම'):t('3 modules','මොඩියුල 3ක්')}</small></span><span class="openTerm" aria-hidden="true">→</span></span></button></div>${i<2?connector(i):''}`).join('')
  return `<div class="adventureHome"><div class="summit"><div class="rise intro">
  <strong>${grade}</strong><h1>${t('Maths','ගණිත')} <span>${t('Adventure','චාරිකාව')}</span></h1>
- <p>${t('Choose a term, solve puzzles and earn stars as you play.','වාරයක් තෝරාගෙන ගණිත ගැටලු විසඳමින් තරු දිනාගන්න.')}</p>
- <div class="homeActions">${btn(t('Explore Term 1','පළමු වාරයට යමු')+' →',"go(3)",'go')}${btn(labels[2],'go(2)','progressLink')}</div></div>
+ <p>${t('Welcome, young explorers, to your Grade 6 maths adventure!','6 ශ්‍රේණියේ රසවත් ගණිත චාරිකාවට පුංචි ඔයාලාව සාදරයෙන් පිළිගන්නවා!')}</p></div>
  <svg viewBox="0 0 600 420" aria-hidden="true">        <g class="rays" stroke="var(--orb)" stroke-width="7" stroke-linecap="round"><path d="M450 20v22M450 178v22M360 110h22M518 110h22M386 46l16 16M498 158l16 16M514 46l-16 16M402 158l-16 16"></path></g>
         <circle cx="450" cy="110" r="55" fill="var(--orb)"></circle>
           <g class="nightSky" fill="#ffffff"><circle class="star" cx="80" cy="50" r="3"></circle><circle class="star" cx="190" cy="90" r="2"></circle><circle class="star" cx="330" cy="40" r="3"></circle><circle class="star" cx="560" cy="60" r="2"></circle><circle cx="474" cy="94" r="46" fill="var(--sky)"></circle></g>
@@ -163,6 +167,18 @@ function home(grade,labels){
 </g></svg></div>
  <h2>${t('Your learning trail','ඔබේ ඉගෙනුම් මාවත')}</h2><div class="trailStops">${stages}</div></div>`
 }
+let lastView=-1
+function animateView(){
+ const changed=lastView!==page
+ lastView=page
+ if(!changed||page===0||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const main=$('main')
+ main.animate?.([{opacity:.45,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:290,easing:'ease-out'})
+ const items=main.querySelectorAll?.(':scope > article, .pvMenu > button, .farmWorld .zone, .leList article, :scope > .panel > h2')
+ Array.from(items||[]).slice(0,12).forEach((item,i)=>item.animate?.(
+  [{opacity:0,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],
+  {duration:320,delay:Math.min(i,6)*48,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'}))
+}
 function render() {
   refreshTheme()
   root.lang = si ? 'si' : 'en'
@@ -171,7 +187,8 @@ function render() {
   $('.switch').innerHTML = btn('English','si=false;render()',si?'':'on') +
     btn('සිංහල','si=true;render()',si?'on':'')
   const grade = t('GRADE 6 · MATHEMATICS','6 ශ්‍රේණිය · ගණිතය')
-  let html = page===0 ? home(grade,labels) : trail(labels)
+  let html = page===0 ? home(grade) : trail(labels)
   $('main').innerHTML = html + (page===0?'':page===18||page===19?aboutPage():page<2||page===3||page===4||page>=20?coursePage():catalog())
+  animateView()
 }
 restorePage()
