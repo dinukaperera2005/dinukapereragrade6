@@ -571,3 +571,18 @@ main article.moduleRow{background-image:linear-gradient(110deg,transparent 26%,v
  main article.moduleRow{grid-template-columns:56px 1fr;gap:8px 14px}
  .moduleRow .moduleScene{grid-column:1/-1;max-width:224px;justify-self:center}
 }
+
+main .panel.soonPanel{
+ display:grid;justify-items:center;gap:16px;padding:clamp(24px,5vw,52px) 16px;text-align:center;
+ background-image:radial-gradient(ellipse at 50% 10%,var(--wash),transparent 76%),radial-gradient(var(--wash) 1px,transparent 1.5px);
+ background-size:auto,18px 18px;overflow:hidden
+}
+.soonArt{width:min(100%,360px);display:grid;justify-items:center}
+.soonPanel .termPostcard{box-shadow:0 5px 0 var(--wash)}
+.soonPanel h2{margin:0;line-height:1.4;text-wrap:balance}
+main .soonPanel p{margin:0;padding:8px 20px;border-radius:30px;background:var(--wash);color:inherit}
+.soonPanel p span{color:var(--badge);padding-right:5px}
+@media(prefers-reduced-motion:no-preference){
+ .soonArt{animation:soonFloat 4s ease-in-out infinite}
+ @keyframes soonFloat{50%{transform:translateY(-6px)}}
+}

@@ -52,7 +52,7 @@ function topicArt(id,repeat){
  }
 }
 function moduleIllustration(i,id){
- if(page===1)return termArt(i).replace('class="termArt"','class="moduleScene termPostcard"')
+ if([3,20,21].includes(id))return termArt(i).replace('class="termArt"','class="moduleScene termPostcard"')
  const repeat=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join('')
  const drawings=[
  `<g transform="rotate(-8 145 60)">
@@ -81,7 +81,13 @@ function coursePage(){
  const crumbs=ids.slice(1).map(n=>btn(tree[n][0],'go('+n+')')).join(' › ')
  const head=crumbs?'<div class="crumbs">'+crumbs+'</div>':''
  if(page===24)return head+farm.view()
- if(!children?.length)return head+'<div class="panel"><h2>'+name+'</h2><p>'+t('Will be available soon!','ළඟදීම ලබා ගත හැකියි!')+'</p></div>'
+ if(!children?.length){
+   const index=tree[ids.at(-2)][1].indexOf(page)
+   return head+`<div class="panel moduleRow mod${index} soonPanel">
+     <div class="soonArt">${moduleIllustration(index,page)}</div>
+     <h2>${name}</h2><p><span aria-hidden="true">✦</span> ${t('Will be available soon!','ළඟදීම ලබා ගත හැකියි!')}</p>
+   </div>`
+ }
  return head+children.map((n,i)=>`<article class="moduleRow mod${i}"><div class="tile"><b>0${i+1}</b></div><div><strong>${name}</strong><h3>${tree[n][0]}</h3></div>${moduleIllustration(i,n)}${btn(t('Open','විවෘත කරන්න')+' →','go('+n+')')}</article>`).join('')
 }
 function trail(labels){
