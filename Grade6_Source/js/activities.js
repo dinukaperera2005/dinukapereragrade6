@@ -21,12 +21,14 @@ const enTeens=['ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen'
 const siTeens=['දහය','එකොළහ','දොළහ','දහතුන','දහහතර','පහළොව','දහසය','දහහත','දහඅට','දහනවය']
 const siWhole=['','','විස්ස','තිහ','හතළිහ','පනහ','හැට','හැත්තෑව','අසූව','අනූව']
 const siTens=['','','විසි','තිස්','හතළිස්','පනස්','හැට','හැත්තෑ','අසූ','අනූ']
+// A group that introduces a scale has a different ending from a standalone number.
+const scaleTeens=['දස','එකොළොස්','දොළොස්','දහතුන්','දහහතර','පහළොස්','දහසය','දහහත්','දහඅට','දහනව']
 const beforeScale=['','එක්','දෙ','තුන්','හතර','පන්','හය','හත්','අට','නව']
 function groupName(g,scale){
   const h=Math.floor(g/100),r=g%100,d=Math.floor(r/10),u=g%10
   const en=r<10?units[u]:r<20?enTeens[u]:[enTens[d],units[u]].filter(Boolean).join('-')
   const one=scale?beforeScale[u]:su[u]
-  const tail=r<10?one:r<20?siTeens[u]:u?siTens[d]+' '+one:scale?siTens[d]:siWhole[d]
+  const tail=r<10?one:r<20?(scale?scaleTeens:siTeens)[u]:u?siTens[d]+' '+one:scale?siTens[d]:siWhole[d]
   const hundred=h===1&&!r?'සිය':sh[h]
   const prefix=hundred+(h&&!r&&!scale?'ය':'')
   return t([h?units[h]+' hundred':'',en].filter(Boolean).join(' '),
@@ -37,7 +39,9 @@ function bigWords(n){
   return [1e9,1e6,1000,1].map((k,i)=>{
     const g=Math.floor(n/k)%1000
     if(!g)return ''
-    const scale=t(['billion','million','thousand',''][i],['බිලියන','මිලියන','දහස්',''][i])
+    // End an exact multiple with the full scale name. Skip empty groups.
+    const scales=n%k===0?['බිලියනය','මිලියනය','දහස','']:['බිලියන','මිලියන','දහස්','']
+    const scale=t(['billion','million','thousand',''][i],scales[i])
     return [groupName(g,scale),scale].filter(Boolean).join(' ')
   }).filter(Boolean).join(' ')
 }
@@ -209,7 +213,7 @@ function restart(){
 function questionText(q,m){
   if(m>=5)return fmt(q.n)
   if(!m)return t('Find ','සොයන්න — ')+fmt(q.answer)
-  if(m===1)return q.options.includes(q.n)?t('Choose the name of ','වචනයෙන් ලියූ විට — ')+fmt(q.n):
+  if(m===1)return q.options.includes(q.n)?t('Choose the number written in words. ','මේ සංඛ්‍යාව වචනවලින් ලියා ඇති පිළිතුර තෝරන්න. ')+fmt(q.n):
     t('Group the digits in threes from the right — ','දකුණේ සිට ඉලක්කම් තුන බැගින් වෙන් කරන්න — ')+q.n
   if(m===2)return words(q.n)
   if(m===3){
@@ -233,7 +237,7 @@ function play(r){
     '<div class="choices">'+q.options.map((v,k)=>btn(showValue(v,m),'answer(game.round.questions['+i+'].options['+k+'])',v===a[i]?'chosen':'')).join('')+'</div>'
   return '<div class="panel case"><strong>'+titles()[m]+' · '+t('Attempt ','උත්සාහය ')+(game.history[m].length+1)+'</strong>'+
     '<div class="steps">'+range(5).map(j=>btn((j+1)+(a[j]===null?'':' •'),'jump('+j+')',i===j?'chosen':'')).join('')+'</div>'+
-    (m>=5?'<p>'+t('Choose the correct number name.','මෙම සංඛ්‍යාව නිවැරදිව කියවෙන ආකාරය තෝරන්න.')+'</p>':'')+'<h3>'+questionText(q,m)+'</h3>'+controls+'<div>'+
+    (m>=5?'<p>'+t('Choose the correct number name.','මේ සංඛ්‍යාව වචනවලින් නිවැරදිව ලියා ඇති පිළිතුර තෝරන්න.')+'</p>':'')+'<h3>'+questionText(q,m)+'</h3>'+controls+'<div>'+
     (i?btn('← '+t('Back','ආපසු'),'jump('+(i-1)+')'):'')+
     (i<4?btn(t('Next','ඊළඟ')+' →','jump('+(i+1)+')','go'):'')+
     (!a.includes(null)?btn(t('Submit all 5','පිළිතුරු 5ම යවන්න'),'submitMission()','go'):

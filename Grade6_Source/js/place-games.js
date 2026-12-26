@@ -11,7 +11,7 @@ const names=()=>[
  ['🌍',t('Real World Explorer','අප අවට සංඛ්‍යා'),t('Use figures from everyday situations.','එදිනෙදා සිදුවීම් ඇසුරෙන් ගණන් හදමු.')],
  ['🔄',t('Number Transformer','සංඛ්‍යා පරිවර්තනය'),t('Match digits, words and expanded forms.','ඉලක්කම්, වචන හා විහිදුවා ලියූ ආකාර ගළපන්න.')],
  ['⚡',t('60 Second Challenge','තත්පර 60ක අභියෝගය'),t('How many can you solve in a minute?','විනාඩියකදී කීයක් විසඳන්න පුළුවන්ද?')],
- ['💭',t('Think Before You Answer','පිළිතුරු දෙන්න පෙර සිතමු'),t('Test a rule with an example.','උදාහරණයකින් අදහසක් පරීක්ෂා කරමු.')]
+ ['💭',t('Think Before You Answer','පිළිතුරු දීමට පෙර සිතමු'),t('Test a rule with an example.','උදාහරණයකින් අදහසක් පරීක්ෂා කරමු.')]
 ]
 const key='dp.place.practice.1'
 let state={},clock,error=false
@@ -104,21 +104,20 @@ function form(n,i){
  return [fmt,expand,bigWords][i%3](n)
 }
 function story(q,i){
- const name=groupName(q.amount,false)
- const amount=name+' '+(q.unit===1000?'thousand':q.unit===1e6?'million':'billion')
- const count=q.unit===1000?groupName(q.amount,true)+' දහසකි':(q.unit===1e6?'මිලියන ':'බිලියන ')+name+'කි'
+ const amount=bigWords(q.amount*q.unit)
+ const count=amount+'කි'
  return [
- t(`A sports stadium has ${amount} seats. Which number shows how many seats there are?`,`ක්‍රීඩාංගණයක ඇති ආසන ගණන ${count}. එම ආසන ගණන ඉලක්කමෙන් ලියා ඇති පිළිතුර තෝරන්න.`),
- t(`A YouTube video has been viewed ${amount} times. Which number shows the view count?`,`YouTube වීඩියෝවක නැරඹුම් වාර ගණන ${count}. එම සංඛ්‍යාව ඉලක්කමෙන් ලියා ඇති පිළිතුර තෝරන්න.`),
- t(`A publisher printed ${amount} storybooks for school libraries. Which number shows how many books were printed?`,`ප්‍රකාශන ආයතනයක් පාසල් පුස්තකාල සඳහා මුද්‍රණය කළ කතා පොත් ගණන ${count}. එම පොත් ගණන ඉලක්කමෙන් ලියා ඇති පිළිතුර තෝරන්න.`),
+ t(`A sports stadium has ${amount} seats. Which number shows how many seats there are?`,`ක්‍රීඩාංගණයක ඇති ආසන ගණන ${count}. එම ආසන ගණන ඉලක්කම්වලින් ලියා ඇති පිළිතුර තෝරන්න.`),
+ t(`A YouTube video has been viewed ${amount} times. Which number shows the view count?`,`YouTube වීඩියෝවක නැරඹුම් වාර ගණන ${count}. එම සංඛ්‍යාව ඉලක්කම්වලින් ලියා ඇති පිළිතුර තෝරන්න.`),
+ t(`A publisher printed ${amount} storybooks for school libraries. Which number shows how many books were printed?`,`ප්‍රකාශන ආයතනයක් පාසල් පුස්තකාල සඳහා මුද්‍රණය කළ කතා පොත් ගණන ${count}. එම පොත් ගණන ඉලක්කම්වලින් ලියා ඇති පිළිතුර තෝරන්න.`),
  t(`The government set aside ${amount} rupees to build a bridge. Which number shows the amount in rupees?`,`නව පාලමක් ඉදිකිරීමට රජය වෙන් කළ මුදල රුපියල් ${count}. එම මුදල රුපියල්වලින් දැක්වෙන සංඛ්‍යාව තෝරන්න.`),
- t(`A reservoir holds ${amount} litres of water. Which number shows how many litres of water it holds?`,`ජලාශයක ඇති ජල ප්‍රමාණය ලීටර් ${count}. එම ලීටර් ගණන ඉලක්කමෙන් ලියා ඇති පිළිතුර තෝරන්න.`)
+ t(`A reservoir holds ${amount} litres of water. Which number shows how many litres of water it holds?`,`ජලාශයක ඇති ජල ප්‍රමාණය ලීටර් ${count}. එම ලීටර් ගණන ඉලක්කම්වලින් ලියා ඇති පිළිතුර තෝරන්න.`)
  ][i]
 }
 function promptFor(q,k,i){
  const {n,p}=q
  switch(k){
- case 1:return t(`Build the greatest number with ${q.cards[0]} in the ${place(q.cards.length-1-q.fixed)} place and ${q.cards[1]} in the ones place.`,` ${place(q.cards.length-1-q.fixed)} ස්ථානයේ ${q.cards[0]} ද, එකස්ථානයේ ${q.cards[1]} ද ඇති විශාලතම සංඛ්‍යාව සාදන්න.`)
+ case 1:return t(`Build the greatest number with ${q.cards[0]} in the ${place(q.cards.length-1-q.fixed)} place and ${q.cards[1]} in the ones place.`,` ${place(q.cards.length-1-q.fixed)} ස්ථානයේ ${q.cards[0]} ද, එකස් ස්ථානයේ ${q.cards[1]} ද ඇති විශාලතම සංඛ්‍යාව සාදන්න.`)
  case 2:return t('Deposit exactly ','හරියටම මේ මුදල තැන්පත් කරන්න — ')+t('Rs. ','රු. ')+fmt(q.right)
  case 3:return t('Move the highlighted digit one place ','පාට කළ ඉලක්කම එක් ස්ථානයක් ')+(q.move>0?t('left','වමට'):t('right','දකුණට'))+t('. What value will it represent?',' ගෙන ගිය විට එයින් නිරූපිත අගය කීයද?')+'<br>'+marked(n,p)
  case 4:return marked(n,p)+'<br>'+t('A pupil says the highlighted digit represents ','සිසුවෙක් පාට කළ ඉලක්කමේ අගය ලෙස ලියා ඇත්තේ ')+fmt(q.claim)+t('. Is that correct?',' යි. එය නිවැරදිද?')
@@ -130,9 +129,9 @@ function promptFor(q,k,i){
  case 6:return t('Make the greatest and smallest numbers. Use each card once per number.','විශාලතම හා කුඩාම සංඛ්‍යා සාදන්න. එක් සංඛ්‍යාවකට සෑම ඉලක්කමක්ම වරක් පමණක් යොදන්න.')
  case 7:return marked(n,p,true)+'<br>'+t('Sum of all digits','සියලු ඉලක්කම්වල එකතුව')+' = '+sum([...String(n)].map(Number))
  case 8:return story(q,i)
- case 9:return [t('Expand','විහිදුවා ලියන්න'),t('Read in words','වචනයෙන් කියවන්න'),t('Write in digits','ඉලක්කමෙන් ලියන්න')][i%3]+'<br>'+form(n,i)
+ case 9:return [t('Expand','විහිදුවා ලියන්න'),t('Read in words','වචනවලින් කියවන්න'),t('Write in digits','ඉලක්කම්වලින් ලියන්න')][i%3]+'<br>'+form(n,i)
  case 10:return marked(n,p)+'<br>'+t('Value of the highlighted digit?','පාට කළ ඉලක්කමෙන් නිරූපිත අගය කීයද?')
- case 11:return [t('What is the gap between the smallest ','කුඩාම ඉලක්කම් ')+String(n).length+t('-digit number and the largest ','ක සංඛ්‍යාව හා විශාලතම ඉලක්කම් ')+(String(n).length-1)+t('-digit number?','ක සංඛ්‍යාව අතර වෙනස කීයද?'),t('Append one zero to the right of ','දකුණු කෙළවරට බිංදුවක් එක් කරන්න — ')+fmt(n),t('Move the 1 one place right in ','1 ඉලක්කම එක ස්ථානයක් දකුණට ගෙන යන්න — ')+fmt(n),t('Write a zero before ','වම් කෙළවරට බිංදුවක් එක් කරන්න — ')+fmt(n),t('Append two zeros to the right of ','දකුණු කෙළවරට බිංදු දෙකක් එක් කරන්න — ')+fmt(n)][i]
+ case 11:return [t('What is the gap between the smallest ','ඉලක්කම් ')+String(n).length+t('-digit number and the largest ','කින් යුත් කුඩාම සංඛ්‍යාව හා ඉලක්කම් ')+(String(n).length-1)+t('-digit number?','කින් යුත් විශාලතම සංඛ්‍යාව අතර වෙනස කීයද?'),t('Append one zero to the right of ','දකුණු කෙළවරට බිංදුවක් එක් කරන්න — ')+fmt(n),t('Move the 1 one place right in ','1 ඉලක්කම එක ස්ථානයක් දකුණට ගෙන යන්න — ')+fmt(n),t('Write a zero before ','වම් කෙළවරට බිංදුවක් එක් කරන්න — ')+fmt(n),t('Append two zeros to the right of ','දකුණු කෙළවරට බිංදු දෙකක් එක් කරන්න — ')+fmt(n)][i]
  }
 }
 function selected(q,k){

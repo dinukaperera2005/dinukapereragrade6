@@ -120,7 +120,7 @@ function retail(k,i){
 }
 function unitName(q){return q.unit==='Rs.'?t('Rs.','රු.'):q.unit}
 function retailPrompt(q){
- return (q.bill?`<span class="receipt">${t('Item · kg · Rs.','වර්ගය · කි.ග්‍රෑ. · රු.')} ${q.bill.map(([m,v],j)=>`<span>${stalls()[j]} · ${m} · ${fmt(v)}</span>`).join('')}</span>`:q.item?stalls()[q.i]+' · ':'')+t(...q.prompt)
+ return (q.bill?`<span class="receipt">${t('Item · Mass (kg) · Cost (Rs.)','එළවළුව · ස්කන්ධය (kg) · මිල (රු.)')} ${q.bill.map(([m,v],j)=>`<span>${stalls()[j]} · ${m} · ${fmt(v)}</span>`).join('')}</span>`:q.item?stalls()[q.i]+' · ':'')+t(...q.prompt)
 }
 function tender(n){const q=current();q.input=n?String(Math.min(9999,+q.input+n)):'';draw()}
 function design(key,v){round()[key]=+v;draw()}
@@ -177,7 +177,7 @@ const chapters=()=>[t('Training Academy','පුහුණු පාසල'),t('M
 const chapter=k=>starts.findIndex(n=>n>k)-1
 const count=k=>[5,20,8,8,12][k]||5
 const more=()=>[
- '🛍️ '+t('Seed Shopping','බීජ මිලදී ගනිමු'),'🌱 '+t('Garden Designer','ගෙවත්ත සැලසුම් කරමු'),'➕ '+t('Addition Factory','එකතු කිරීමේ වැඩපොළ'),'🧾 '+t('Investment Calculator','වගා වියදම සොයමු'),
+ '🛍️ '+t('Seed Shopping','බීජ මිල දී ගනිමු'),'🌱 '+t('Garden Designer','ගෙවත්ත සැලසුම් කරමු'),'➕ '+t('Addition Factory','එකතු කිරීමේ වැඩපොළ'),'🧾 '+t('Investment Calculator','වගා වියදම සොයමු'),
  '🏠 '+t('Family Budget','ගෙදර අයවැය'),'🧱 '+t('Regrouping Lab','නැවත කාණ්ඩ කරමු'),'💵 '+t('Change Counter','ඉතිරි මුදල් දෙමු'),'🏦 '+t('Savings Challenge','මුදල් ඉතිරි කරමු'),
  '🚜 '+t('Harvest Collector','අස්වැන්න එකතු කරමු'),'📦 '+t('Warehouse Manager','ගබඩාව භාර ගනිමු'),'🔍 '+t('Missing Harvest','සටහන් නොකළ අස්වැන්න'),'📊 '+t('Monthly Harvest Report','මාසික අස්වනු වාර්තාව')]
 const crops=()=>[t('🍅 Tomatoes','🍅 තක්කාලි'),t('🥕 Carrots','🥕 කැරට්'),t('🌶️ Chillies','🌶️ මිරිස්')]
@@ -214,7 +214,7 @@ function story(q,k){
  const cost=names=>rows(names,[a,b,c],rs)
  const column=sign=>`<div class="vertical"><div>${q.a}</div><div>${sign} ${q.b}</div></div>`
  switch(k){
- case 5:return cost([crops(),[t("🥒 Cucumber","🥒 පිපිඤ්ඤා"),t("🫘 Beans","🫘 බෝංචි"),t("🎃 Pumpkin","🎃 වට්ටක්කා")]][i%2])+t('Buy one packet of each kind of seed. How many rupees will you pay altogether?','එක් බීජ වර්ගයකින් පැකට් එක බැගින් මිලදී ගන්නවා. පැකට් තුනටම ගෙවිය යුතු මුදල රුපියල් කීයද?')
+ case 5:return cost([crops(),[t("🥒 Cucumber","🥒 පිපිඤ්ඤා"),t("🫘 Beans","🫘 බෝංචි"),t("🎃 Pumpkin","🎃 වට්ටක්කා")]][i%2])+t('Buy one packet of each kind of seed. How many rupees will you pay altogether?','එක් බීජ වර්ගයකින් පැකට් එක බැගින් මිල දී ගන්නවා. පැකට් තුනටම ගෙවිය යුතු මුදල රුපියල් කීයද?')
  case 6:return rows([crops()[0],crops()[1],[crops()[2],t("🍆 Brinjals","🍆 වම්බටු"),t("🫑 Peppers","🫑 මාළු මිරිස්")][q.crop||0]],[a,b,'?'],t('plants','පැළ'))+t(`Your garden plan needs ${q.a+q.b+q.c} plants in all. How many plants of the third crop should you add?`,`සැලැස්ම අනුව ගෙවත්තේ පැළ ${q.a+q.b+q.c}ක් තිබිය යුතුයි. තුන්වැනි බෝගයෙන් පැළ කීයක් සිටුවිය යුතුද?`)
  case 7:return t('Add the two numbers. Enter the sum one digit at a time, starting on the right.','සංඛ්‍යා දෙක එකතු කරන්න. දකුණු කෙළවරේ සිට එකතුවේ ඉලක්කම් එක බැගින් තෝරන්න.')+column('+')
  case 8:return cost([t('Seeds','බීජ'),t('Tools','උපකරණ'),t('Fertiliser','පොහොර')])+t('What is the total cost of starting this garden in rupees?','මේ වගාව ආරම්භ කිරීමට වැය වන මුළු මුදල රුපියල් කීයද?')
@@ -222,7 +222,7 @@ function story(q,k){
  case 10:return t('Regroup where needed. Enter the difference from right to left.','අවශ්‍ය තැන්වල නැවත කාණ්ඩ කරන්න. වෙනසෙහි ඉලක්කම් දකුණේ සිට වමට තෝරන්න.')+column('−')
  case 11:return t(`The bill is Rs. ${b}. A customer pays Rs. ${a}. Tap notes and coins to give the exact change.`,`බිල රුපියල් ${b}යි. පාරිභෝගිකයා රුපියල් ${a}ක් දුන්නා. ආපසු දිය යුතු මුදලට ගැළපෙන නෝට්ටු හා කාසි තෝරන්න.`)
  case 12:return cost([t('Money available','අතේ ඇති මුදල'),t('Savings goal','ඉතිරි කළ යුතු මුදල'),t('Already spent','දැනට වැය කළ මුදල')])+t('What is the most you can still spend in rupees and keep your savings goal?','සැලසුම් කළ මුදල ඉතිරි කරගන්න නම් තව වියදම් කළ හැකි උපරිම මුදල රුපියල් කීයද?')
- case 13:return rows([t('Farm A','ගොවිපොළ A'),t('Farm B','ගොවිපොළ B'),t('Farm C','ගොවිපොළ C')],[a,b,c],'kg')+t('How many kilograms of rice did the three farms harvest in total?','ගොවිපොළ තුනෙන්ම ලැබුණු වී අස්වැන්න කිලෝග්‍රෑම් කීයද?')
+ case 13:return rows([t('Farm A','ගොවිපොළ A'),t('Farm B','ගොවිපොළ B'),t('Farm C','ගොවිපොළ C')],[a,b,c],'kg')+t('How many kilograms of paddy did the three farms harvest in total?','ගොවිපොළ තුනෙන්ම ලැබුණු වී අස්වැන්න කිලෝග්‍රෑම් කීයද?')
  case 14:return rows([from,t('Received','ලැබුණු තොගය'),t('Sent out','නිකුත් කළ තොගය')],[a,b,c],'kg')+t('How many kilograms of onions remain in the warehouse?','ගබඩාවේ දැන් ඉතිරිව ඇති ලූනු ප්‍රමාණය කිලෝග්‍රෑම් කීයද?')
  case 15:return rows([t('Monday','සඳුදා'),t('Tuesday','අඟහරුවාදා'),t('Wednesday','බදාදා')],[a,'?',c],'kg')+t(`The three-day potato harvest was ${fmt(q.a+q.b+q.c)} kg. How many kilograms were harvested on Tuesday?`,`දින තුනේම අර්තාපල් අස්වැන්න කිලෝග්‍රෑම් ${fmt(q.a+q.b+q.c)}යි. අඟහරුවාදා ලැබුණු අස්වැන්න කිලෝග්‍රෑම් කීයද?`)
  case 16:return rows([t('April','අප්‍රේල්'),t('June','ජූනි'),t('August','අගෝස්තු')],[a,b,c],t('coconuts','ගෙඩි'))+(i%2?t('Find the difference between the coconut counts for April and June.','අප්‍රේල් හා ජූනි මාසවල කැඩූ පොල් ගෙඩි ගණන් අතර වෙනස කීයද?'):t('How many coconuts were picked in all three months?','මාස තුනේම කැඩූ මුළු පොල් ගෙඩි ගණන කීයද?'))
@@ -364,7 +364,7 @@ function farmQuiz(q){
  [t(`📦 A farmer packs ${total} tomatoes, ${b} in each bag. How many bags does he fill?`,`📦 ගොවියෙක් තක්කාලි ගෙඩි ${total}ක් මල්ලකට ගෙඩි ${b} බැගින් අසුරනවා. ඔහු මලු කීයක් පුරවනවාද?`),
  [n,n+1,n-1,total].map(x=>t(x+' bags','මලු '+x)),
  t('Divide the total by the number in each bag.','මුළු ගෙඩි ගණන එක් මල්ලක ඇති ගෙඩි ගණනින් බෙදන්න.')+` ${total} ÷ ${b} = ${n}`],
- [t(`🛒 Carrots cost Rs. ${n*10} per kilogram. A customer buys ${b} kg and pays with a Rs. 1,000 note. How much change should the customer receive?`,`🛒 කැරට් කිලෝග්‍රෑම් එකක මිල රුපියල් ${n*10}යි. කැරට් කිලෝග්‍රෑම් ${b}ක් මිලදී ගත් අයෙක් රුපියල් 1 000ක නෝට්ටුවක් දුන්නා. ඔහුට ආපසු ලැබිය යුතු මුදල කීයද?`),
+ [t(`🛒 Carrots cost Rs. ${n*10} per kilogram. A customer buys ${b} kg and pays with a Rs. 1,000 note. How much change should the customer receive?`,`🛒 කැරට් කිලෝග්‍රෑම් එකක මිල රුපියල් ${n*10}යි. කැරට් කිලෝග්‍රෑම් ${b}ක් මිල දී ගත් අයෙක් රුපියල් 1 000ක නෝට්ටුවක් දුන්නා. ඔහුට ආපසු ලැබිය යුතු මුදල කීයද?`),
  [paid-price,paid-n*10,paid-price+10,paid-price-10].map(x=>t('Rs. ','රු. ')+x),
  t('First find the cost, then subtract it from the payment.','මුලින් කැරට්වල මුළු මිල සොයන්න. එය දුන් මුදලින් අඩු කරන්න.')+` ${n*10} × ${b} = ${price}. 1 000 − ${price} = ${paid-price}.`]
  ]
@@ -400,7 +400,7 @@ function question(q,k){
 }
 function help(q,k){
  if(k>=27)return t(...q.hintText)
- if(k===19)return t('Split the multiplier into tens and ones.','ගුණකය දස හා එකස් ලෙස වෙන් කරන්න.')
+ if(k===19)return t('Split the multiplier into tens and ones.','ගුණකය දහයේ ගුණාකාරයක් හා ඉතිරි එකස් ගණන ලෙස වෙන් කරන්න. උදාහරණයක් ලෙස 23 = 20 + 3.')
  if(k===24)return t('Start on the left. After subtracting, bring down the next digit.','වම් කෙළවරෙන් අරඹන්න. අඩු කළ පසු ඊළඟ ඉලක්කම පහළට ගන්න.')
  if(k===25)return t('Consider where the remaining vegetables will go.','ඉතිරි එළවළු අසුරන්නේ කොතැනදැයි සිතන්න.')
  if(k===10)return t('Exchange one unit in the next non-zero column for ten in the column to its right. Repeat across zeros.','වමට ගොස් බිංදුව නොවන පළමු ස්ථානයෙන් එකක් ගන්න. එය දකුණු පස ඊළඟ ස්ථානයේ දහයක් ලෙස ලියන්න. අවශ්‍ය නම් නැවත එසේ කරන්න.')
@@ -409,7 +409,7 @@ function help(q,k){
  if(k===15)return t('Subtract both known harvests from the total.','දන්නා දින දෙකේ අස්වැන්න මුළු අස්වැන්නෙන් අඩු කරන්න.')
  if(!k)return t('Find the cost of all the carrots first.','මුලින් කැරට් සියල්ලටම ගෙවිය යුතු මුදල සොයන්න.')
  if(k===3&&q.hole!==2)return t('Use the completed side to work backwards. Check by putting your number in the box.','ලැබී ඇති පිළිතුරෙන් ආපස්සට සිතන්න. හිස් කොටුවට ඔබේ අගය යොදා බලන්න.')
- return [t('Combine the two amounts. Start with the ones.','ප්‍රමාණ දෙක එකතු කරන්න. එකස්ථානයෙන් පටන් ගන්න.'),t('Find the difference between the two amounts.','ප්‍රමාණ දෙක අතර වෙනස සොයන්න.'),t('How many equal groups are there?','සමාන කාණ්ඩ කීයක් තියෙනවාද?'),t('Use the multiplication table to check how many equal groups fit.','සමාන කාණ්ඩ ගණන සොයන්න ගුණන වගුව භාවිත කරන්න.')][q.op]
+ return [t('Combine the two amounts. Start with the ones.','ප්‍රමාණ දෙක එකතු කරන්න. එකස් ස්ථානයෙන් පටන් ගන්න.'),t('Find the difference between the two amounts.','ප්‍රමාණ දෙක අතර වෙනස සොයන්න.'),t('How many equal groups are there?','සමාන කාණ්ඩ කීයක් තියෙනවාද?'),t('Use the multiplication table to check how many equal groups fit.','සමාන කාණ්ඩ ගණන සෙවීමට ගුණන වගුව භාවිත කරන්න.')][q.op]
 }
 function workout(q,k){
  if(k>=27)return q.work+(q.offers||q.bill&&q.i<2?'':' = '+fmt(q.answer))
@@ -451,7 +451,7 @@ function review(r){
  ${k===1?labels().map((s,j)=>'<p>'+s+' · '+r.qs.filter(q=>q.op===j&&correct(q,k)).length+'/5</p>').join(''):''}
  ${k<36?button(t('Next game →','ඊළඟ ක්‍රීඩාව →'),'start('+(k+1)+')','go'):button(t('My farm','මගේ ගොවිපොළ'),'home()','go')}
  ${button(t('Try again','නැවත උත්සාහ කරන්න'),'start('+k+')')}
- ${r.qs.map((q,j)=>`<div class="clue"><b>${correct(q,k)?'✓':'✗'} ${j+1}. ${question(q,k)}</b><p>${t('Your answer','ඔබේ පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.choice]??spots()[q.choice][1]):(k===2?ops[q.choice]+' · ':'')+(q.offers?["A","B"][q.choice]:esc(q.input))}${q.parts?.length?' · '+q.entries.map(esc).join(' / '):''}</p><strong>${t('Answer','පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.answer]??spots()[q.answer][1]):q.offers?["A","B"][q.offers.indexOf(q.answer)]:fmt(q.answer)+(q.unit?" "+unitName(q):"")}</strong><p>${workout(q,k)}</p>${k===7||k===10?columns(q,k):""}</div>`).join('')}</div>`
+ ${r.qs.map((q,j)=>`<div class="clue"><b>${correct(q,k)?'✓':'✗'} ${j+1}. ${question(q,k)}</b><p>${t('Your answer','ඔබේ පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.choice]??spots()[q.choice][1]):(k===2?ops[q.choice]+' · ':'')+(q.offers?["A","B"][q.choice]:esc(q.input))}${q.parts?.length?' · '+q.entries.map(esc).join(' / '):''}</p><strong>${t('Answer','පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.answer]??spots()[q.answer][1]):q.offers?["A","B"][q.offers.indexOf(q.answer)]:q.unit==='Rs.'?unitName(q)+' '+fmt(q.answer):fmt(q.answer)+(q.unit?' '+unitName(q):'')}</strong><p>${workout(q,k)}</p>${k===7||k===10?columns(q,k):""}</div>`).join('')}</div>`
 }
 function form(){
  return `<form class="panel" onsubmit="farm.profile(event)"><h2>${t('Start your farm','ඔබේ ගොවිපොළ අරඹමු')}</h2>
