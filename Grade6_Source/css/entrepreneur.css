@@ -25,3 +25,28 @@
 .le .case .vertical {max-width:100%}
 .le .clue .vertical {font-size:20px}
 .le .case .leSteps button {min-width:42px}
+
+.farmWorld {display:grid;position:relative;isolation:isolate;grid-template-columns:repeat(3,1fr);padding:22px;gap:35px 5%;border-radius:24px;overflow:hidden;margin:18px 0}
+.farmWorld svg {position:absolute;width:100%;height:100%;z-index:-1}
+.le .farmWorld .zone {background:#fff9e9;color:#173f37;border:2px solid #fff;box-shadow:0 5px 0 #507954;border-radius:18px;padding:13px 4px;line-height:1.35}
+.le .farmWorld .zone:hover {background:#ffda86;transform:translateY(-4px)}
+.zone::first-line {font-size:2em}
+.zone.z3 {grid-column:3;grid-row:2}
+.zone.z4 {grid-column:2;grid-row:2}
+.phaseTitle {scroll-margin:20px}
+.market,.leReports {padding:20px;background:#239e8615;border:1px solid #539e8a66;border-radius:18px;margin:18px 0}
+.leReports details {padding:10px 0;border-bottom:1px solid #809c9855}
+.le summary {cursor:pointer;padding:8px 0}
+.leReports p,.market p {margin:8px 0}
+.timesGrid {border-spacing:5px;margin:20px auto}
+.timesGrid td,.timesGrid th {padding:10px 14px;background:#128d7822;border-radius:8px}
+.timesGrid th {background:#155650;color:white}
+.le .clue details li {padding:7px;animation:showStep .45s both}
+.leAward,.seedlings b {animation:showStep .45s both}
+@keyframes showStep {from{opacity:0;transform:translateY(12px);background:#eca62a55}to{opacity:1;transform:none}}
+@media(max-width:580px){.farmWorld{grid-template-columns:1fr 1fr;padding:12px;gap:14px}.zone.z3,.zone.z4{grid-column:auto;grid-row:auto}.farmWorld .zone{font-size:.87em}}
+@media(prefers-reduced-motion:reduce){.le *{animation:none!important}}
+
+.leCarry {display:inline-block;color:#125444;background:#ffce62;border-radius:8px;padding:2px 8px;animation:carryAcross .65s both}
+@keyframes carryAcross{from{opacity:0;transform:translate(38px,12px)}to{opacity:1;transform:none}}
+.seedlings b{overflow-wrap:anywhere;max-width:66%}

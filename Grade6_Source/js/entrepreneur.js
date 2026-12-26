@@ -2,8 +2,113 @@ const farm=(()=>{
 const key='dp.entrepreneur.1',icons=['👩🏽‍🌾','👨🏽‍🌾','🧑🏽‍🌾','🌻','🚜','🐝','🐮','🐣','🐰','🦊','🐼','🦉','🐘','🥭','🌽','🍉','🌴','🚀','🏆','💎'],ops=['+','−','×','÷']
 let data={people:[],active:-1},error=false,mode='adventure',demo=null,screen='home',draft={}
 try{data=JSON.parse(localStorage.getItem(key))||data}catch{error=true}
-const chapters=()=>[t('Training Academy','පුහුණු පාසල'),t('My First Garden','මගේ පළමු ගෙවත්ත'),t('Manage Your Money','මුදල් කළමනාකරණය'),t('Harvest Season','අස්වැන්න නෙළමු')]
-const chapter=k=>k<5?0:1+Math.floor((k-5)/4)
+const factoryTitles=()=>[
+ '🏝️ '+t('Multiplication Island','ගුණන වගු දූපත'),'🥭 '+t('Fruit Packing Factory','පලතුරු අසුරමු'),'⚙️ '+t('Multiplication Machine','ගුණ කිරීමේ යන්ත්‍රය'),'🚀 '+t('Multiply by 10, 100 or 1 000','10න්, 100න් හෝ 1 000න් ගුණ කරමු'),'🏭 '+t('Production Line','නිෂ්පාදන පෙළ'),
+ '🍱 '+t('Share It Fairly','සමානව බෙදමු'),'📦 '+t('Box Organiser','පෙට්ටි පුරවමු'),'➗ '+t('Division Factory','බෙදීමේ වැඩපොළ'),'🚛 '+t('Delivery Master','බෙදාහැරීමේ කළමනාකරු'),'💧 '+t('Divide by 10, 100 or 1 000','10න්, 100න් හෝ 1 000න් බෙදමු')]
+function factory(k,i){
+ let b=rand(2,9),a=rand(2,9)
+ if(k===17&&i===0)a=rand(0,9)
+ if(k===18){a=rand(12,38);b=rand(11,19)}
+ if(k===19){a=rand(101,989);b=rand(12,49);if(b%10===0)b++}
+ if(k===20||k===26){a=rand(11,4999);b=[10,100,1000,100,1000][i]}
+ if(k===21){a=rand(120,960);b=rand(3,26)}
+ if(k===22){a=rand(2,8);b=rand(2,5)}
+ if(k===23){a=rand(8,64);b=rand(11,32)}
+ if(k===24){a=rand(12,430);b=rand(11,49)}
+ if(k===25){a=rand(3,26);b=rand(12,48)}
+ const rem=k===25?rand(1,b-1):0
+ const whole=a*b+rem
+ const parts=k===18||k===19?[a*(b%10),a*(b-b%10)]:k===25?[a,rem]:[]
+ return {a,b,whole,rem,variant:i,op:k<22?2:3,answer:k===25?a+1:k<22?a*b:a,parts,entries:parts.map(()=>''),input:'',hint:false,groups:range(k===22?b:0).map(()=>0)}
+}
+function factoryPrompt(q,k){
+ const {a,b,whole:w,variant:i}=q
+ const fruit=[t('mangoes','අඹ'),t('oranges','දොඩම්'),t('guavas','පේර'),t('apples','ඇපල්'),t('lemons','ලෙමන්')][i]
+ switch(k){
+ case 17:return t('Find the product in the highlighted cell.','පාට කළ කොටුවට අදාළ ගුණිතය සොයන්න.')
+ case 18:return t(`Pack ${a} ${fruit} in each of ${b} boxes. How many fruits are needed altogether?`,`එක් පෙට්ටියකට ${fruit} ගෙඩි ${a} බැගින් පෙට්ටි ${b}ක් පුරවන්න ඕනෑ. මුළු ගෙඩි ගණන කීයද?`)
+ case 19:return `<div class="vertical">${a}<div>× ${b}</div></div>`+t('Find the two partial products, then add them.','පළමුව කොටස් දෙකේ ගුණිත සොයා ඒවා එකතු කරන්න.')
+ case 20:return t(`Each seed packet costs Rs. ${fmt(a)}. What is the cost of ${fmt(b)} packets in rupees?`,`බීජ පැකට් එකක මිල රුපියල් ${fmt(a)}යි. පැකට් ${fmt(b)}ක මිල රුපියල් කීයද?`)
+ case 21:{
+ const item=[t('milk bottles','කිරි බෝතල්'),t('tea packets','තේ පැකට්'),t('jam jars','ජෑම් බෝතල්'),t('rice bags','සහල් මලු'),t('cans of fish','මාළු ටින්')][i]
+ return t(`A factory produces ${a} ${item} each day. How many does it produce in ${b} working days?`,`කර්මාන්තශාලාවක දිනකට ${item} ${a}ක් නිපදවනවා. වැඩ කරන දින ${b}කදී නිපදවන මුළු ගණන කීයද?`)}
+ case 22:return t(`Share ${w} ${fruit} equally among ${b} children. How many does each child get?`,`${fruit} ගෙඩි ${w}ක් ළමයින් ${b} දෙනකු අතර සමානව බෙදන්න. එක් අයකුට ගෙඩි කීයක් ලැබේද?`)
+ case 23:return t(`The farm has ${fmt(w)} ${fruit}. Pack ${b} in each box. How many boxes can you fill?`,`ගොවිපොළේ ${fruit} ගෙඩි ${fmt(w)}ක් තියෙනවා. පෙට්ටියකට ගෙඩි ${b} බැගින් ඇසිරූ විට පෙට්ටි කීයක් පිරවිය හැකිද?`)
+ case 24:return `${fmt(w)} ÷ ${b} = □`
+ case 25:return t(`A crate holds up to ${b} kg of vegetables. You must send all ${fmt(w)} kg in one trip. How many crates will you need?`,`එක් පෙට්ටියකට එළවළු කිලෝග්‍රෑම් ${b}ක් දක්වා අසුරන්න පුළුවන්. කිලෝග්‍රෑම් ${fmt(w)}ම එකවර යවන්න ඕනෑ. අවශ්‍ය පෙට්ටි ගණන සොයන්න.`)
+ case 26:return t(`A tank contains ${fmt(w)} litres of water. Each plot needs ${fmt(b)} litres. How many plots can be watered?`,`ටැංකියක ජලය ලීටර් ${fmt(w)}ක් තියෙනවා. එක් වගා බිමකට ලීටර් ${fmt(b)}ක් අවශ්‍ය නම් වගා බිම් කීයකට ජලය සැපයිය හැකිද?`)
+ }
+}
+function share(j,d){
+ const q=current()
+ if(q.groups[j]+d>=0&&q.groups.reduce((x,y)=>x+y,0)+d<=q.whole)q.groups[j]+=d
+ draw()
+}
+function partial(j,v){current().entries[j]=v.replace(/\D/g,'').slice(0,9);type(current().input)}
+function note(j,v){current().scratch[j]=v.replace(/[^0-9]/g,'');save()}
+function factoryControls(q,k){
+ if(k===24){
+ q.scratch ||= {}
+ return '<p>'+t('Optional working space. Record the remainder after bringing down each digit.','කැමති නම් එක් එක් ඉලක්කම පහළට ගත් පසු ලැබෙන ඉතිරිය සටහන් කරන්න.')+'</p><div class="leSteps">'+[...String(q.whole)].map((v,j)=>'<label>'+v+'<br><input style="width:62px" inputmode="numeric" maxlength="2" oninput="farm.note('+j+',this.value)" value="'+esc(q.scratch[j]||'')+'"></label>').join('')+'</div>'
+ }
+ if(k===17){
+ const xs=[q.a, (q.a+1)%10,(q.a+2)%10].sort((a,b)=>a-b),ys=[q.b-1,q.b,q.b+1]
+ return `<table class="timesGrid"><tr><th>×</th>${ys.map(y=>`<th>${y}</th>`).join('')}</tr>${xs.map(x=>`<tr><th>${x}</th>${ys.map(y=>'<td>'+(x===q.a&&y===q.b?'<mark> ? </mark>':x*y)+'</td>').join('')}</tr>`).join('')}</table>`
+ }
+ if(k===22)return `<p>${t('Optional sharing board · left','බෙදා බලමු · ඉතිරි ගෙඩි')} ${q.whole-q.groups.reduce((a,b)=>a+b,0)}</p><div class="leSteps">${q.groups.map((x,j)=>`<div>🧺 ${j+1}<br>${button('−','share('+j+',-1)')} ${x} ${button('+','share('+j+',1)')}</div>`).join('')}</div>`
+ const labels=k===25?[t('Full crates','සම්පූර්ණයෙන් පිරවූ පෙට්ටි ගණන'),t('Kilograms left over','ඉතිරි කිලෝග්‍රෑම් ගණන')]:[q.a+' × '+q.b%10,q.a+' × '+(q.b-q.b%10)]
+ return q.parts.map((v,j)=>`<label>${labels[j]} <input inputmode="numeric" maxlength="9" value="${esc(q.entries[j])}" oninput="this.value=this.value.replace(/[^0-9]/g,'');farm.partial(${j},this.value)"></label>`).join('')+(k===25?t('Minimum crates in total','අවශ්‍ය අවම පෙට්ටි ගණන'):'')
+}
+function factoryWork(q,k){
+ const {a,b,whole:w}=q
+ if(k===25)return `${fmt(w)} = ${b} × ${a} + ${q.rem}. `+t(`The last ${q.rem} kg need one more crate.`,`ඉතිරි කිලෝග්‍රෑම් ${q.rem} සඳහා තවත් පෙට්ටියක් අවශ්‍යයි.`)
+ if(q.parts.length)return `${a} × ${b} = ${fmt(q.parts[0])} + ${fmt(q.parts[1])} = ${fmt(w)}`
+ if(k===24){
+ let rem=0,started=false
+ return [...String(w)].map(d=>{
+ const x=rem*10+Number(d);rem=x%b
+ if(!started&&x<b)return '';started=true;return `${x} ÷ ${b} → ${Math.floor(x/b)} (${t('remainder','ඉතිරිය')} ${rem})`
+ }).filter(Boolean).join(' · ')+` · ${b} × ${a} = ${fmt(w)}`
+ }
+ return (k>=22?`${fmt(w)} ÷ ${fmt(b)} = ${fmt(a)} · `:'')+`${fmt(a)} × ${fmt(b)} = ${fmt(w)}`
+}
+const starts=[0,5,9,13,17,22,27]
+function visit(j){document.getElementById('chapter'+j)?.scrollIntoView({block:'start'})}
+function market(j){
+ const p=player()
+ if(!p||p.sale||!p.history[16].length||mode!=='adventure'||![0,1].includes(j))return
+ p.sale=j?5600:6200;p.cash+=p.sale;draw()
+}
+function business(p){
+ if(!p||mode!=='adventure'||!p.history[16].length)return ''
+ return `<div class="market"><h3>🧺 ${t('Sell your harvest','අස්වැන්න විකුණමු')}</h3>`+
+ (p.sale?`<p>${t('Sales after delivery costs','ප්‍රවාහන වියදම් අඩු කළ පසු ලැබුණු මුදල')} · ${fmt(p.sale)}</p><p>${t('Compare the offers','මිල ගණන් සසඳමු')} · 7 000 − 800 = 6 200 &gt; 5 600</p>`:
+ `<p>${t('Choose one buyer for this harvest. The market pays Rs. 7,000 but delivery costs Rs. 800. A local shop pays Rs. 5,600 and collects the crop. Which brings in more money? Your choice changes your balance once.','අස්වැන්නට එක් ගැනුම්කරුවකු තෝරන්න. පොළේදී රු. 7 000ක් ලැබෙනවා. ප්‍රවාහනයට රු. 800ක් වැය වෙනවා. ගමේ වෙළෙන්දා රු. 5 600ක් ගෙවා අස්වැන්න රැගෙන යනවා. අතට වැඩි මුදලක් ලැබෙන්නේ කුමන ගනුදෙනුවෙන්ද? මේ තේරීම එක් වරක් පමණක් කළ හැකියි.')}</p>`+
+ button(t('Sell at market','පොළේ විකුණන්න'),'market(0)','go')+button(t('Sell locally','ගමේ විකුණන්න'),'market(1)'))+'</div>'
+}
+function mapView(p){
+ const h=p?.history||[]
+ return `<div class="farmWorld"><svg viewBox="0 0 900 330" preserveAspectRatio="none" aria-hidden="true"><rect width="900" height="330" fill="#a2ce88"/><path fill="#73b391" d="M0 0H360L0 330M900 0H570L900 330"/><path stroke="#6bb7d5" stroke-width="42" fill="none" d="M240 -20Q500 110 410 190T550 360"/><path stroke="#ffe3a2" stroke-width="28" stroke-linecap="round" fill="none" d="M150 85H745Q855 165 745 245H150"/></svg>
+ ${chapters().map((label,j)=>{
+ const list=h.slice(starts[j],starts[j+1]),n=list.filter(x=>x.length).length
+ return button(['🏫','🌱','🏠','🚜','🏭','🚚'][j]+'<br>'+label+'<br><small>'+(mode==='practice'?t('Practice','පුහුණුව'):j&&!h[starts[j]-1]?.length?'🔒':n+' / '+list.length)+'</small>','visit('+j+')','zone z'+j)
+ }).join('')}</div>`
+}
+function reports(p){
+ if(!p)return ''
+ return `<details class="leReports"><summary>📊 ${t('Chapter reports','පරිච්ඡේද අනුව ප්‍රගතිය')} · ${esc(p.name)}</summary>`+
+ chapters().map((s,j)=>{
+ const rows=p.history.slice(starts[j],starts[j+1]),played=rows.filter(h=>h.length)
+ const best=h=>Math.max(...h.map(x=>x.mark))
+ const avg=fn=>Math.round(played.reduce((sum,h)=>sum+fn(h),0)/played.length)
+ return `<details><summary>${s} · ${played.length}/${rows.length}</summary><progress max="${rows.length}" value="${played.length}"></progress>`+
+ (played.length?`<p>${t('First attempt average','පළමු උත්සාහවල සාමාන්‍යය')} ${avg(h=>h[0].mark)}% · ${t('Best score average','හොඳම ලකුණුවල සාමාන්‍යය')} ${avg(best)}%</p>
+ <p>${t('Attempts','උත්සාහ ගණන')} ${played.flat().length} · ${t('Retries','නැවත උත්සාහ')} ${played.flat().length-played.length}</p>`+
+ rows.map((h,i)=>h.length?`<p>${titles()[starts[j]+i]} · ${h.map(x=>x.mark+'%').join(' → ')} ${best(h)<80?t(' · Practise again',' · නැවත පුහුණු වෙමු'):''}</p>`:'').join(''):t('Not started yet','තවම ආරම්භ කර නැහැ'))+'</details>'
+ }).join('')+'</details>'
+}
+const chapters=()=>[t('Training Academy','පුහුණු පාසල'),t('My First Garden','මගේ පළමු ගෙවත්ත'),t('Manage Your Money','මුදල් කළමනාකරණය'),t('Harvest Season','අස්වැන්න නෙළමු'),t('Packing Factory','ඇසුරුම් කර්මාන්තශාලාව'),t('Distribution Centre','බෙදාහැරීමේ මධ්‍යස්ථානය')]
+const chapter=k=>starts.findIndex(n=>n>k)-1
 const count=k=>[5,20,8,8,12][k]||5
 const more=()=>[
  '🛍️ '+t('Seed Shopping','බීජ මිලදී ගනිමු'),'🌱 '+t('Garden Designer','ගෙවත්ත සැලසුම් කරමු'),'➕ '+t('Addition Factory','එකතු කිරීමේ වැඩපොළ'),'🧾 '+t('Investment Calculator','වගා වියදම සොයමු'),
@@ -43,8 +148,8 @@ function story(q,k){
  const cost=names=>rows(names,[a,b,c],rs)
  const column=sign=>`<div class="vertical"><div>${q.a}</div><div>${sign} ${q.b}</div></div>`
  switch(k){
- case 5:return cost(crops())+t('Buy one packet of each kind of seed. How many rupees will you pay altogether?','එක් බීජ වර්ගයකින් පැකට් එක බැගින් මිලදී ගන්නවා. පැකට් තුනටම ගෙවිය යුතු මුදල රුපියල් කීයද?')
- case 6:return rows(crops(),[a,b,'?'],t('plants','පැළ'))+t(`Your garden plan needs ${q.a+q.b+q.c} plants in all. How many chilli plants should you add?`,`සැලැස්ම අනුව ගෙවත්තේ පැළ ${q.a+q.b+q.c}ක් තිබිය යුතුයි. තවත් මිරිස් පැළ කීයක් සිටුවිය යුතුද?`)
+ case 5:return cost([crops(),[t("🥒 Cucumber","🥒 පිපිඤ්ඤා"),t("🫘 Beans","🫘 බෝංචි"),t("🎃 Pumpkin","🎃 වට්ටක්කා")]][i%2])+t('Buy one packet of each kind of seed. How many rupees will you pay altogether?','එක් බීජ වර්ගයකින් පැකට් එක බැගින් මිලදී ගන්නවා. පැකට් තුනටම ගෙවිය යුතු මුදල රුපියල් කීයද?')
+ case 6:return rows([crops()[0],crops()[1],[crops()[2],t("🍆 Brinjals","🍆 වම්බටු"),t("🫑 Peppers","🫑 මාළු මිරිස්")][q.crop||0]],[a,b,'?'],t('plants','පැළ'))+t(`Your garden plan needs ${q.a+q.b+q.c} plants in all. How many plants of the third crop should you add?`,`සැලැස්ම අනුව ගෙවත්තේ පැළ ${q.a+q.b+q.c}ක් තිබිය යුතුයි. තුන්වැනි බෝගයෙන් පැළ කීයක් සිටුවිය යුතුද?`)
  case 7:return t('Add the two numbers. Enter the sum one digit at a time, starting on the right.','සංඛ්‍යා දෙක එකතු කරන්න. දකුණු කෙළවරේ සිට එකතුවේ ඉලක්කම් එක බැගින් තෝරන්න.')+column('+')
  case 8:return cost([t('Seeds','බීජ'),t('Tools','උපකරණ'),t('Fertiliser','පොහොර')])+t('What is the total cost of starting this garden in rupees?','මේ වගාව ආරම්භ කිරීමට වැය වන මුළු මුදල රුපියල් කීයද?')
  case 9:return cost([t('Income','ආදායම'),t('Food','ආහාර'),t('Travel','ගමන් වියදම්')])+t('How many rupees remain from this month’s income after paying for food and travel?','ආහාර හා ගමන් වියදම් ගෙවූ පසු මේ මාසයේ ආදායමෙන් රුපියල් කීයක් ඉතිරි වේද?')
@@ -65,7 +170,7 @@ function columns(q,k){
    const next=Number(k===7?x>=10:x<0)
    const line=k===7?[a,'+',b,'+',carry,'=',x]:[a,'+',next*10,'−',carry,'−',b,'=',x+10*next]
    carry=next
-   return '<li>'+fmt(unit)+' → '+line.join(' ')+'</li>'
+   return '<li style="animation-delay:'+j*.45+'s">'+(next?'<span class="leCarry" style="animation-delay:'+j*.45+'s">'+(k===7?'1 ←':'→ 10')+'</span> ':'')+fmt(unit)+' → '+line.join(' ')+(next?(k===7?t(' · Carry 1 →',' · 1ක් ඉදිරියට ගෙන යන්න →'):t(' · Regroup 1 as 10',' · 1ක් 10ක් ලෙස නැවත කාණ්ඩ කරන්න')):'')+'</li>'
  })
  return '<details><summary>'+t('Check each column from the right','දකුණේ සිට එක් එක් ස්ථානය පරීක්ෂා කරමු')+'</summary><ol>'+rows.join('')+'</ol></details>'
 }
@@ -74,6 +179,7 @@ function working(q,k){
  const parts=k===6||k===15?[a+b+c,'−',a,'−',k===6?b:c]:k===14?[a,'+',b,'−',c]:k===16&&q.variant%2?[Math.max(a,b),'−',Math.min(a,b)]:[7,10,11].includes(k)?[a,ops[q.op],b]:[a,ops[q.op],b,ops[q.op],c]
  return parts.map(fmt).join(' ')+' = '+fmt(answer)+([5,8,9,11,12].includes(k)?t(' rupees',' රුපියල්'):[13,14,15].includes(k)?' kg':'')
 }
+function crop(j){current().crop=j;draw()}
 function plant(d){current().input=String(Math.max(0,Math.min(99,+current().input+d)));draw()}
 function pad(v){
  const q=current()
@@ -81,17 +187,18 @@ function pad(v){
  draw()
 }
 function extras(q,k){
- if(k===6)return `<div class="leSteps">${button('−','plant(-1)')}<b>${'🌱'.repeat(Math.min(+q.input,12))||'🌿'}</b>${button('+','plant(1)')}</div>`
+ if(k>=17)return factoryControls(q,k)
+ if(k===6)return `<p>${t('Choose your third crop, then add plants.','තුන්වැනි බෝගය තෝරා පැළ එකතු කරන්න.')}</p><div class="leSteps">${['🌶️','🍆','🫑'].map((x,i)=>button(x,'crop('+i+')',(q.crop||0)===i?'chosen':'')).join('')}</div><div class="leSteps seedlings">${button('−','plant(-1)')}<b>${['🌶️','🍆','🫑'][q.crop||0].repeat(Math.min(+q.input,12))||'🌿'}</b>${button('+','plant(1)')}</div>`
  if(k===7||k===10)return `<div class="vertical">${q.input||'□'}</div><div class="leSteps">${range(10).map(v=>button(v,'pad('+v+')')).join('')+button('⌫','pad(-1)')}</div>`
  if(k===11)return `<p>${t('Change','ඉතිරි මුදල')} · ${fmt(+q.input)}</p><div class="leSteps">${notes.map((v,j)=>button('+'+v+' × '+q.cash[j],'money('+j+',1)')).join('')}</div>`+button(t('Clear','මකන්න'),'clearCash()')
  return ''
 }
 function clearCash(){current().cash.fill(0);current().input='';draw()}
-for(const p of data.people)while(p.history.length<17)p.history.push([])
+for(const p of data.people)while(p.history.length<27)p.history.push([])
 const player=()=>data.people[data.active]
 const practices=()=>((player()||data).practices??={})
 const round=()=>mode==='adventure'?player()?.round:demo
-const titles=()=>["🌾 "+t('Where is Mathematics?','ගොවිපොළේ ගණිතය සොයමු'),"🧠 "+t('Maths Warm-Up','මතකය අවදි කරමු'),"🔎 "+t('Operation Detective','ගණිත කර්මය සොයමු'),"🧩 "+t('Missing Number','සැඟවුණු සංඛ්‍යාව'),"⚡ "+t('Speed Calculator','වේගයෙන් ගණන් හදමු'),...more()]
+const titles=()=>["🌾 "+t('Where is Mathematics?','ගොවිපොළේ ගණිතය සොයමු'),"🧠 "+t('Maths Warm-Up','මතකය අවදි කරමු'),"🔎 "+t('Operation Detective','ගණිත කර්මය සොයමු'),"🧩 "+t('Missing Number','සැඟවුණු සංඛ්‍යාව'),"⚡ "+t('Speed Calculator','වේගයෙන් ගණන් හදමු'),...more(),...factoryTitles()]
 const labels=()=>[t('Addition','එකතු කිරීම'),t('Subtraction','අඩු කිරීම'),t('Multiplication','ගුණ කිරීම'),t('Division','බෙදීම')]
 const spots=()=>[['🌱',t('Seedlings','පැළ')],['🥭',t('Harvest','අස්වැන්න')],['💧',t('Water tank','ජල ටැංකිය')],['📦',t('Packing shed','ඇසුරුම් මඩුව')],['🛒',t('Market','වෙළෙඳසල')]]
 function save(){
@@ -103,7 +210,7 @@ function profile(e){
  e.preventDefault()
  const a=new FormData(e.target),name=a.get('name').trim(),land=a.get('land').trim()
  if(!name||!land)return
- data.active=data.people.push({name,land,business:(a.get('business')||'').trim(),icon:+a.get('icon'),cash:10000,coins:0,xp:0,history:range(17).map(()=>[]),round:null})-1
+ data.active=data.people.push({name,land,business:(a.get('business')||'').trim(),icon:+a.get('icon'),cash:10000,coins:0,xp:0,history:range(27).map(()=>[]),round:null})-1
  Object.keys(draft).forEach(k=>delete draft[k]);switchTo(data.active)
 }
 function switchTo(n){data.active=n;mode='adventure';demo=null;screen='home';draw()}
@@ -111,6 +218,7 @@ function home(){screen='home';draw()}
 function setMode(m){if(!['adventure','practice'].includes(m))return;mode=m;home()}
 function create(){screen='profile';render()}
 function task(k,i){
+ if(k>=17)return factory(k,i)
  if(k>=5)return grow(k,i)
  const op=i%4
  let a=rand(1000,8999),b=rand(100,999)
@@ -138,8 +246,8 @@ function jump(i){round().i=i;draw()}
 function choose(v){current().choice=v;draw()}
 function type(v){current().input=v.replace(/[^0-9]/g,'').slice(0,9);save();const el=document.querySelector('.le .case progress');if(el)el.value=round().qs.filter(q=>ready(q,round().k)).length;const dot=document.querySelector('.le .case .leQuestions button.chosen');if(dot)dot.textContent=String(round().i+1)+(ready(current(),round().k)?' •':'');const msg=document.querySelector('.le [role=alert]');if(msg&&ready(current(),round().k))msg.remove?.()}
 function hint(){current().hint=true;draw()}
-function ready(q,k){return k===0?q.choice!==null:q.input!==''&&(k!==2||q.choice!==null)}
-function correct(q,k){return ready(q,k)&&(k===0?q.choice===q.answer:+q.input===q.answer&&(k!==2||q.choice===q.op))}
+function ready(q,k){if(q.entries?.includes(""))return false;return k===0?q.choice!==null:q.input!==''&&(k!==2||q.choice!==null)}
+function correct(q,k){return (!q.parts||q.parts.every((v,i)=>+q.entries[i]===v))&&ready(q,k)&&(k===0?q.choice===q.answer:+q.input===q.answer&&(k!==2||q.choice===q.op))}
 function finish(){
  const r=round(),k=r.k
  if(r.done)return
@@ -154,7 +262,7 @@ function finish(){
   r.coins=(h.length?r.mark>best?25:0:100)+bonus(r.mark)-bonus(Math.min(best,r.mark))
   r.xp=(h.length?0:100)+Math.round(Math.max(0,r.mark-best)*r.qs.length/5)+(r.mark===100&&best<100?100:0)
   if(k===8&&!h.length){p.investment=r.qs[4].answer;p.cash-=p.investment}
-  if([4,8,12,16].includes(k)&&!h.length){r.coins+=500;r.xp+=300}
+  if([4,8,12,16,21,26].includes(k)&&!h.length){r.coins+=500;r.xp+=300}
   p.coins+=r.coins;p.xp+=r.xp
   h.push({mark:r.mark,seconds:r.seconds,skills:range(4).map(j=>r.qs.filter(q=>q.op===j&&correct(q,k)).length)})
  }
@@ -195,6 +303,7 @@ function farmQuiz(q){
  return rows[q.variant]
 }
 function difficult(q,k){
+ if(k>=17)return [19,24,25].includes(k)
  if(k>=5)return [10,12,14,15].includes(k)
  return k===0?q.farmOrder&&q.variant===4:k===2?q.variant===5||q.variant===7:k===3?q.hole!==2&&(q.op===1||q.op===3):false
 }
@@ -215,10 +324,14 @@ function equation(q,hide){
  return `${a[0]} ${ops[q.op]} ${a[1]} = ${a[2]}`
 }
 function question(q,k){
+ if(k>=17)return factoryPrompt(q,k)
  if(k>=5)return story(q,k)
  return k===0?placeTask(q)[0]:k===2?field(q):k===3?equation(q,true):`${fmt(q.a)} ${ops[q.op]} ${fmt(q.b)} = □`
 }
 function help(q,k){
+ if(k===19)return t('Split the multiplier into tens and ones.','ගුණකය දස හා එකස් ලෙස වෙන් කරන්න.')
+ if(k===24)return t('Start on the left. After subtracting, bring down the next digit.','වම් කෙළවරෙන් අරඹන්න. අඩු කළ පසු ඊළඟ ඉලක්කම පහළට ගන්න.')
+ if(k===25)return t('Consider where the remaining vegetables will go.','ඉතිරි එළවළු අසුරන්නේ කොතැනදැයි සිතන්න.')
  if(k===10)return t('Exchange one unit in the next non-zero column for ten in the column to its right. Repeat across zeros.','වමට ගොස් බිංදුව නොවන පළමු ස්ථානයෙන් එකක් ගන්න. එය දකුණු පස ඊළඟ ස්ථානයේ දහයක් ලෙස ලියන්න. අවශ්‍ය නම් නැවත එසේ කරන්න.')
  if(k===12)return t('Set aside the savings first. Then subtract what was spent.','ඉතිරි කළ යුතු මුදල මුලින් වෙන් කරන්න. පසුව දැනට වැය කළ මුදල අඩු කරන්න.')
  if(k===14)return t('Add what arrived before subtracting what left.','මුලින් ලැබුණු තොගය එකතු කරන්න. පසුව නිකුත් කළ තොගය අඩු කරන්න.')
@@ -228,6 +341,7 @@ function help(q,k){
  return [t('Combine the two amounts. Start with the ones.','ප්‍රමාණ දෙක එකතු කරන්න. එකස්ථානයෙන් පටන් ගන්න.'),t('Find the difference between the two amounts.','ප්‍රමාණ දෙක අතර වෙනස සොයන්න.'),t('How many equal groups are there?','සමාන කාණ්ඩ කීයක් තියෙනවාද?'),t('Use the multiplication table to check how many equal groups fit.','සමාන කාණ්ඩ ගණන සොයන්න ගුණන වගුව භාවිත කරන්න.')][q.op]
 }
 function workout(q,k){
+ if(k>=17)return factoryWork(q,k)
  if(k>=5)return working(q,k)
  if(!k)return placeTask(q)[1]
  if(k===3&&q.hole!==2){
@@ -258,13 +372,13 @@ function play(r){
 }
 function review(r){
  const k=r.k
- return `<div class="panel case"><strong>${titles()[k]}</strong><h2>${r.mark}%</h2>
+ return `<div class="panel case"><strong>${titles()[k]}</strong><h2 class="leAward">${r.mark>=80?"🏆":"🌱"} ${r.mark}%</h2>
  ${k===4?'<p>'+r.seconds+t(' seconds',' තත්පර')+'</p>':''}
  ${r.coins!==undefined?'<p>🪙 +'+r.coins+' · ⭐ +'+r.xp+' XP</p>':''}
  ${k===1?labels().map((s,j)=>'<p>'+s+' · '+r.qs.filter(q=>q.op===j&&correct(q,k)).length+'/5</p>').join(''):''}
- ${k<16?button(t('Next game →','ඊළඟ ක්‍රීඩාව →'),'start('+(k+1)+')','go'):button(t('My farm','මගේ ගොවිපොළ'),'home()','go')}
+ ${k<26?button(t('Next game →','ඊළඟ ක්‍රීඩාව →'),'start('+(k+1)+')','go'):button(t('My farm','මගේ ගොවිපොළ'),'home()','go')}
  ${button(t('Try again','නැවත උත්සාහ කරන්න'),'start('+k+')')}
- ${r.qs.map((q,j)=>`<div class="clue"><b>${correct(q,k)?'✓':'✗'} ${j+1}. ${question(q,k)}</b><p>${t('Your answer','ඔබේ පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.choice]??spots()[q.choice][1]):(k===2?ops[q.choice]+' · ':'')+esc(q.input)}</p><strong>${t('Answer','පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.answer]??spots()[q.answer][1]):fmt(q.answer)}</strong><p>${workout(q,k)}</p>${k===7||k===10?columns(q,k):""}</div>`).join('')}</div>`
+ ${r.qs.map((q,j)=>`<div class="clue"><b>${correct(q,k)?'✓':'✗'} ${j+1}. ${question(q,k)}</b><p>${t('Your answer','ඔබේ පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.choice]??spots()[q.choice][1]):(k===2?ops[q.choice]+' · ':'')+esc(q.input)}${q.parts?.length?' · '+q.entries.map(esc).join(' / '):''}</p><strong>${t('Answer','පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.answer]??spots()[q.answer][1]):fmt(q.answer)}</strong><p>${workout(q,k)}</p>${k===7||k===10?columns(q,k):""}</div>`).join('')}</div>`
 }
 function form(){
  return `<form class="panel" onsubmit="farm.profile(event)"><h2>${t('Start your farm','ඔබේ ගොවිපොළ අරඹමු')}</h2>
@@ -287,19 +401,20 @@ function introduction(){
 }
 function hub(p){
  const h=p?.history||[],done=h.filter(x=>x.length).length,active=round()&&!round().done
- return `<div class="leMap"><div><strong>${chapters()[chapter(Math.min(done,16))]}</strong>
+ return `<div class="leMap"><div><strong>${chapters()[chapter(Math.min(done,26))]}</strong>
  <h2>${p?icons[p.icon]+' '+esc(p.land):t('Little Entrepreneur','පුංචි ව්‍යවසායකයා')}</h2>
- ${p?`<p>${esc(p.name)} · ${esc(p.business||p.land)} · ${done}/17</p><b>${t('Business money · Rs. ','ව්‍යාපාරයේ මුදල් · රු. ')}${fmt(p.cash)}　🪙 ${p.coins}　⭐ ${p.xp} XP</b>`:''}
+ ${p?`<p>${esc(p.name)} · ${esc(p.business||p.land)} · ${done}/27</p><b>${t('Business money · Rs. ','ව්‍යාපාරයේ මුදල් · රු. ')}${fmt(p.cash)}　🪙 ${p.coins}　⭐ ${p.xp} XP</b>`:''}
  </div><div class="leScene" aria-hidden="true"><svg viewBox="0 0 350 166" width="100%"><circle cx="281" cy="39" r="30" fill="#ffcb63"/><path fill="#75b693" d="M0 103Q100 0 198 72Q290 33 350 77V166H0Z"/><path fill="#b6d969" d="M0 114Q90 60 350 99V166H0Z"/><path fill="#f9e1a6" d="M108 90Q216 119 107 166H64Q205 116 108 90"/>
  <path fill="#fff2c6" d="M42 56H142V105H42Z"/><path fill="#b84328" d="M99 56H142V105H99Z"/><path fill="#f27545" d="M27 61L60 24H120L153 61Z"/><path fill="#ffeec5" d="M30 61L70 24L106 61Z"/><path fill="#184b50" d="M59 105V68H82V105M110 70H132V87H110Z"/>
  ${range(5).map(j=>`<g transform="translate(${192+29*j},${123+6*(j%2)})"><ellipse rx="13" ry="6" fill="#94502f"/><path fill="#167355" d="M0 0Q-20-10-11-17Q0-17 0 0Q0-19 12-18Q17-7 0 0"/>${j<done?'<circle cy="-20" r="9" fill="#ff922d"/><circle cy="-20" r="4" fill="#fff09a"/>':''}</g>`).join('')}</svg></div></div>
  ${introduction()}
- ${p?`<p>${done===17?t('All four chapters complete!','පරිච්ඡේද හතරම අවසන්!'):done>=5?t('Garden unlocked!','ගෙවත්ත සූදානම්!'):t('Finish five games at any score to earn the garden starter kit.','ඕනෑම ලකුණක් ලබා ක්‍රීඩා පහම අවසන් කළ විට ගෙවත්තට අවශ්‍ය උපකරණ කට්ටලය ලැබෙනවා.')}</p>`:''}
- ${p?.investment?'<p>'+t('Opening balance − Garden investment = Balance','ආරම්භක මුදල − වගා වියදම = ශේෂය')+' · 10 000 − '+fmt(p.investment)+' = '+fmt(p.cash)+'</p>':''}
+ ${p||mode==="practice"?mapView(p):""}${reports(p)}${business(p)}
+ ${p?`<p>${done===27?t('All six chapters complete!','පරිච්ඡේද හයම අවසන්!'):done>=5?t('Garden unlocked!','ගෙවත්ත සූදානම්!'):t('Finish five games at any score to earn the garden starter kit.','ඕනෑම ලකුණක් ලබා ක්‍රීඩා පහම අවසන් කළ විට ගෙවත්තට අවශ්‍ය උපකරණ කට්ටලය ලැබෙනවා.')}</p>`:''}
+ ${p?.investment?'<p>'+t('Opening balance − Investment + Sales after costs = Balance','ආරම්භක මුදල − වගා වියදම + විකිණීමෙන් ලැබුණු මුදල = ශේෂය')+' · 10 000 − '+fmt(p.investment)+' + '+fmt(p.sale||0)+' = '+fmt(p.cash)+'</p>':''}
  ${mode==='adventure'&&!p?form():`<p>${mode==='adventure'?t('Coins and experience are earned for progress. Mistakes never cost business money.','ඉදිරියට යද්දී කාසි සහ අත්දැකීම් ලකුණු ලැබෙනවා. වැරදුණාට ව්‍යාපාරයේ මුදල් අඩු වෙන්නේ නැහැ.'):''}</p>
  ${active?button(t('Continue · ','ඉදිරියට · ')+titles()[round().k],'resume()','go'):''}
  ${titles().map((s,j)=>{
- const heading=[0,5,9,13].includes(j)?'<h3 class="phaseTitle">'+chapters()[chapter(j)]+'</h3>':''
+ const heading=starts.includes(j)?'<h3 id="chapter'+chapter(j)+'" class="phaseTitle">'+chapters()[chapter(j)]+'</h3>':''
  const lock=mode==='adventure'&&j&&!h[j-1].length
  return `${heading}<article><div><strong>${String(j+1).padStart(2,"0")} · ${count(j)} ${t('questions','ප්‍රශ්න')}</strong><h3>${s}</h3>
  ${mode==='adventure'&&h[j].length?'<p>'+h[j].map(a=>a.mark+'%').join(' → ')+'</p>':''}</div>
@@ -315,5 +430,5 @@ function view(){
  ${p?`<label>${t('Player','ක්‍රීඩකයා')} <select onchange="farm.switchTo(+this.value)">${data.people.map((x,j)=>`<option value="${j}" ${j===data.active?'selected':''}>${esc(x.name)} · ${esc(x.land)}</option>`).join('')}</select></label>`:''}${hub(p)}`:
  button('← '+t('Farm dashboard','ගොවිපොළට'),'home()')+(screen==='profile'?form():play(round()))}</div>`
 }
-return {plant,pad,money,clearCash,progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
+return {note,visit,crop,market,share,partial,plant,pad,money,clearCash,progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
 })()
