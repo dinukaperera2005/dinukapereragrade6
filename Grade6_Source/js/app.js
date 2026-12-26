@@ -108,6 +108,44 @@ themeButton.onclick = () => {
 }
 systemTheme.addEventListener?.('change', refreshTheme)
 
+function home(grade,labels){
+ const tree=syllabus()
+ const stages=tree[1][1].map((id,i)=>{
+ const path=i?'M750 0C750 70 250 20 250 90':'M250 0C250 70 750 20 750 90'
+ return `<div class="stop rise" style="animation-delay:${i*.18}s"><button class="trailCard" onclick="go(${id})">
+ <span class="badge" style="background:${['#d9631e','#7a4fc4','#c23a69'][i]}">0${i+1}</span>
+ <span class="termName"><small>${t('Stage ','අදියර ')}${i+1} · ${labels[1]}</small>${tree[id][0]}<span aria-hidden="true">${['+−×','½¼%','△□○'][i]}</span></span>
+ <span class="openTerm">${t('Open','විවෘත කරන්න')} →</span></button></div>`+
+ (i<2?`<svg class="track" aria-hidden="true" viewBox="0 0 1000 90"><path class="dash" d="${path}" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`:'')
+ }).join('')
+ return `<div class="adventureHome"><div class="summit"><div class="rise intro">
+ <strong>${grade}</strong><h1>${t('Maths Adventure','ගණිත චාරිකාව')}</h1>
+ <p>${t('Explore maths, one step at a time.','පියවරෙන් පියවර ගණිතය ඉගෙන ගනිමු.')}</p>
+ ${btn(labels[1]+' →','go(1)','go')}</div>
+ <svg viewBox="0 0 600 420" aria-hidden="true">        <g class="rays" stroke="var(--orb)" stroke-width="7" stroke-linecap="round"><path d="M450 20v22M450 178v22M360 110h22M518 110h22M386 46l16 16M498 158l16 16M514 46l-16 16M402 158l-16 16"></path></g>
+        <circle cx="450" cy="110" r="55" fill="var(--orb)"></circle>
+          <g class="nightSky" fill="#ffffff"><circle class="star" cx="80" cy="50" r="3"></circle><circle class="star" cx="190" cy="90" r="2"></circle><circle class="star" cx="330" cy="40" r="3"></circle><circle class="star" cx="560" cy="60" r="2"></circle><circle cx="474" cy="94" r="46" fill="var(--sky)"></circle></g>
+        <g class="cloud" fill="#ffffff" opacity=".9"><path d="M40 130h110a24 24 0 0 0-30-28a34 34 0 0 0-60 8a20 20 0 0 0-20 20z"></path></g>
+        <g class="cloud" fill="#ffffff" opacity=".8" style="animation-duration: 9s"><path d="M430 190h90a18 18 0 0 0-24-22a28 28 0 0 0-48 6a16 16 0 0 0-18 16z"></path></g>
+        <g class="bird" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"><path d="M210 90q10-12 18 0q10-12 18 0M250 122q8-9 14 0q8-9 14 0"></path></g>
+        <path d="M0 360L130 190L240 320L420 170L600 340V420H0z" fill="var(--far)"></path>
+        <path d="M110 370L300 110L500 370z" fill="var(--mid)"></path>
+        <path d="M300 110l52 68l-24-8l-20 22l-22-24l-32 14z" fill="#fffdf4"></path>
+        <path d="M300 112V48" stroke="var(--ink)" stroke-width="5"></path>
+        <path class="flag" d="M302 48l58 14l-58 18z" fill="#ff6542"></path>
+        <path d="M0 370Q150 280 320 350T600 320V420H0z" fill="var(--hill)"></path>
+        <path d="M0 400Q180 340 340 390T600 370V420H0z" fill="var(--front)"></path>
+        <path d="M180 420C300 390 420 380 340 340C290 315 300 300 310 285" fill="none" stroke="#ffe08f" stroke-width="22" stroke-linecap="round"></path>
+        <path class="dash" d="M180 420C300 390 420 380 340 340C290 315 300 300 310 285" fill="none" stroke="#c77b12" stroke-width="4"></path>
+        <g fill="#14584a"><path class="tree" d="M70 390l30-90l30 90z"></path><path class="tree" style="animation-delay: -1s" d="M505 385l34-110l34 110z"></path><path class="tree" style="animation-delay: -2s" d="M555 400l26-80l26 80z"></path></g>
+        <g font-family="Nunito, sans-serif" font-weight="900" font-size="32" text-anchor="middle" fill="#ffffff">
+          <g class="float"><rect x="150" y="220" width="56" height="56" rx="14" fill="#ff7a4d"></rect><text x="178" y="260">3</text></g>
+          <g class="float" style="animation-delay: -1.2s"><rect x="420" y="240" width="56" height="56" rx="14" fill="#2b3f66"></rect><text x="448" y="280">7</text></g>
+          <g class="float" style="animation-delay: -2.1s"><circle cx="100" cy="200" r="26" fill="#8a5cd6"></circle><text x="100" y="211">+</text></g>
+          <g class="float" style="animation-delay: -.6s"><circle cx="540" cy="232" r="24" fill="#d9467a"></circle><text x="540" y="243">÷</text></g>
+        </g></svg></div>
+ <h2>${t('Your learning trail','ඔබේ ඉගෙනුම් මාවත')}</h2><div class="trailStops">${stages}</div></div>`
+}
 function render() {
   refreshTheme()
   root.lang = si ? 'si' : 'en'
@@ -116,12 +154,7 @@ function render() {
   $('.switch').innerHTML = btn('English','si=false;render()',si?'':'on') +
     btn('සිංහල','si=true;render()',si?'on':'')
   const grade = t('GRADE 6 · MATHEMATICS','6 ශ්‍රේණිය · ගණිතය')
-  let html = page === 0 ? `<section>
-    <img src="assets/mountains.svg" alt="">
-    <div><strong>${grade}</strong><h1>${t('Maths Adventure','ගණිත චාරිකාව')}</h1>
-    <p>${t('Explore maths, one step at a time.','පියවරෙන් පියවර ගණිතය ඉගෙන ගනිමු.')}</p>
-    ${btn(labels[1]+' →','go(1)','go')}</div></section>` :
-    trail(labels)
-  $('main').innerHTML = html + (page===18||page===19?aboutPage():page<2||page===3||page===4||page>=20?coursePage():catalog())
+  let html = page===0 ? home(grade,labels) : trail(labels)
+  $('main').innerHTML = html + (page===0?'':page===18||page===19?aboutPage():page<2||page===3||page===4||page>=20?coursePage():catalog())
 }
 restorePage()

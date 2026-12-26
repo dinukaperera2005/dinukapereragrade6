@@ -458,3 +458,54 @@ nav details button {display:block;width:100%;text-align:left}
 .progressTopic strong {font-size:1.35em}
 .moduleProgress progress {height:18px}
 .moduleProgress p {margin:6px 0 12px}
+
+/* Maths Adventure home */
+.adventureHome{--bg:#fbf9f3;--card:#ffffff;--ink:#14263d;--mute:#4d5b6b;--line:#e6e2d6;--sky:#d9f3ec;--teal:#11685c;--far:#9ccfc0;--mid:#2f8c7f;--hill:#7ab874;--front:#32906e;--orb:#ffc94d}
+[data-theme="dark"] .adventureHome{--bg:#0c1524;--card:#152238;--ink:#f1f5fb;--mute:#b4c0d3;--line:#2a3a55;--sky:#172c49;--teal:#5fd4be;--far:#28506a;--mid:#1f6463;--hill:#2c6650;--front:#1f5846;--orb:#f4efd0}
+.adventureHome .cloud{animation:dp-drift 14s ease-in-out infinite alternate} .adventureHome .bird{animation:dp-fly 7s ease-in-out infinite alternate}
+.adventureHome .flag{transform-box:fill-box;transform-origin:left center;animation:dp-wave 1.6s ease-in-out infinite alternate}
+.adventureHome .float{animation:dp-float 3.2s ease-in-out infinite alternate} .adventureHome .tree{transform-box:fill-box;transform-origin:center bottom;animation:dp-sway 3.5s ease-in-out infinite alternate}
+.adventureHome .rays{transform-box:fill-box;transform-origin:center;animation:dp-turn 40s linear infinite} .adventureHome .star{animation:dp-blink 2s ease-in-out infinite alternate}
+.adventureHome .dash{stroke-dasharray:10 14;animation:dp-march 1.4s linear infinite} .adventureHome .rise{animation:dp-rise .8s ease both}
+@keyframes dp-drift{to{transform:translateX(70px)}} @keyframes dp-fly{to{transform:translate(-60px,-18px)}}
+@keyframes dp-wave{to{transform:skewY(9deg) scaleX(.82)}} @keyframes dp-float{to{transform:translateY(-16px)}}
+@keyframes dp-sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}} @keyframes dp-turn{to{transform:rotate(360deg)}}
+@keyframes dp-blink{to{opacity:.25}} @keyframes dp-march{to{stroke-dashoffset:-48}} @keyframes dp-spin{to{transform:rotate(360deg)}}
+@keyframes dp-rise{from{opacity:0;transform:translateY(34px)}}
+.adventureHome{margin:30px auto;color:var(--ink)}
+.adventureHome .summit{display:grid;grid-template-columns:46% 54%;background:var(--sky);border-radius:34px;overflow:hidden;align-items:center}
+.adventureHome .intro{padding:46px 0 46px 10%}
+.adventureHome .intro strong,.adventureHome small{color:var(--teal)}
+.adventureHome h1{line-height:1.16;margin:12px 0;text-wrap:balance}
+.adventureHome .intro p{color:var(--mute);margin:0 0 24px}
+.adventureHome .summit svg{width:100%;align-self:end;display:block}
+.adventureHome .nightSky,[data-theme=dark] .adventureHome .rays{display:none}
+[data-theme=dark] .adventureHome .nightSky{display:inline}
+.adventureHome h2{text-align:center;margin:44px auto 28px;font-size:clamp(25px,3vw,34px)}
+.adventureHome .trailStops{max-width:1000px;margin:auto}
+.adventureHome .stop{max-width:640px}
+.adventureHome .stop:nth-of-type(2){margin-left:auto}
+.adventureHome .trailCard{display:flex;align-items:center;width:100%;text-align:left;gap:22px;padding:24px;background:var(--card);border:2px solid var(--line);border-radius:28px;transition:transform .25s,box-shadow .25s}
+.adventureHome .badge{display:grid;place-items:center;width:92px;height:92px;border-radius:24px;color:white;font:900 36px Nunito,sans-serif;box-shadow:inset 0 -8px 0 #0002}
+.adventureHome .termName{flex:1;font-size:27px;font-weight:900}
+.adventureHome small{display:block;font-size:16px}
+.adventureHome .termName span{display:block;color:var(--mute);letter-spacing:.4em;font:900 21px Nunito,sans-serif}
+.adventureHome .openTerm{padding:13px 22px;background:#11685c;color:white;border-radius:16px}
+.adventureHome .track{display:block;width:100%;color:var(--teal)}
+@media(hover:hover){
+.adventureHome .trailCard:hover{transform:translateY(-7px) rotate(-.6deg);box-shadow:0 18px 36px #0a1e3226}
+.adventureHome .trailCard:hover .badge{animation:dp-spin .7s ease}
+.adventureHome .intro .go:hover{transform:translateY(-3px) scale(1.04)}
+}
+@media(max-width:760px){
+.adventureHome .summit{grid-template-columns:1fr}
+.adventureHome .intro{padding:30px 16px 0;text-align:center}
+.adventureHome .summit svg{max-width:500px;margin:auto}
+.adventureHome .trailCard{padding:14px;gap:12px;border-radius:20px;flex-wrap:wrap}
+.adventureHome .badge{width:60px;height:64px;font-size:24px;border-radius:16px}
+.adventureHome .termName{font-size:21px;min-width:118px}
+.adventureHome small,.adventureHome .openTerm{font-size:15px}
+.adventureHome .openTerm{padding:10px 12px;margin-left:auto}
+.adventureHome .track{height:48px}
+}
+@media(prefers-reduced-motion:reduce){.adventureHome *{animation:none!important;transition:none!important}.adventureHome button:hover{transform:none}}
