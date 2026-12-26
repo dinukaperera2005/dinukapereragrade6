@@ -35,7 +35,24 @@ function coursePath(){
  for(const id of [4,22,23,3,1])if(tree[id][1].includes(path[0]))path.unshift(id)
  return path
 }
-function moduleIllustration(i){
+function topicArt(id,repeat){
+ const colors=['#116f68','#7354bb','#ce5227','#245597']
+ const tile=(x,y,value,j,w=48)=>`<g transform="translate(${x} ${y})"><rect x="${-w/2}" y="-19" width="${w}" height="44" rx="11" fill="#173959" opacity=".22"/><rect x="${-w/2}" y="-23" width="${w}" height="44" rx="11" fill="${colors[j]}"/><text y="8" text-anchor="middle" fill="white" font-size="25">${value}</text></g>`
+ const clock=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r/45})"><circle r="45" fill="#7354bb"/><circle r="38" fill="#fffaf0"/>${repeat(12,j=>`<path d="M0-34v6" transform="rotate(${30*j})" stroke="#7354bb" stroke-width="3"/>`)}<path d="M-18-10L0 0V-24" fill="none" stroke="#17425e" stroke-width="5" stroke-linecap="round"/><circle r="4" fill="#f66e38"/></g>`
+ switch(id){
+ case 5:return repeat(3,j=>`<g transform="translate(${92+j*68} 0)"><path d="M0 20v51" stroke="currentColor" stroke-width="4"/>${repeat([3,5,2][j],b=>`<rect x="-18" y="${60-b*10}" width="36" height="9" rx="5" fill="${colors[j]}"/>`)}<text y="99" fill="currentColor" font-size="23" text-anchor="middle">${[300,50,2][j]}</text></g>`)+`<path d="M55 73h210" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`
+ case 24:return repeat(4,j=>tile(69+j*60,j%2?72:46,['+','−','×','÷'][j],j))
+ case 25:return `<path d="M37 60h246m-236-9-10 9 10 9m226-18 10 9-10 9" stroke="currentColor" stroke-width="4" stroke-linejoin="round" fill="none"/>${repeat(6,j=>`<path d="M${60+j*40} 51v18" stroke="currentColor" stroke-width="3"/><text x="${60+j*40}" y="94" font-size="20" fill="currentColor" text-anchor="middle">${j}</text>`)}<path d="M100 45Q140-16 180 45l-13-4m13 4 2-13" stroke="#ee7642" stroke-width="5" fill="none"/><circle cx="180" cy="60" r="7" fill="#ee7642"/>`
+ case 26:return `<path d="M85 92H270M85 92L215 17" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M85 92h74a74 74 0 0 0-10-37Z" fill="#ffc451" stroke="#c97526" stroke-width="3"/><circle cx="85" cy="92" r="8" fill="#ed7443"/><text x="176" y="78" font-size="27" fill="currentColor">30°</text>`
+ case 27:return clock(121,60,51)+tile(224,61,'10:00',0,94)
+ case 28:return tile(92,60,198,0,74)+`<text x="160" y="74" text-anchor="middle" font-size="45" fill="currentColor">≈</text>`+tile(228,60,200,1,74)
+ case 29:return `<path d="M96 52l64 37 64-37" fill="none" stroke="currentColor" stroke-width="4"/>`+tile(96,34,3,0)+tile(224,34,4,1)+tile(160,88,12,2)+`<text x="160" y="43" fill="currentColor" text-anchor="middle" font-size="30">×</text>`
+ case 30:return repeat(4,j=>`<g transform="translate(${67+j*62} 0)">${repeat((j+1)**2,b=>`<circle cx="${(b%(j+1)-j/2)*12}" cy="${60-Math.floor(b/(j+1))*12}" r="5" fill="${colors[j]}"/>`)}<text y="94" fill="currentColor" font-size="22" text-anchor="middle">${(j+1)**2}</text></g>`)
+ default:return ''
+ }
+}
+function moduleIllustration(i,id){
+ if(page===1)return termArt(i).replace('class="termArt"','class="moduleScene termPostcard"')
  const repeat=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join('')
  const drawings=[
  `<g transform="rotate(-8 145 60)">
@@ -57,7 +74,7 @@ function moduleIllustration(i){
  return `<svg class="moduleScene" viewBox="0 0 320 120" aria-hidden="true" font-family="Nunito, sans-serif" font-weight="900">
  <ellipse cx="160" cy="64" rx="121" ry="51" fill="currentColor" opacity=".09"/>
  <path fill="currentColor" opacity=".7" d="M39 17l3 9 9 3-9 3-3 9-3-9-9-3 9-3zm231 65 3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
- <g fill="currentColor" opacity=".45"><circle cx="11" cy="61" r="4"/><circle cx="309" cy="31" r="5"/><circle cx="63" cy="104" r="4"/></g>${drawings[i]}</svg>`
+ <g fill="currentColor" opacity=".45"><circle cx="11" cy="61" r="4"/><circle cx="309" cy="31" r="5"/><circle cx="63" cy="104" r="4"/></g>${page===3?drawings[i]:topicArt(id,repeat)}</svg>`
 }
 function coursePage(){
  const tree=syllabus(),ids=coursePath(),[name,children]=tree[page||1]
@@ -65,7 +82,7 @@ function coursePage(){
  const head=crumbs?'<div class="crumbs">'+crumbs+'</div>':''
  if(page===24)return head+farm.view()
  if(!children?.length)return head+'<div class="panel"><h2>'+name+'</h2><p>'+t('Will be available soon!','ළඟදීම ලබා ගත හැකියි!')+'</p></div>'
- return head+children.map((n,i)=>`<article${page===3?` class="moduleRow mod${i}"`:""}><div class="tile"><b>0${i+1}</b></div><div><strong>${name}</strong><h3>${tree[n][0]}</h3></div>${page===3?moduleIllustration(i):""}${btn(t('Open','විවෘත කරන්න')+' →','go('+n+')')}</article>`).join('')
+ return head+children.map((n,i)=>`<article class="moduleRow mod${i}"><div class="tile"><b>0${i+1}</b></div><div><strong>${name}</strong><h3>${tree[n][0]}</h3></div>${moduleIllustration(i,n)}${btn(t('Open','විවෘත කරන්න')+' →','go('+n+')')}</article>`).join('')
 }
 function trail(labels){
  const back=page>=6&&page<18?5:coursePath().at(-2)||0

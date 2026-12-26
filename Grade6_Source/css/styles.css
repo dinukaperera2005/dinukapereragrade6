@@ -546,7 +546,7 @@ nav details button {display:block;width:100%;text-align:left}
 }
 @media(prefers-reduced-motion:reduce){.adventureHome *{animation:none!important;transition:none!important}.adventureHome button:hover{transform:none}}
 
-/* Illustrated first-term modules */
+/* Illustrated term, module and topic cards */
 .moduleRow.mod0{--wash:#ffbd5233;--accent:#b45a1d;--badge:#d76b24}
 .moduleRow.mod1{--wash:#ae89fa30;--accent:#7558bf;--badge:#7957bf}
 .moduleRow.mod2{--wash:#42cfbb30;--accent:#087f76;--badge:#098576}
@@ -554,7 +554,11 @@ main article.moduleRow{background-image:linear-gradient(110deg,transparent 26%,v
 .moduleRow .moduleScene{width:100%;display:block;color:var(--accent);pointer-events:none;transition:transform .4s ease}
 .moduleRow .tile{background:var(--wash)}
 .moduleRow .tile b{background:var(--badge);box-shadow:0 5px 0 color-mix(in srgb,var(--badge) 76%,black)}
-.moduleRow h3{line-height:1.4}
+.moduleRow h3{line-height:1.4;overflow-wrap:anywhere;text-wrap:pretty}
+.moduleRow>div:nth-child(2){min-width:0}
+.moduleRow button{white-space:nowrap}
+.moduleRow .termPostcard{border-radius:18px;max-width:250px;justify-self:center}
+[data-theme=dark] .moduleRow .termPostcard{filter:brightness(.85)}
 [data-theme=dark] .moduleScene{color:#d6f0ef}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
 .moduleRow:hover .moduleScene{transform:translateY(-3px) rotate(2deg) scale(1.04)}
