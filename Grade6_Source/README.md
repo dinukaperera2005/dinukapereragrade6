@@ -1,12 +1,9 @@
 # Grade 6 Maths — Dinuka Perera
 
-Open index.html or serve Grade6_Source as the static site root.
-Keep css, js and assets alongside index.html.
+Serve Grade6_Source as the site root. No build step.
+First Term → Module 01 → 01. Place Value → Number Detective.
 
-The activity sequence starts empty. Add entries in teaching order in js/activities.js.
-Each entry has a bilingual title array [English, Sinhala] and two HTML renderers,
-view() and progress(). The catalog numbers entries automatically from 01.
-Keep activity state outside renderers so language changes preserve work.
-
-js/app.js handles navigation, language, and theme preferences.
-css/styles.css contains the layout and themes.
+js/app.js handles the page shell, themes and languages.
+js/activities.js generates the five missions, saves local progress and creates the report.
+Each mission requires five correct answers in one attempt. The final mark is the rounded sum of 50% of the first-attempt average, 30% of the all-attempt average and 20 mastery points. Star thresholds are 65, 75, 85 and 95.
+One player per browser profile. Download the PDF before choosing Play again. No central grade storage.

@@ -319,3 +319,37 @@ html[data-theme="dark"] {color-scheme:dark}
   .logo {width:fit-content; margin:0 20%}
 }
 
+
+.crumbs {display:flex; align-items:center;flex-wrap:wrap;margin:12px 0 18px}
+.crumbs button {padding:7px 10px;font-size:.95em}
+.crumbs button:last-child {font-weight:900;text-decoration:underline;text-underline-offset:5px}
+.case,.certificate {max-width:860px;margin:20px auto}
+.panel input,.choices button,.steps button,.puzzle button {
+  background:#e6f1ee;color:#173e45;border:1px solid #b7d4cd;border-radius:12px
+}
+.panel input {padding:12px;font:inherit;max-width:100%}
+.steps {display:flex;justify-content:center;gap:6px;margin:18px auto}
+.steps button {padding:10px 0;width:54px}
+.choices {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px auto 4px}
+.choices button {min-height:75px;font-size:1.08em;white-space:pre-wrap}
+.puzzle {display:grid;grid-template-columns:repeat(12,1fr);gap:3px;max-width:504px;margin:16px auto}
+.puzzle button,.puzzle i {aspect-ratio:1;min-width:0;padding:0;border-radius:5px;font:800 clamp(14px,3vw,20px) Nunito,sans-serif}
+.puzzle i {background:#091b28}
+[data-theme=dark] .panel :is(.steps,.puzzle,.choices) button {background:#284355;color:white;border-color:#537586}
+.panel :is(.steps,.puzzle,.choices) button.chosen {background:#ffca60;color:#112d3d;border-color:#c68218}
+.panel :is(.steps,.puzzle,.choices) button:hover {outline:2px solid #439988;transform:none}
+.panel .go {margin-inline:5px}
+.number {font-size:1.2em;display:inline-block;letter-spacing:.04em}
+mark {background:#ffcc62;color:#112d3d;border-radius:6px;padding:0 3px}
+.clue {text-align:left;border-top:1px solid #88a9a85c;padding:16px 0;margin-top:10px}
+.clue p,.certificate p {margin:6px 0}
+.certificate {border-top:7px solid #f8bc48;overflow-wrap:anywhere}
+.certificate h2 {background:#174d4b;color:#ffcf68;padding:15px;border-radius:12px;margin:18px 0}
+.certificate p:nth-child(2n+11) {font-weight:900;margin-top:16px}
+@media(max-width:600px){
+  .choices {grid-template-columns:1fr;gap:8px}
+  .choices button {min-height:52px}
+  .case {padding:18px 6px}
+  .puzzle {gap:2px}
+  .crumbs button {font-size:.85em;padding:4px}
+}

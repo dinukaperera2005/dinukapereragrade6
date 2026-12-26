@@ -41,23 +41,7 @@ function render() {
     <div><strong>${grade}</strong><h1>${t('Maths Adventure','ගණිත චාරිකාව')}</h1>
     <p>${t('Explore maths, one step at a time.','පියවරෙන් පියවර ගණිතය ඉගෙන ගනිමු.')}</p>
     ${btn(labels[1]+' →','go(1)','go')}</div></section>` :
-    btn('← '+labels[page>=3?1:0],page>=3?'go(1)':'go(0)','back')
-  if (page >= 3) {
-    html += activities[page-3].view()
-  } else {
-    html += '<h2>'+labels[page===2?2:1]+'</h2>'
-    if (!activities.length) {
-      const message = page === 2
-        ? t('Your progress will appear here once you start an activity.','ඔබ ක්‍රියාකාරකමක් ආරම්භ කළ පසු ඔබේ ප්‍රගතිය මෙහි දිස් වේ.')
-        : t('The first activity is coming soon.','පළමු ක්‍රියාකාරකම ළඟදීම මෙහි පළ වේ.')
-      html += '<div class="panel"><p>'+message+'</p></div>'
-    } else {
-      html += activities.map((item,i) => `<article>
-        <div><strong>${t('Activity','ක්‍රියාකාරකම')} ${String(i+1).padStart(2,'0')}</strong>
-        <h3>${t(...item.title)}</h3>${page===2?item.progress():''}</div>
-        ${btn(t('Open','විවෘත කරන්න')+' →','go('+(i+3)+')')}</article>`).join('')
-    }
-  }
-  $('main').innerHTML = html
+    btn('← '+(page>=4?pathLabels()[page-4]:labels[page===3?1:0]),'go('+(page>=4?page-1:page===3?1:0)+')','back')
+  $('main').innerHTML = html + catalog()
 }
 render()
