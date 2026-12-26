@@ -3,7 +3,7 @@ const $ = selector => document.querySelector(selector)
 const t = (en, sinhala) => si ? sinhala : en
 const btn = (label, action, style='') =>
   `<button class="${style}" onclick="${action}">${label}</button>`
-const routes=['home','activities','progress','term-1','module-01','place-value','number-detective','builder','bank','scanner','teacher','vault','battle','missing-digit','explorer','transformer','speed','think','about','timetable']
+const routes=['home','activities','progress','term-1','module-01','place-value','number-detective','builder','bank','scanner','teacher','vault','battle','missing-digit','explorer','transformer','speed','think','about','timetable','term-2','term-3','module-02','module-03','operations','number-line','angles','time','estimation','factors','number-patterns']
 function go(n){
   if(page!==n) history.pushState(null,'','#'+routes[n])
   page=n;render();window.scrollTo(0,0)
@@ -13,18 +13,48 @@ function restorePage(){
   render()
 }
 window.addEventListener('hashchange',restorePage)
+const syllabus=()=>({
+ 1:[t('Games','ක්‍රීඩා'),[3,20,21]],
+ 3:[t('First Term','පළමු වාරය'),[4,22,23]],
+ 20:[t('Second Term','දෙවන වාරය'),[]],
+ 21:[t('Third Term','තෙවන වාරය'),[]],
+ 4:[t('Module 01 · Numbers I','මොඩියුලය 01 · සංඛ්‍යා I'),[5,24,25]],
+ 22:[t('Module 02 · Geometry and Measurement','මොඩියුලය 02 · ජ්‍යාමිතිය සහ මිනුම්'),[26,27]],
+ 23:[t('Module 03 · Numbers II','මොඩියුලය 03 · සංඛ්‍යා II'),[28,29,30]],
+ 5:[t('01. Place Value','01. ස්ථානීය අගය')],
+ 24:[t('02. Numbers and Arithmetic Operations','02. සංඛ්‍යා සහ ගණිත කර්ම')],
+ 25:[t('03. Number Line','03. සංඛ්‍යා රේඛාව')],
+ 26:[t('01. Angles','01. කෝණ')],
+ 27:[t('02. Time','02. කාලය')],
+ 28:[t('01. Estimation and Rounding','01. නිමානය හා වටයීම')],
+ 29:[t('02. Factors and Multiples','02. සාධක හා ගුණාකාර')],
+ 30:[t('03. Types of Numbers and Number Patterns','03. සංඛ්‍යා වර්ග හා සංඛ්‍යා රටා')]
+})
+function coursePath(){
+ const tree=syllabus(),path=[page>=6&&page<=17?5:page]
+ for(const id of [4,22,23,3,1])if(tree[id][1].includes(path[0]))path.unshift(id)
+ return path
+}
+function coursePage(){
+ const tree=syllabus(),ids=coursePath(),[name,children]=tree[page||1]
+ const crumbs=ids.slice(1).map(n=>btn(tree[n][0],'go('+n+')')).join(' › ')
+ const head=crumbs?'<div class="crumbs">'+crumbs+'</div>':''
+ if(!children?.length)return head+'<div class="panel"><h2>'+name+'</h2><p>'+t('Will be available soon!','ළඟදීම ලබා ගත හැකියි!')+'</p></div>'
+ return head+children.map((n,i)=>`<article><div class="tile"><b>0${i+1}</b></div><div><strong>${name}</strong><h3>${tree[n][0]}</h3></div>${btn(t('Open','විවෘත කරන්න')+' →','go('+n+')')}</article>`).join('')
+}
 function trail(labels){
- const back=page>=18?0:page>=6?5:page>=4?page-1:page===3?1:0
- return btn('← '+(back===5?pathLabels()[2]:back>=3?pathLabels()[back-3]:labels[back]),'go('+back+')','back')
+ const back=page>=6&&page<18?5:coursePath().at(-2)||0
+ return btn('← '+(syllabus()[back]?.[0]||labels[0]),'go('+back+')','back')
 }
 function topMenu(labels){
- const link=(n,label,active=page===n)=>btn(label,'go('+n+')',active?'on':'')
- const branch=(label,content,active)=>`<details><summary class="${active?'on':''}">${label}</summary><div>${content}</div></details>`
- const [term,mod,lesson]=pathLabels()
- const times=t('Class timetable','පන්ති කාලසටහන')
- return link(0,labels[0])+branch(labels[1],
- branch(term,branch(mod,link(5,lesson),page>=4&&page<18),page>=3&&page<18),page===1||page>=3&&page<18)+
- link(2,labels[2])+link(19,times)+link(18,t("About us","අප ගැන"))
+ const tree=syllabus(),path=coursePath()
+ const link=(n,label)=>btn(label,'go('+n+')',page===n?'on':'')
+ function item(n){
+   const [label,children]=tree[n]
+   if(!children?.length)return link(n,label)
+   return `<details name="level-${n===1?0:n===3?1:2}"><summary class="${path.includes(n)?'on':''}">${label}</summary><div>${children.map(item).join('')}</div></details>`
+ }
+ return link(0,labels[0])+item(1)+link(2,labels[2])+link(19,t('Class timetable','පන්ති කාලසටහන'))+link(18,t('About us','අප ගැන'))
 }
 document.addEventListener('click',e=>{
  document.querySelectorAll('nav details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})
@@ -91,6 +121,6 @@ function render() {
     <p>${t('Explore maths, one step at a time.','පියවරෙන් පියවර ගණිතය ඉගෙන ගනිමු.')}</p>
     ${btn(labels[1]+' →','go(1)','go')}</div></section>` :
     trail(labels)
-  $('main').innerHTML = html + (page>=18?aboutPage():catalog())
+  $('main').innerHTML = html + (page===18||page===19?aboutPage():page<2||page===3||page===4||page>=20?coursePage():catalog())
 }
 restorePage()
