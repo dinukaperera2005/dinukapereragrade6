@@ -1,8 +1,8 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const src=require('node:module').stripTypeScriptTypes(fs.readFileSync('supabase/functions/classroom/index.ts','utf8').replace(/^import .*\n/,''))
-let serve,person,record,owned=false
-const mock={auth:{getUser:async()=>({data:{user:{id:'student'}}})},from(){
- const q={select:()=>q,eq:()=>q,maybeSingle:async()=>({data:q.owner?(owned?{id:'child'}:null):person}),upsert:r=>{record=r;return {data:null}}}
+let serve,person,record,owned=false,deleted,active=true
+const mock={auth:{admin:{deleteUser:id=>{deleted=id;return {data:{}}}},getUser:async()=>({data:{user:{id:'student'}}})},from(){
+ const q={select:()=>q,eq:()=>q,maybeSingle:async()=>({data:q.owner?(owned?{id:'child',code:'TEST',enabled:active}:null):person}),upsert:r=>{record=r;return {data:null}}}
  q.eq=key=>{if(key==='teacher')q.owner=true;return q}
  return q
 }}
@@ -19,5 +19,14 @@ const call=async(body,auth=true)=>(await serve(new Request('https://example.org'
  person.enabled=false;assert.equal(await call(event),403)
  person={id:'teacher',teacher:null,enabled:true}
  assert.equal(await call({action:'results',id:'unrelated'}),400)
+ const remove={action:'delete',id:'child',confirmation:'TEST'}
+ assert.equal(await call(remove),400)
+ owned=true
+ assert.equal(await call(remove),400)
+ active=false
+ assert.equal(await call({...remove,confirmation:'OTHER'}),400)
+ assert.equal(deleted,undefined)
+ assert.equal(await call(remove),200)
+ assert.equal(deleted,'child')
  console.log('Authorization and validation checks passed')
 })().catch(e=>{console.error(e);process.exitCode=1})

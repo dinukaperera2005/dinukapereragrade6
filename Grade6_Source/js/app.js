@@ -240,6 +240,11 @@ function render() {
   $('nav').innerHTML = topMenu(labels)
   $('.switch').innerHTML = btn('English','si=false;render()',si?'':'on') +
     btn('සිංහල','si=true;render()',si?'on':'')
+  if(school.me?.teacher && /^#(teacher-dashboard|student-results\/[a-f0-9-]{36})$/.test(location.hash)){
+    page=31
+    school.bar()
+    return school.teacherPage(location.hash.split('/')[1])
+  }
   const grade = t('GRADE 6 · MATHEMATICS','6 ශ්‍රේණිය · ගණිතය')
   let html = page===0 ? home(grade) : trail(labels)
   $('main').innerHTML = html + (page===0?'':page===18||page===19?aboutPage():page<2||page===3||page===4||page>=20?coursePage():catalog())

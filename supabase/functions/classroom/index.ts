@@ -23,7 +23,7 @@ Deno.serve(async req=>{
  const b=JSON.parse(raw),teacher=p.teacher===null
  if(b.action==='me'){
  if(!teacher)read(await db.rpc('dp_tick',{person:p.id,elapsed:0}))
- return reply({id:p.id,name:p.name,teacher,medium:p.medium,code:p.code})
+ return reply({id:p.id,name:p.name,teacher,medium:p.medium,code:p.code,management:teacher})
  }
  if(b.action==='results'){
  const id=teacher?b.id:p.id
@@ -67,8 +67,19 @@ Deno.serve(async req=>{
  if(added.error){await db.auth.admin.deleteUser(id);throw added.error}
  return reply({})
  }
- const target=read(await db.from('dp_people').select('id').eq('teacher',p.id).eq('id',b.id).maybeSingle())
+ const target=read(await db.from('dp_people').select('id,code,enabled').eq('teacher',p.id).eq('id',b.id).maybeSingle())
  check(target)
+ if(b.action==='edit'){
+ const name=clean(b.name),class_name=clean(b.class_name)
+ check(name&&class_name&&['si','en'].includes(b.medium))
+ read(await db.from('dp_people').update({name,class_name,medium:b.medium}).eq('teacher',p.id).eq('id',target.id))
+ return reply({})
+ }
+ if(b.action==='delete'){
+ check(target.enabled===false&&typeof b.confirmation==='string'&&b.confirmation===target.code)
+ read(await db.auth.admin.deleteUser(target.id))
+ return reply({})
+ }
  if(b.action==='reset')read(await db.auth.admin.updateUserById(target.id,{password:b.password}))
  else check(b.action==='access'&&typeof b.enabled==='boolean')
  read(await db.from('dp_people').update({valid_after:Math.ceil(Date.now()/1000),...(b.action==='access'?{enabled:b.enabled}:{})}).eq('id',target.id).eq('teacher',p.id))
