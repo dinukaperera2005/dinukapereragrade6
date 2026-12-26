@@ -323,11 +323,75 @@ function summary(p){
  const score=Math.round(first*.3+high*.2+10+exam*.4)
  return {first,high,exam,score,stars:'★'.repeat(1+[50,65,80,90].filter(x=>score>=x).length),retries:p.history.reduce((n,h)=>n+h.length-1,0)}
 }
+function reportHTML(p){
+ const names=titles(),history=p.history.slice(0,names.length)
+ const rows=history.map((h,i)=>({i,h,first:h[0]?.mark,best:h.length?Math.max(...h.map(x=>x.mark)):null}))
+ const done=rows.filter(x=>x.h.length),n=done.length,full=n===names.length
+ const result=full?summary(p):null,percent=Math.round(100*n/names.length)
+ const scored=full?done.slice(0,48):done
+ const tries=done.reduce((sum,x)=>sum+x.h.length,0)
+ const avg=(list,key)=>list.length?Number((list.reduce((s,x)=>s+x[key],0)/list.length).toFixed(1))+'%':'—'
+ const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
+ const low=done.filter(x=>x.best<80).sort((a,b)=>a.best-b.best)[0]
+ const next=rows.find(x=>!x.h.length)
+ const metric=(value,label)=>`<div><b>${value}</b>${label}</div>`
+ const groups=chapters().map((title,j)=>{
+ const section=rows.slice(starts[j],starts[j+1]),played=section.filter(x=>x.h.length)
+ const bar=100*played.length/section.length
+ return `<details ${played.length&&played.length<section.length?'open':''}><summary><span class="no">${String(j+1).padStart(2,'0')}</span><span>${title}<i><em style="width:${bar}%"></em></i></span><small>${played.length} / ${section.length}</small><strong>${avg(played,'best')}</strong></summary>
+ <table><thead><tr>${[t('Game','ක්‍රීඩාව'),t('First','පළමු'),t('Best','හොඳම'),t('Retries','නැවත')].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${section.map(({i,h,first,best})=>`<tr><td>${i+1}. ${names[i]}${h.length>1?`<small>${h.map(x=>x.mark+'%').join(' → ')}</small>`:''}</td><td>${h.length?first+'%':'—'}</td><td>${h.length?best+'%':'—'}</td><td>${h.length?h.length-1:'—'}</td></tr>`).join('')}</tbody></table></details>`
+ }).join('')
+ return `<!doctype html><html lang="${si?'si':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t('Little Entrepreneur · Progress report','පුංචි ව්‍යවසායකයා · ප්‍රගති වාර්තාව')}</title>
+ <style>
+ *{box-sizing:border-box}body{margin:0;background:#eef4ef;color:#133e39;font:16px/1.55 system-ui,sans-serif}body:lang(si){font-family:"Abhaya Libre","Nirmala UI","Iskoola Pota",sans-serif;line-height:1.7}
+ main{width:min(940px,94%);margin:28px auto}header,footer,.tools{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}header,footer{padding:12px 2px;font-size:.85rem}header b{letter-spacing:1.5px}header b:before{content:'✦';background:#ffc95d;color:#103f37;padding:6px 9px;border-radius:50%;margin-right:10px}
+ article{background:#103f38;color:white;border-radius:28px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:38px 5% 92px}article svg{position:absolute;bottom:-1px;left:0;width:100%;height:96px}article section{min-width:0;overflow-wrap:anywhere}article small{color:#b7ecce;font-weight:600}h1{font-size:clamp(1.75rem,4vw,2.8rem);line-height:1.3;margin:.25em 0}h2{font-size:1.35rem;margin:0}p{margin:6px 0}aside{flex:none;text-align:center;color:#ffdb81;font-weight:700;letter-spacing:2px}.ring{border-radius:50%;width:152px;aspect-ratio:1;padding:10px;background:conic-gradient(#ffce65 var(--arc),#ffffff26 0);margin:0 auto 6px}.ring div{height:100%;border-radius:50%;background:#103f38;display:grid;place-content:center;color:white;letter-spacing:0;font-size:.82rem}.ring b{font-size:2.25rem;line-height:1.25}
+ .stats,.tips{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.stats div,.tips div,details,.rule{background:white;border:1px solid #d5e4dd;border-radius:17px;padding:18px}.stats div{font-size:.88rem;color:#44645f}.stats b{display:block;font-size:1.65rem;color:#126a57;font-variant-numeric:tabular-nums}.tips{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}.tips div{background:#fff2d1;border-color:#f0ddad}.tips b{display:block;font-size:.85rem;margin-bottom:5px}.rule{font-size:.91rem}.tools{margin:30px 0 5px}button{background:#126a57;color:white;font:inherit;font-weight:600;font-size:.87rem;padding:9px 16px;border:0;border-radius:22px;cursor:pointer}button:hover{background:#103f38}small,footer{color:#4c6c64}details{margin:9px 0;padding:0;overflow:hidden}summary{display:grid;grid-template-columns:40px 1fr 58px 70px;align-items:center;gap:14px;padding:18px;font-weight:700;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:hover{background:#f7faf5}.no{background:#e4f3eb;padding:7px;border-radius:12px;text-align:center}summary strong{text-align:right;color:#106951}summary small{text-align:center}summary span:nth-child(2):after{content:' ＋';color:#168066}details[open] summary span:nth-child(2):after{content:' −'}i{display:block;float:right;width:30%;height:7px;background:#e4eee7;margin:10px 0 0 8px;border-radius:10px}em{display:block;height:100%;background:#229970;border-radius:10px}
+ table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.92rem}td,th{border-top:1px solid #e1ece6;padding:11px 5px;text-align:center;overflow-wrap:anywhere}th{background:#f1f6f2}td:first-child,th:first-child{width:55%;text-align:left;padding-left:20px}td small{display:block}td:nth-child(3){font-weight:bold;color:#11644d}
+ @media(max-width:620px){article{flex-direction:column;text-align:center;padding:25px 15px 94px}.stats{grid-template-columns:1fr 1fr}.stats div{padding:12px}summary{grid-template-columns:32px 1fr 43px 52px;gap:6px;font-size:.88rem;padding:13px 8px}i{display:none}table{font-size:.8rem}td:first-child,th:first-child{width:47%;padding-left:8px}}
+ @page{size:A4;margin:13mm}@media print{body{background:white;font-size:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}main{width:100%;margin:0}button{display:none}article,.stats,.tips,details,.rule{break-inside:avoid}article{flex-direction:row;text-align:left;padding:20px 28px 80px}.stats{grid-template-columns:repeat(4,1fr)}summary{padding:8px}td,th{padding:6px;font-size:12px}summary span:nth-child(2):after{display:none}.tools{break-after:avoid}}
+ </style></head><body><main>
+ <header><b>DINUKA PERERA · MATHEMATICS</b><span>${date}　<button onclick="window.print()">${t('Print / Save PDF','මුද්‍රණය / PDF ලෙස සුරකින්න')}</button></span></header>
+ <article><section><small>${t('GRADE 6   /   LITTLE ENTREPRENEUR','6 ශ්‍රේණිය   /   පුංචි ව්‍යවසායකයා')}</small><h1>${esc(p.name)}</h1>${t('Progress report','ප්‍රගති වාර්තාව')} · ${esc(p.business||p.land||'')}<p>${t('Games completed','අවසන් කළ ක්‍රීඩා')}　<b>${n} / ${names.length}</b></p></section>
+ <aside><div class="ring" style="--arc:${result?.score??percent}%"><div><b>${result?.score??percent}%</b>${full?t('Final mark','අවසන් ලකුණ'):t('Completed','අවසන් කළ ප්‍රමාණය')}</div></div>${result?result.stars+'☆'.repeat(5-result.stars.length):''}</aside>
+ <svg viewBox="0 0 900 96" preserveAspectRatio="none" aria-hidden="true"><circle cx="685" cy="57" r="39" fill="#ffce65"/><path fill="#38866d" d="M0 38Q120 -16 345 53T720 54Q810 8 900 23V96H0Z"/><path fill="#80bd76" d="M0 74Q200 11 380 61T690 71L900 34V96H0Z"/><path fill="#ffe4a3" d="M115 40h56v44h-56z"/><path fill="#e07c51" d="M104 44l39-33 39 33z"/><path fill="#154c41" d="M135 60h15v23h-15z"/><path fill="#1d6951" d="M0 87Q225 53 440 86T900 60V96H0Z"/></svg></article>
+ <div class="stats">${metric(avg(scored,'first'),t('First attempt average','පළමු උත්සාහවල සාමාන්‍යය'))}${metric(avg(scored,'best'),t('Best score average','හොඳම ලකුණුවල සාමාන්‍යය'))}${metric(tries,t('Total attempts','මුළු උත්සාහ ගණන'))}${metric(tries-n,t('Retries','නැවත උත්සාහ කළ වාර'))}</div>
+ ${result?`<div class="rule"><b>${t('How your mark was calculated','අවසන් ලකුණ ගණනය කළ ආකාරය')}</b><p>${scoreRule()}</p>${t('Championship','අවසන් තරගය')} ${result.exam}%</div>`:''}
+ <div class="tips">${next?metric(t('Next game','මීළඟ ක්‍රීඩාව'),names[next.i]):''}${low?metric(t('Try again for more practice','තවත් පුහුණු වීමට නැවත උත්සාහ කරන්න'),names[low.i]+' · '+low.best+'%'):full?metric(t('Wonderful work!','හරිම අගෙයි!'),t('You earned at least 80% in every game.','ඔබ සෑම ක්‍රීඩාවකින්ම අවම වශයෙන් ලකුණු 80%ක් ලබා ගත්තා.')):''}</div>
+ <div class="tools"><h2>${t('Chapter progress','පරිච්ඡේද අනුව ප්‍රගතිය')}</h2><button id="toggle">${t('Show all games','සියලු ක්‍රීඩා පෙන්වන්න')}</button></div>
+ <small>${t('Completed games / total · Average of best scores for completed games','අවසන් කළ ක්‍රීඩා / මුළු ක්‍රීඩා · අවසන් කළ ක්‍රීඩාවල හොඳම ලකුණුවල සාමාන්‍යය')}</small>
+ ${groups}<footer>Dinuka Perera Mathematics <span>${t('Adventure results only · Practice is separate','ව්‍යාපාරික ගමනේ ලකුණු පමණි · පුහුණු ලකුණු ඇතුළත් නැත')}</span></footer></main>
+ <script>const sections=Array.from(document.querySelectorAll('details')),toggle=document.getElementById('toggle');let previous=[]
+ function update(){toggle.textContent=sections.every(s=>s.open)?'${t('Collapse all','සියල්ල හකුළන්න')}':'${t('Show all games','සියලු ක්‍රීඩා පෙන්වන්න')}'}
+ sections.forEach(s=>s.ontoggle=update);toggle.onclick=()=>{const open=!sections.every(s=>s.open);sections.forEach(s=>s.open=open)}
+ window.onbeforeprint=()=>{previous=sections.map(s=>s.open);sections.forEach(s=>s.open=true)}
+ window.onafterprint=()=>sections.forEach((s,i)=>s.open=previous[i])</script></body></html>`
+}
+function htmlReport(preview){
+ const html=reportHTML(player())
+ if(preview){
+ const dialog=document.createElement('dialog')
+ dialog.style.cssText='width:min(1040px,96vw);max-width:96vw;padding:8px;border:none;border-radius:20px;background:#eef4ef'
+ dialog.innerHTML=`<div style="display:flex;gap:10px;justify-content:end;padding:5px">${button(t('Download HTML','HTML වාර්තාව බාගන්න'),'htmlReport(false)','go')}<button onclick="this.closest('dialog').close()">${t('Close','වසන්න')} ×</button></div><iframe title="${t('Progress report','ප්‍රගති වාර්තාව')}" style="width:100%;height:77vh;border:0"></iframe>`
+ dialog.onclose=()=>dialog.remove()
+ document.body.appendChild(dialog)
+ dialog.querySelector('iframe').srcdoc=html
+ dialog.showModal()
+ return
+ }
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}))
+ a.download='Little-Entrepreneur-Progress.html'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function reportActions(){
+ return button(t('View progress report','ප්‍රගති වාර්තාව බලන්න'),'htmlReport(true)','go')+button(t('Download HTML','HTML වාර්තාව බාගන්න'),'htmlReport(false)')
+}
 function award(p){
  if(!p||mode!=='adventure'||!p.history[48]?.length)return ''
  const v=summary(p)
  return `<section class="leMedal"><small>DINUKA PERERA · ${t('GRADE 6 MATHEMATICS','6 ශ්‍රේණිය ගණිතය')}</small><h2>${esc(p.name)}</h2><strong>${v.score} / 100</strong><div>${v.stars}</div><p>${t('49 games completed · Retries','ක්‍රීඩා 49ම අවසන් · නැවත කළ උත්සාහ ගණන')} ${v.retries}</p>
- <p>${scoreRule()}</p>${button(t('Report PDF','ප්‍රගති වාර්තාව බාගන්න'),'download(false)','go')}${button(t('Certificate PDF','සහතිකය බාගන්න'),'download(true)')}</section>`
+ <p>${scoreRule()}</p>${reportActions()}${button(t('Report PDF','PDF වාර්තාව බාගන්න'),'download(false)','go')}${button(t('Certificate PDF','සහතිකය බාගන්න'),'download(true)')}</section>`
 }
 function scoreRule(){return t('Games 1–48 contribute 30% for first attempts and 20% for best scores. Completion adds 10%. Your best championship score contributes 40%.','පළමු ක්‍රීඩා 48 සඳහා පළමු උත්සාහවල සාමාන්‍යයෙන් 30%ක් හා හොඳම ලකුණුවල සාමාන්‍යයෙන් 20%ක් ලැබේ. සියලු ක්‍රීඩා අවසන් කිරීමට ලකුණු 10ක් ද අවසන් තරගයේ හොඳම ලකුණෙන් 40%ක් ද ලැබේ.')}
 async function download(cert){
@@ -732,7 +796,7 @@ function hub(p){
  <path fill="#fff2c6" d="M42 56H142V105H42Z"/><path fill="#b84328" d="M99 56H142V105H99Z"/><path fill="#f27545" d="M27 61L60 24H120L153 61Z"/><path fill="#ffeec5" d="M30 61L70 24L106 61Z"/><path fill="#184b50" d="M59 105V68H82V105M110 70H132V87H110Z"/>
  ${range(5).map(j=>`<g transform="translate(${192+29*j},${123+6*(j%2)})"><ellipse rx="13" ry="6" fill="#94502f"/><path fill="#167355" d="M0 0Q-20-10-11-17Q0-17 0 0Q0-19 12-18Q17-7 0 0"/>${j<done?'<circle cy="-20" r="9" fill="#ff922d"/><circle cy="-20" r="4" fill="#fff09a"/>':''}</g>`).join('')}</svg></div></div>
  ${introduction()}
- ${p||mode==="practice"?mapView(p):""}${award(p)}${reports(p)}${business(p)}
+ ${p||mode==="practice"?mapView(p):""}${award(p)}${p&&mode==="adventure"&&!p.history[48].length?reportActions():""}${reports(p)}${business(p)}
  ${p?`<p>${done===titles().length?t('All twelve chapters complete!','පරිච්ඡේද දොළහම අවසන්!'):done>=5?t('Garden unlocked!','ගෙවත්ත සූදානම්!'):t('Finish five games at any score to earn the garden starter kit.','ඕනෑම ලකුණක් ලබා ක්‍රීඩා පහම අවසන් කළ විට ගෙවත්තට අවශ්‍ය උපකරණ කට්ටලය ලැබෙනවා.')}</p>`:''}
  ${p?.investment?'<p>'+t('Opening balance − Investment + Sales after costs = Balance','ආරම්භක මුදල − වගා වියදම + විකිණීමෙන් ලැබුණු මුදල = ශේෂය')+' · 10 000 − '+fmt(p.investment)+' + '+fmt(p.sale||0)+' = '+fmt(p.cash)+'</p>':''}
  ${mode==='adventure'&&!p?form():`<p>${mode==='adventure'?t('Coins and experience are earned for progress. Mistakes never cost business money.','ඉදිරියට යද්දී කාසි සහ අත්දැකීම් ලකුණු ලැබෙනවා. වැරදුණාට ව්‍යාපාරයේ මුදල් අඩු වෙන්නේ නැහැ.'):''}</p>
@@ -754,5 +818,5 @@ function view(){
  ${p?`<label>${t('Player','ක්‍රීඩකයා')} <select onchange="farm.switchTo(+this.value)">${data.people.map((x,j)=>`<option value="${j}" ${j===data.active?'selected':''}>${esc(x.name)} · ${esc(x.land)}</option>`).join('')}</select></label>`:''}${hub(p)}`:
  button('← '+t('Farm dashboard','ගොවිපොළට'),'home()')+(screen==='profile'?form():play(round()))}</div>`
 }
-return {download,voucher,design,poster,pickShop,tender,note,visit,crop,market,share,partial,plant,pad,money,clearCash,progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
+return {download,htmlReport,voucher,design,poster,pickShop,tender,note,visit,crop,market,share,partial,plant,pad,money,clearCash,progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
 })()
