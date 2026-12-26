@@ -126,7 +126,7 @@ const button=(label,action)=>`<button type="button" data-do="${action}">${label}
 const password=()=>`<label>${t('New password · 12–64 characters','නව මුරපදය · අක්ෂර 12–64')}<input name="password" type="password" required minlength="12" maxlength="64" autocomplete="new-password"></label>`
 function bar(){
  if(!me)return
- el('schoolBar').innerHTML=`<div><b>${esc(me.name)}</b> <small id="schoolStatus" role="status"></small> ${button(me.teacher?t('Teacher dashboard','ගුරු පුවරුව'):t('My account','මගේ ගිණුම'),'open')}${button(t('Sign out','ඉවත් වන්න'),'logout')}</div>`
+ el('schoolBar').innerHTML=`<details><summary><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>${esc(me.name)}</span></summary><div><b>${esc(me.name)}</b> <small id="schoolStatus" role="status"></small> ${button(me.teacher?t('Teacher dashboard','ගුරු පුවරුව'):t('My account','මගේ ගිණුම'),'open')}${button(t('Sign out','ඉවත් වන්න'),'logout')}</div></details>`
  syncLabel()
 }
 const dialog=()=>el('classDialog'),content=()=>el('classContent')
@@ -289,6 +289,16 @@ async function act(action,b){
  }finally{finish();working=false}
 }
 if(enabled){
+ const profileMenu=()=>document.querySelector('#schoolBar details[open]')
+ document.addEventListener('click',e=>{
+ const menu=profileMenu()
+ if(menu&&(!menu.contains(e.target)||e.target.closest('button')))menu.open=false
+ })
+ document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return
+ const menu=profileMenu()
+ if(menu){menu.open=false;menu.querySelector('summary').focus()}
+ })
  for(const root of [el('schoolBar'),dialog()])root.addEventListener('click',e=>{
  const action=e.target.closest('[data-do]')?.dataset.do
  if(action)act(action)
