@@ -180,7 +180,7 @@ function finish(k){
  if(k!==10&&r.qs.some(q=>selected(q,k)===null))return
  r.done=true
  const solved=r.qs.filter(q=>correct(q,k)).length
- r.scores.push(k===10?solved:solved*20)
+ if(k!==10||r.qs.some(q=>q.choice!==null))r.scores.push(k===10?solved:solved*20)
  saveRun()
  if(k===id()){successSound();render()}
 }
@@ -246,7 +246,7 @@ function explain(q,k,i){
 }
 function review(r,k){
  const score=r.scores.at(-1),done=r.qs.filter(q=>selected(q,k)!==null)
- return `<div class="pvResult">${k===5&&score===100?'<div class="unlock">🔓</div>':'★'} <h2>${k===10?score+t(' correct out of ',' / ')+done.length:score+'%'}</h2>
+ return `<div class="pvResult">${k===5&&score===100?'<div class="unlock">🔓</div>':'★'} <h2>${k===10?done.length?score+t(' correct out of ',' / ')+done.length:t('No answers submitted','පිළිතුරු ලබා දී නැහැ'):score+'%'}</h2>
  ${t('Attempt','උත්සාහය')} ${r.scores.length} · ${status(k)}</div>
  ${btn(t('Play again','නැවත කරමු'),'pv.start()','go')}${btn(pathLabels()[2],'go(5)')}
  <p>${t('Scores','ලකුණු')} · ${r.scores.join(' → ')}</p>`+

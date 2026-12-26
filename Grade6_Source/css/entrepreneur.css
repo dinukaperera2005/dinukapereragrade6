@@ -16,3 +16,12 @@
 .le .case .choices:empty {display:none}
 
 .leScene{width:min(360px,100%);line-height:0;border:0}.leScene svg{border-radius:18px}.leMap>div{max-width:100%}
+
+.phaseTitle {padding:16px 0;border-bottom:3px solid #e4a935;margin:32px 0 12px}
+.ledger {display:grid;gap:5px;max-width:540px;margin:14px auto 20px;font-size:.86em}
+.ledger div {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:#248f821a;text-align:left}
+.ledger b {white-space:nowrap}
+.vertical {font:700 clamp(22px,5vw,34px) monospace;width:13ch;letter-spacing:.1em;text-align:right;margin:10px auto;border-bottom:2px solid}
+.le .case .vertical {max-width:100%}
+.le .clue .vertical {font-size:20px}
+.le .case .leSteps button {min-width:42px}
