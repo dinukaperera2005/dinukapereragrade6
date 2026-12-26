@@ -6,14 +6,14 @@ function storage(){return {getItem(k){return this[k]??null},setItem(k,v){this[k]
 function load(){
 const elements={}
 const get=k=>elements[k]??={innerHTML:'',dataset:{},addEventListener(){},setAttribute(){},showModal(){},close(){}}
-const context=vm.createContext({localStorage,sessionStorage,document:{getElementById:get,querySelector:get,documentElement:get('html'),addEventListener(){}},location:{hash:'',reload(){reloads++}},history:{pushState(){}},window:{DP_CLASS:{url:'https://test.supabase.co',key:'sb_publishable_test'},addEventListener(){},matchMedia:()=>({}),scrollTo(){}},AbortSignal,setInterval(){},setTimeout(){},crypto:require('node:crypto').webcrypto,console,fetch:async(u,o)=>{
+const context=vm.createContext({confirm:()=>true,localStorage,sessionStorage,document:{getElementById:get,querySelector:get,documentElement:get('html'),addEventListener(){}},location:{hash:'',reload(){reloads++}},history:{pushState(){}},window:{DP_CLASS:{url:'https://test.supabase.co',key:'sb_publishable_test'},addEventListener(){},matchMedia:()=>({}),scrollTo(){}},AbortSignal,setInterval(){},setTimeout(){},crypto:require('node:crypto').webcrypto,console,fetch:async(u,o)=>{
  const b=JSON.parse(o.body)
  if(role==='disabled')return {ok:false,status:403}
  const result=u.includes('/auth/')?{access_token:'test',expires_at:9999999999}:b.action==='me'?{id:role,name:'Test',teacher:role==='teacher',medium:'si'}:b.action==='results'?{items:logged,usage:[]}:b.action==='roster'?[{id:'child',code:'TEST',medium:'si',name:'Test',class_name:'Math',enabled:true}]:{}
  if(b.action==='record')logged.push({...b,created_at:new Date().toISOString()})
  return {ok:true,json:()=>result}
 }})
-vm.runInContext(fs.readFileSync('Grade6_Source/js/classroom.js','utf8').replace('return {bar,record','return {flush,open,bar,record'),context)
+vm.runInContext(fs.readFileSync('Grade6_Source/js/classroom.js','utf8').replace('return {bar,record','return {act,flush,open,bar,record'),context)
 const x=code=>vm.runInContext(code,context)
 x.launch=async()=>{if(await x('school.verify()'))x(sources)}
 return x
@@ -45,6 +45,12 @@ assert.equal(x('school.me.teacher'),true)
 assert.equal(x('location.hash'),'#teacher-dashboard')
 await x('render()')
 assert.match(x('document.getElementById("rosterRows").innerHTML'),/TEST/)
+x('document.getElementById("status").value="active"')
+await x('school.act("remove:child")')
+assert.doesNotMatch(x('document.getElementById("rosterRows").innerHTML'),/TEST/)
+x('document.getElementById("status").value="archived"')
+await x('school.act("restore:child")')
+assert.doesNotMatch(x('document.getElementById("rosterRows").innerHTML'),/TEST/)
 await x('school.teacherPage("child")')
 assert.match(x('document.getElementById("activityRows").innerHTML'),/details/)
 x('si=false')

@@ -27,3 +27,5 @@
 #teacherPage h3{margin-top:26px;border-left:5px solid #f1ac42;padding-left:10px}
 #teacherPage #classMessage:not(:empty){background:var(--soft);padding:12px;border-radius:12px}
 @media(max-width:600px){#teacherPage .metrics{grid-template-columns:1fr 1fr}#teacherPage .metrics div{padding:10px}#teacherPage form label,#teacherPage input{width:100%}}
+#teacherPage .accountAction button{margin-top:7px;font-size:.9em;padding:5px 10px}
+#teacherPage .accountAction button[data-do^="remove:"]{background:#ffe8e5;color:#922737}
