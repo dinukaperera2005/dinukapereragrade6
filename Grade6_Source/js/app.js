@@ -108,20 +108,23 @@ themeButton.onclick = () => {
 }
 systemTheme.addEventListener?.('change', refreshTheme)
 
+function termArt(i){
+ const art=[
+ `<circle cx="260" cy="42" r="25" fill="#ffd369"/><path fill="#74bca6" d="M0 113L92 46l62 54 49-42 97 55Z"/><path fill="#25897d" d="M103 118L204 14l93 104Z"/><path fill="ivory" d="M168 51l36-37 36 37-24-8-11 15-14-15Z"/><path fill="#96ce79" d="M0 87Q90 58 300 115V130H0Z"/><path fill="#156556" d="M0 106Q150 132 300 78V130H0Z"/><path d="M102 130Q239 103 202 78" stroke="#ffe694" fill="none" stroke-width="10"/><path fill="#105550" d="M245 110l15-52 15 52m-50 0 10-34 10 34"/>`,
+ `<circle cx="156" cy="65" r="24" fill="#fff3c9"/><path fill="#9e91dc" d="M0 115L105 70l67 36 81-41 47 33v32H0Z"/><path fill="#6a67b8" d="M0 100q90-24 180 4t120-14v40H0Z"/><g class="balloon"><path d="M217 72l7 23h14l7-23" fill="none" stroke="#52395e" stroke-width="2"/><path fill="#f15b66" d="M220 80C142-2 320-2 242 80Z"/><path fill="#ffdc87" d="M228 80C192-2 270-2 234 80Z"/><rect x="222" y="91" width="18" height="12" rx="3" fill="#914634"/></g>`,
+ `<circle cx="166" cy="54" r="29" fill="#fff6cb"/><path fill="#ef8b71" d="M0 100L115 65l80 46 105-40v59H0Z"/><path fill="#458aa0" d="M0 87q70 10 140 2t160 2v39H0Z"/><path fill="#294e67" d="M129 130l77-38 94-8v46Z"/><path fill="white" d="M219 95l8-58h22l8 58Z"/><path fill="#e24b45" d="M225 53h26l2 13h-30ZM218 36l20-17 20 17Z"/><path stroke="#313250" stroke-width="4" d="M225 39h26m-13 42v13"/><path stroke="white" stroke-width="3" d="M40 101h35m58 9h21m-71 9h29"/>`
+ ]
+ return `<svg class="termArt" preserveAspectRatio="xMidYMid slice" aria-hidden="true" viewBox="0 0 300 130"><path fill="${['#b9eee6','#dcd7ff','#ffceb2'][i]}" d="M0 0h300v130H0z"/><path fill="white" opacity=".8" d="M62 45a13 13 0 0 1 13-15 18 18 0 0 1 35 3 12 12 0 0 1 13 12Z"/>${art[i]}</svg>`
+}
 function home(grade,labels){
  const tree=syllabus()
- const stages=tree[1][1].map((id,i)=>{
- const path=i?'M750 0C750 70 250 20 250 90':'M250 0C250 70 750 20 750 90'
- return `<div class="stop rise" style="animation-delay:${i*.18}s"><button class="trailCard" onclick="go(${id})">
- <span class="badge" style="background:${['#d9631e','#7a4fc4','#c23a69'][i]}">0${i+1}</span>
- <span class="termName"><small>${t('Stage ','අදියර ')}${i+1} · ${labels[1]}</small>${tree[id][0]}<span aria-hidden="true">${['+−×','½¼%','△□○'][i]}</span></span>
- <span class="openTerm">${t('Open','විවෘත කරන්න')} →</span></button></div>`+
- (i<2?`<svg class="track" aria-hidden="true" viewBox="0 0 1000 90"><path class="dash" d="${path}" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`:'')
- }).join('')
+ const stages=tree[1][1].map((id,i)=>`<div class="stop rise" style="animation-delay:${i*.13}s"><button class="trailCard" onclick="go(${id})">
+ ${termArt(i)}<span class="badge" aria-hidden="true">0${i+1}</span>
+ <span class="termName"><span>${tree[id][0]}<small>${i?t('Coming soon','ළඟදීම'):t('3 modules','මොඩියුල 3ක්')}</small></span><span class="openTerm" aria-hidden="true">→</span></span></button></div>`).join('')
  return `<div class="adventureHome"><div class="summit"><div class="rise intro">
- <strong>${grade}</strong><h1>${t('Maths Adventure','ගණිත චාරිකාව')}</h1>
- <p>${t('Explore maths, one step at a time.','පියවරෙන් පියවර ගණිතය ඉගෙන ගනිමු.')}</p>
- ${btn(labels[1]+' →','go(1)','go')}</div>
+ <strong>${grade}</strong><h1>${t('Maths','ගණිත')} <span>${t('Adventure','චාරිකාව')}</span></h1>
+ <p>${t('Choose a term, solve puzzles and earn stars as you play.','වාරයක් තෝරාගෙන ගණිත ගැටලු විසඳමින් තරු දිනාගන්න.')}</p>
+ <div class="homeActions">${btn(t('Explore Term 1','පළමු වාරයට යමු')+' →',"go(3)",'go')}${btn(labels[2],'go(2)','progressLink')}</div></div>
  <svg viewBox="0 0 600 420" aria-hidden="true">        <g class="rays" stroke="var(--orb)" stroke-width="7" stroke-linecap="round"><path d="M450 20v22M450 178v22M360 110h22M518 110h22M386 46l16 16M498 158l16 16M514 46l-16 16M402 158l-16 16"></path></g>
         <circle cx="450" cy="110" r="55" fill="var(--orb)"></circle>
           <g class="nightSky" fill="#ffffff"><circle class="star" cx="80" cy="50" r="3"></circle><circle class="star" cx="190" cy="90" r="2"></circle><circle class="star" cx="330" cy="40" r="3"></circle><circle class="star" cx="560" cy="60" r="2"></circle><circle cx="474" cy="94" r="46" fill="var(--sky)"></circle></g>
@@ -140,10 +143,24 @@ function home(grade,labels){
         <g fill="#14584a"><path class="tree" d="M70 390l30-90l30 90z"></path><path class="tree" style="animation-delay: -1s" d="M505 385l34-110l34 110z"></path><path class="tree" style="animation-delay: -2s" d="M555 400l26-80l26 80z"></path></g>
         <g font-family="Nunito, sans-serif" font-weight="900" font-size="32" text-anchor="middle" fill="#ffffff">
           <g class="float"><rect x="150" y="220" width="56" height="56" rx="14" fill="#ff7a4d"></rect><text x="178" y="260">3</text></g>
-          <g class="float" style="animation-delay: -1.2s"><rect x="420" y="240" width="56" height="56" rx="14" fill="#2b3f66"></rect><text x="448" y="280">7</text></g>
+          <g class="float" style="animation-delay: -1.2s"><rect x="420" y="196" width="56" height="56" rx="14" fill="#2b3f66"></rect><text x="448" y="236">7</text></g>
           <g class="float" style="animation-delay: -2.1s"><circle cx="100" cy="200" r="26" fill="#8a5cd6"></circle><text x="100" y="211">+</text></g>
           <g class="float" style="animation-delay: -.6s"><circle cx="540" cy="232" r="24" fill="#d9467a"></circle><text x="540" y="243">÷</text></g>
-        </g></svg></div>
+        </g><g transform="translate(428 341) scale(.82)">
+<ellipse cy="78" rx="78" ry="10" fill="#103f38" opacity=".28"/>
+<path fill="#ff8933" d="M22 61Q65 65 77 9Q105 83 22 74Z"/><path fill="#fff5dc" d="M63 40Q75 26 77 9Q87 32 81 47L73 40 70 48Z"/>
+<rect x="-42" y="1" width="79" height="61" fill="#214568" rx="16"/>
+<path stroke="#423039" stroke-width="19" stroke-linecap="round" d="M-15 52v17m30-17v17"/>
+<path fill="#ff8a39" d="M-24 0Q-60 82 0 61Q60 82 24 0Z"/>
+<ellipse cy="41" rx="19" ry="21" fill="#fff4db"/>
+<g class="paw"><path stroke="#fa832c" fill="none" stroke-width="17" stroke-linecap="round" d="M-25 31Q-57 38-65 9"/><circle cx="-65" cy="9" r="12" fill="#533644"/></g>
+<path d="M-36 8Q0 29 36 8L30 25 18 26 25 46 5 35-30 25Z" fill="#ffbf25"/>
+<path fill="#fc832a" d="M-55-7L-53-78Q-31-75-21-56Q0-62 21-56Q34-76 53-78L55-7Q0 45-55-7Z"/>
+<path fill="#ad4832" d="M-47-67L-45-37-29-51ZM47-67L45-37 29-51Z"/>
+<path fill="#fff4db" d="M-55-7Q-34-28 0-6Q34-28 55-7Q0 45-55-7Z"/>
+<g fill="#29243a"><ellipse cx="-23" cy="-23" rx="5" ry="8"/><ellipse cx="23" cy="-23" rx="5" ry="8"/><path d="M-9-8Q0-13 9-8Q0 8-9-8Z"/></g>
+<path stroke="#3f2832" stroke-width="3" fill="none" d="M-10 1Q0 12 10 1"/>
+</g></svg></div>
  <h2>${t('Your learning trail','ඔබේ ඉගෙනුම් මාවත')}</h2><div class="trailStops">${stages}</div></div>`
 }
 function render() {
