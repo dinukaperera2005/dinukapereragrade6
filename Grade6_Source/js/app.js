@@ -15,16 +15,15 @@ function restorePage(){
 window.addEventListener('hashchange',restorePage)
 function trail(labels){
  const back=page>=18?0:page>=6?5:page>=4?page-1:page===3?1:0
- return btn('← '+(back===5?t('All games','සියලු ක්‍රීඩා'):back>=3?pathLabels()[back-3]:labels[back]),'go('+back+')','back')
+ return btn('← '+(back===5?pathLabels()[2]:back>=3?pathLabels()[back-3]:labels[back]),'go('+back+')','back')
 }
 function topMenu(labels){
  const link=(n,label,active=page===n)=>btn(label,'go('+n+')',active?'on':'')
  const branch=(label,content,active)=>`<details><summary class="${active?'on':''}">${label}</summary><div>${content}</div></details>`
  const [term,mod,lesson]=pathLabels()
- const games=pv.names().map(([,name],i)=>link(i+6,(i+1)+'. '+name)).join('')
  const about=t('About us','අප ගැන'),times=t('Class timetable','පන්ති කාලසටහන')
- return link(0,labels[0])+branch(labels[1],link(5,t('All games','සියලු ක්‍රීඩා'))+
- branch(term,branch(mod,link(5,lesson),page>=4&&page<18),page>=3&&page<18)+'<div class="quickGames">'+games+'</div>',page===1||page>=3&&page<18)+
+ return link(0,labels[0])+branch(labels[1],
+ branch(term,branch(mod,link(5,lesson),page>=4&&page<18),page>=3&&page<18),page===1||page>=3&&page<18)+
  link(2,labels[2])+branch(about,link(18,t('About us','අප ගැන'))+link(19,times),page>=18)
 }
 document.addEventListener('click',e=>{

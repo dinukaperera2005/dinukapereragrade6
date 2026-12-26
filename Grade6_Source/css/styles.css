@@ -434,7 +434,6 @@ nav summary,nav button {padding:10px 14px;font:inherit}
 nav summary:hover,nav details[open]>summary {background:#14827122}
 nav details>div {position:absolute;top:100%;left:0;z-index:20;background:white;border:1px solid #91aeaa55;box-shadow:0 14px 32px #071b3425;border-radius:14px;padding:6px;width:265px}
 nav>details:last-child>div {left:auto;right:0}
-nav .quickGames {max-height:42vh;overflow:auto;border-top:1px solid #8baaaa66;margin-top:6px}
 nav details details>div {left:100%;top:0}
 nav details details summary:after {content:' ›'}
 nav details button {display:block;width:100%;text-align:left}

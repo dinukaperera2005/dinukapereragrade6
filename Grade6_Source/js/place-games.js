@@ -103,6 +103,18 @@ function marked(n,p,hide=false){
 function form(n,i){
  return [fmt,expand,bigWords][i%3](n)
 }
+function story(q,i){
+ const name=groupName(q.amount,false)
+ const amount=name+' '+(q.unit===1000?'thousand':q.unit===1e6?'million':'billion')
+ const count=q.unit===1000?groupName(q.amount,true)+' දහසකි':(q.unit===1e6?'මිලියන ':'බිලියන ')+name+'කි'
+ return [
+ t(`A sports stadium has ${amount} seats. Which number shows how many seats there are?`,`ක්‍රීඩාංගණයක ඇති ආසන ගණන ${count}. එම ආසන ගණන ඉලක්කමෙන් ලියා ඇති පිළිතුර තෝරන්න.`),
+ t(`A YouTube video has been viewed ${amount} times. Which number shows the view count?`,`YouTube වීඩියෝවක නැරඹුම් වාර ගණන ${count}. එම සංඛ්‍යාව ඉලක්කමෙන් ලියා ඇති පිළිතුර තෝරන්න.`),
+ t(`A publisher printed ${amount} storybooks for school libraries. Which number shows how many books were printed?`,`ප්‍රකාශන ආයතනයක් පාසල් පුස්තකාල සඳහා මුද්‍රණය කළ කතා පොත් ගණන ${count}. එම පොත් ගණන ඉලක්කමෙන් ලියා ඇති පිළිතුර තෝරන්න.`),
+ t(`The government set aside ${amount} rupees to build a bridge. Which number shows the amount in rupees?`,`නව පාලමක් ඉදිකිරීමට රජය වෙන් කළ මුදල රුපියල් ${count}. එම මුදල රුපියල්වලින් දැක්වෙන සංඛ්‍යාව තෝරන්න.`),
+ t(`A reservoir holds ${amount} litres of water. Which number shows how many litres of water it holds?`,`ජලාශයක ඇති ජල ප්‍රමාණය ලීටර් ${count}. එම ලීටර් ගණන ඉලක්කමෙන් ලියා ඇති පිළිතුර තෝරන්න.`)
+ ][i]
+}
 function promptFor(q,k,i){
  const {n,p}=q
  switch(k){
@@ -117,7 +129,7 @@ function promptFor(q,k,i){
  }
  case 6:return t('Make the greatest and smallest numbers. Use each card once per number.','විශාලතම හා කුඩාම සංඛ්‍යා සාදන්න. එක් සංඛ්‍යාවකට සෑම ඉලක්කමක්ම වරක් පමණක් යොදන්න.')
  case 7:return marked(n,p,true)+'<br>'+t('Sum of all digits','සියලු ඉලක්කම්වල එකතුව')+' = '+sum([...String(n)].map(Number))
- case 8:return [t('Stadium seats','ක්‍රීඩාංගණයේ ආසන'),t('Video views','වීඩියෝ දර්ශන වාර'),t('Books printed','මුද්‍රණය කළ පොත්'),t('Bridge budget in rupees','පාලම සඳහා වෙන් කළ මුදල රුපියල්වලින්'),t('Water stored in litres','ගබඩා කළ ජලය ලීටරවලින්')][i]+' · '+q.amount+' '+(q.unit===1000?t('thousand','දහස්'):q.unit===1e6?t('million','මිලියන'):t('billion','බිලියන'))+t('. Choose the total.','. මුළු ගණන තෝරන්න.')
+ case 8:return story(q,i)
  case 9:return [t('Expand','විහිදුවා ලියන්න'),t('Read in words','වචනයෙන් කියවන්න'),t('Write in digits','ඉලක්කමෙන් ලියන්න')][i%3]+'<br>'+form(n,i)
  case 10:return marked(n,p)+'<br>'+t('Value of the highlighted digit?','පාට කළ ඉලක්කමෙන් නිරූපිත අගය කීයද?')
  case 11:return [t('What is the gap between the smallest ','කුඩාම ඉලක්කම් ')+String(n).length+t('-digit number and the largest ','ක සංඛ්‍යාව හා විශාලතම ඉලක්කම් ')+(String(n).length-1)+t('-digit number?','ක සංඛ්‍යාව අතර වෙනස කීයද?'),t('Append one zero to the right of ','දකුණු කෙළවරට බිංදුවක් එක් කරන්න — ')+fmt(n),t('Move the 1 one place right in ','1 ඉලක්කම එක ස්ථානයක් දකුණට ගෙන යන්න — ')+fmt(n),t('Write a zero before ','වම් කෙළවරට බිංදුවක් එක් කරන්න — ')+fmt(n),t('Append two zeros to the right of ','දකුණු කෙළවරට බිංදු දෙකක් එක් කරන්න — ')+fmt(n)][i]
@@ -236,7 +248,7 @@ function review(r,k){
  const score=r.scores.at(-1),done=r.qs.filter(q=>selected(q,k)!==null)
  return `<div class="pvResult">${k===5&&score===100?'<div class="unlock">🔓</div>':'★'} <h2>${k===10?score+t(' correct out of ',' / ')+done.length:score+'%'}</h2>
  ${t('Attempt','උත්සාහය')} ${r.scores.length} · ${status(k)}</div>
- ${btn(t('Play again','නැවත කරමු'),'pv.start()','go')}${btn(t('All games','සියලු ක්‍රීඩා'),'go(5)')}
+ ${btn(t('Play again','නැවත කරමු'),'pv.start()','go')}${btn(pathLabels()[2],'go(5)')}
  <p>${t('Scores','ලකුණු')} · ${r.scores.join(' → ')}</p>`+
  done.map((q,i)=>{
  const display=v=>k===9?form(v,i+1):typeof v==='number'?fmt(v):v
