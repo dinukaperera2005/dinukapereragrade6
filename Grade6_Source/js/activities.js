@@ -64,6 +64,7 @@ function toggleSound(){
   render()
 }
 function successSound(){
+  celebrateRound()
   if(!soundOn)return
   try {
     audioContext ||= new (window.AudioContext||window.webkitAudioContext)()
@@ -247,9 +248,9 @@ function play(r){
   const controls=m===0?'<p>'+t('Tap the first and last digits. Go right or down without crossing a dark square.','පළමු හා අවසාන ඉලක්කම් තෝරන්න. අඳුරු කොටු මඟහැර දකුණට හෝ පහළට යන්න.')+'</p>'+
     grid(q,a[i],r.start)+'<b>'+t('Selection','තේරීම')+' · '+(a[i]===null?'…':fmt(a[i]))+'</b>':
     '<div class="choices">'+q.options.map((v,k)=>btn(showValue(v,m),'answer(game.round.questions['+i+'].options['+k+'])',v===a[i]?'chosen':'')).join('')+'</div>'
-  return '<div class="panel case"><strong>'+titles()[m]+' · '+t('Attempt ','උත්සාහය ')+(game.history[m].length+1)+'</strong>'+
-    '<div class="steps">'+range(5).map(j=>btn((j+1)+(a[j]===null?'':' •'),'jump('+j+')',i===j?'chosen':'')).join('')+'</div>'+
-    (m>=5?'<p>'+t('Choose the correct number name.','මේ සංඛ්‍යාව වචනවලින් නිවැරදිව ලියා ඇති පිළිතුර තෝරන්න.')+'</p>':'')+'<h3>'+questionText(q,m)+'</h3>'+controls+'<div>'+
+  return '<div class="panel case playing">'+playToolbar()+'<strong>'+titles()[m]+' · '+t('Attempt ','උත්සාහය ')+(game.history[m].length+1)+'</strong>'+
+    questionRail(i,a.map(v=>v!==null),'jump')+
+    (m>=5?'<p>'+t('Choose the correct number name.','මේ සංඛ්‍යාව වචනවලින් නිවැරදිව ලියා ඇති පිළිතුර තෝරන්න.')+'</p>':'')+'<h3 class="playPrompt">'+questionText(q,m)+'</h3>'+controls+'<div class="playActions">'+
     (i?btn('← '+t('Back','ආපසු'),'jump('+(i-1)+')'):'')+
     (i<4?btn(t('Next','ඊළඟ')+' →','jump('+(i+1)+')','go'):'')+
     (!a.includes(null)?btn(t('Submit all 5','පිළිතුරු 5ම යවන්න'),'submitMission()','go'):
@@ -312,7 +313,7 @@ function catalog(){
   if(page===2)return progressPage()
   if(page===5)return pv.menu()
   const r=game.round
-  return btn(soundOn?t('🔊 Sound on','🔊 හඬ සක්‍රියයි'):t('🔇 Sound off','🔇 හඬ අක්‍රියයි'),'toggleSound()')+(storageError?'<p>'+t('Progress cannot be saved on this device.','මෙම උපාංගයේ ප්‍රගතිය සුරැකිය නොහැක.')+'</p>':'')+
+  return (storageError?'<p>'+t('Progress cannot be saved on this device.','මෙම උපාංගයේ ප්‍රගතිය සුරැකිය නොහැක.')+'</p>':'')+
     (page>6?pv.view():!r?dashboard():'<div class="row"><strong>🔎 '+esc(game.name)+'</strong>'+t('Mission ','මෙහෙයුම ')+(r.m+1)+'/7</div>'+
     (!r.done?play(r):(completed()===total?report():'')+review(r)+(completed()===total?'':btn(t('All missions','සියලු මෙහෙයුම්'),'missionList()'))))
 }

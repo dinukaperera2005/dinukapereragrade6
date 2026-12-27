@@ -282,11 +282,11 @@ function view(){
  if(!r?.qs)return head+'<p>'+desc+'</p><p>'+(k===10?t('The timer keeps running if you leave. Each answer advances automatically.','පිටුවෙන් ඉවත් වුවත් කාලය ගත වේ. පිළිතුර තේරූ විට ඊළඟ ප්‍රශ්නය ලැබේ.'):t('Answer five questions, then submit to see your results.','ප්‍රශ්න පහටම පිළිතුරු දී ලකුණු බලන්න.'))+'</p>'+btn(t('Start','අරඹමු'),'pv.start()','go')+'</div>'
  if(r.done)return head+review(r,k)+'</div>'
  const i=r.index,q=r.qs[i],missing=r.qs.findIndex(x=>selected(x,k)===null)
- const steps=k===10?`<div class="pvClock">⏱ <b id="pvTime">${Math.max(0,Math.ceil((r.end-Date.now())/1000))}</b> · ${t('Answered','පිළිතුරු දුන් ගණන')} ${i}</div>`:
- '<div class="steps">'+r.qs.map((x,j)=>btn((j+1)+(selected(x,k)!==null?' •':''),'pv.jump('+j+')',i===j?'chosen':'')).join('')+'</div>'
+ const steps=k===10?`<div class="pvClock">⏱ <b id="pvTime">${Math.max(0,Math.ceil((r.end-Date.now())/1000))}</b> ${t('sec','තත්පර')} · ${t('Answered','පිළිතුරු දුන් ගණන')} ${i}</div>`:
+ questionRail(i,r.qs.map(x=>selected(x,k)!==null),'pv.jump')
  const next=i<4?i+1:missing
- return head+steps+'<h3>'+promptFor(q,k,i)+'</h3>'+controls(q,k,i)+
- (k===10?'':`<div>${i?btn('← '+t('Back','ආපසු'),'pv.jump('+(i-1)+')'):''}
+ return head.replace('case pv','case pv playing')+playToolbar()+steps+'<h3 class="playPrompt">'+promptFor(q,k,i)+'</h3>'+controls(q,k,i)+
+ (k===10?'':`<div class="playActions">${i?btn('← '+t('Back','ආපසු'),'pv.jump('+(i-1)+')'):''}
  ${next>=0&&next!==i?btn(t('Next →','ඊළඟ →'),'pv.jump('+next+')','go'):''}
  ${missing<0?btn(t('Submit all five','පිළිතුරු පහම යවන්න'),'pv.finish('+k+')','go'):i===4&&missing===i?'<p>'+t('Complete your answer to submit.','යැවීමට පිළිතුර සම්පූර්ණ කරන්න.')+'</p>':''}</div>`)+'</div>'
 }
@@ -294,7 +294,7 @@ function tick(){
  const r=state[10]
  if(!r||r.done||expired())return
  const el=document.getElementById('pvTime')
- if(el)el.textContent=Math.max(0,Math.ceil((r.end-Date.now())/1000))
+ if(el){const left=Math.max(0,Math.ceil((r.end-Date.now())/1000));el.textContent=left;el.parentElement?.classList.toggle('urgent',left<=10)}
 }
 setInterval(tick,250)
 function pendingRounds(){

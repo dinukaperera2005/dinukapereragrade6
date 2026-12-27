@@ -108,6 +108,8 @@ for(const locale of [true,false]){
 x('si=true')
 x('go(6);begin(1);game.round.index=2;save();go(0)')
 assert.equal(x('recentRound().question'),3)
+assert.match(x('questionRail(1,[true,false],"jump")'),/aria-current="step"/)
+assert.match(x('questionRail(1,[true,false],"jump")'),/max="2" value="1"/)
 x('continueJourney()')
 assert.equal(x('page'),6)
 x('game.round.updated=1;go(16);pv.start();go(0)')

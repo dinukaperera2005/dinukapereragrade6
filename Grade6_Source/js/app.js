@@ -399,6 +399,82 @@ function animateView(){
   [{opacity:0,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],
   {duration:320,delay:Math.min(i,6)*48,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'}))
 }
+function playToolbar(){
+ return `<div class="playToolbar"><button type="button" onclick="toggleSound()" aria-pressed="${soundOn}">${soundOn?t('🔊 Sound on','🔊 හඬ සක්‍රියයි'):t('🔇 Sound off','🔇 හඬ අක්‍රියයි')}</button><button class="focusToggle" type="button" onclick="togglePlayFocus()" aria-pressed="false">${t('⛶ Focus mode','⛶ අවධානය යොමු කරමු')}</button></div>`
+}
+function questionRail(index,flags,handler){
+ const count=flags.filter(Boolean).length
+ const answered=t('Answered','පිළිතුරු දුන් ගණන')
+ return `<div class="questionRail">
+ <div class="railLabels"><b>${t('Question','ප්‍රශ්නය')} ${index+1} / ${flags.length}</b><span>${answered} · <b class="answeredNow">${count}</b></span></div>
+ <progress aria-label="${answered}" max="${flags.length}" value="${count}"></progress>
+ <div class="questionDots">${flags.map((yes,j)=>`<button type="button" onclick="${handler}(${j})" aria-label="${t('Question','ප්‍රශ්නය')} ${j+1}${yes?' ✓':''}" ${index===j?'aria-current="step"':''} class="${yes?'answered':''}">${j+1}</button>`).join('')}</div></div>`
+}
+function updateRail(index,flags){
+ const rail=$('main').querySelector?.('.questionRail')
+ if(!rail)return
+ const count=flags.filter(Boolean).length
+ rail.querySelector('progress').value=count
+ rail.querySelector('.answeredNow').textContent=count
+ const dot=rail.querySelectorAll('button')[index]
+ dot.classList.toggle('answered',flags[index])
+ dot.setAttribute('aria-label',t('Question','ප්‍රශ්නය')+' '+(index+1)+(flags[index]?' ✓':''))
+}
+let playFocused=false,ownsFullscreen=false,previousPrompt=''
+function focusLabel(){
+ const btn=$('main').querySelector?.('.focusToggle')
+ if(btn){
+ btn.textContent=playFocused?t('↙ Exit focus','↙ සාමාන්‍ය තිරයට'):t('⛶ Focus mode','⛶ අවධානය යොමු කරමු')
+ btn.setAttribute('aria-pressed',String(playFocused))
+ }
+}
+function leavePlayFocus(){
+ playFocused=false
+ root.classList?.remove('playFocused')
+ if(ownsFullscreen&&document.fullscreenElement===root)document.exitFullscreen().catch(()=>{})
+ ownsFullscreen=false
+ focusLabel()
+}
+function togglePlayFocus(){
+ if(playFocused){leavePlayFocus();return}
+ playFocused=true
+ root.classList.add('playFocused')
+ focusLabel()
+ window.scrollTo(0,0)
+ if(document.fullscreenEnabled&&!document.fullscreenElement){
+ ownsFullscreen=true
+ root.requestFullscreen().then(()=>{if(!playFocused&&document.fullscreenElement===root)document.exitFullscreen().catch(()=>{})}).catch(()=>{ownsFullscreen=false})
+ }
+}
+document.addEventListener('fullscreenchange',()=>{if(ownsFullscreen&&!document.fullscreenElement)leavePlayFocus()})
+document.addEventListener('keydown',e=>{if(playFocused&&e.key==='Escape')leavePlayFocus()})
+function syncPlay(){
+ const panel=$('main').querySelector?.('.playing')
+ if(!panel){
+ if(playFocused)leavePlayFocus()
+ previousPrompt=''
+ return
+ }
+ focusLabel()
+ panel.querySelectorAll('.choices button').forEach(button=>button.setAttribute('aria-pressed',String(button.classList.contains('chosen'))))
+ const prompt=panel.querySelector('.playPrompt')
+ const key=page+'-'+panel.querySelector('.questionDots [aria-current]')?.textContent+'-'+prompt?.textContent
+ if(key!==previousPrompt){
+ const top=panel.getBoundingClientRect().top
+ if(top<0||top>window.innerHeight*.55)panel.scrollIntoView({block:'start'})
+ if(prompt&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)prompt.animate?.([{opacity:.6,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:185})
+ previousPrompt=key
+ }
+}
+function celebrateRound(){
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!document.createElement)return
+ const box=document.createElement('div')
+ box.className='roundBurst'
+ box.setAttribute('aria-hidden','true')
+ box.innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${i%5*.07}s;color:${['#ecaa27','#22b8a1','#ab85f7','#ff8262'][i%4]}">${i%2?'★':'✦'}</i>`).join('')
+ document.body.appendChild(box)
+ setTimeout(()=>box.remove(),1700)
+}
 function render() {
   refreshTheme()
   root.lang = si ? 'si' : 'en'
@@ -407,6 +483,7 @@ function render() {
   if(teacherRoute)page=31
   shell(labels)
   if(teacherRoute){
+    if(playFocused)leavePlayFocus()
     lastView=31
     school.bar()
     return school.teacherPage(location.hash.split('/')[1])
@@ -415,6 +492,7 @@ function render() {
   let html = page===0 ? home(grade) : trail(labels)
   $('main').innerHTML = html + (page===0?'':page===18||page===19?aboutPage():page<2||page===3||page===4||page>=20?coursePage():catalog())
   school.bar()
+  syncPlay()
   animateView()
 }
 restorePage()

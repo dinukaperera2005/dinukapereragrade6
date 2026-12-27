@@ -1,0 +1,54 @@
+/* Active rounds */
+main .panel.playing{padding:clamp(14px,3vw,32px);text-align:center;background:var(--surface);color:var(--ink);border:1px solid var(--hair);border-radius:25px;box-shadow:0 10px 32px #152f4310;scroll-margin-top:12px;min-width:0}
+.playing>strong{display:block;font-size:1.08em;letter-spacing:0;margin:10px auto;line-height:1.4}
+.playing h2{font-size:1.3em}
+.playToolbar,.railLabels,.playActions,.questionDots{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.playing .playToolbar{margin:0 auto 12px}
+.playing .playToolbar button,.playing .playActions button:not(.go){background:var(--wash);color:var(--accent);font-size:.91em;padding:9px 13px;min-height:44px;margin:0}
+.questionRail{max-width:680px;margin:16px auto}
+.railLabels{font-size:.94em;color:var(--ink)}
+.railLabels>span{color:var(--accent)}
+main .playing .questionRail progress{display:block;border:0;overflow:hidden;width:100%;height:10px;margin:8px auto 14px;background:var(--wash);border-radius:8px;accent-color:#15a28b}
+.questionRail progress::-webkit-progress-bar{background:var(--wash)}
+.questionRail progress::-webkit-progress-value{background:linear-gradient(90deg,#0c8879,#39c69b);border-radius:8px}
+.questionDots,.playActions{justify-content:center}
+main .playing .questionDots button{width:44px;height:44px;padding:0;margin:0;border-radius:50%;background:var(--surface);color:var(--ink);border:1px solid #83a9a7;position:relative;font:800 17px Nunito,sans-serif}
+main .playing .questionDots button.answered{background:#0f766e;color:white;border-color:#0f766e}
+.questionDots button.answered:after{content:'✓';position:absolute;right:-3px;bottom:-3px;font-size:12px;color:#0f5448;background:#b8f6db;width:17px;height:17px;border-radius:50%}
+main .playing .questionDots button[aria-current]{border:2px solid #dc9322;box-shadow:0 0 0 3px #f6b93b50;background:#ffdc86;color:#422b0a}
+main .playing h3.playPrompt{font-size:clamp(20px,2vw,25px);line-height:1.55;padding:clamp(12px,2vw,22px);margin:16px 0;background:color-mix(in srgb,var(--wash) 62%,var(--surface));border:1px solid var(--hair);border-radius:18px;text-wrap:pretty;color:var(--ink);overflow-wrap:anywhere}
+.playing .number{font-size:1.24em;letter-spacing:.04em}
+.playing .choices{margin:16px auto;gap:12px}
+main .playing .choices button{position:relative;min-width:0;overflow-wrap:anywhere;line-height:1.48;padding:14px;min-height:62px;border:2px solid var(--hair);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--hair)}
+main .playing .choices button.chosen{background:#ffdf94!important;color:#35270c!important;border-color:#df941e;box-shadow:0 3px 0 #cc8517}
+.playing .choices button.chosen:after{content:'✓';position:absolute;top:-9px;right:7px;border-radius:50%;width:21px;height:21px;line-height:21px;background:#825109;color:white;font-size:14px}
+.playing .playActions{margin:20px 0 10px;gap:12px}
+.playing .playActions button.go{margin:0;min-height:46px}
+.playing>label{display:block;margin:14px auto}
+.playing input[inputmode=numeric]{font-size:1.1em;min-height:46px;max-width:100%;border-radius:12px}
+.playing button{touch-action:manipulation}
+.playing .pvClock{margin:12px auto;padding:12px;font-variant-numeric:tabular-nums}
+.playing .pvClock.urgent{background:#922737;color:#fff}
+.playFocused body>header,.playFocused body>footer,.playFocused main>:not(.playing,.le),.playFocused main>.le>:not(.playing){display:none}
+html.playFocused{scroll-padding-top:0}
+.playFocused .panel.playing{margin:10px auto 32px}
+.roundBurst{pointer-events:none;position:fixed;inset:0;overflow:hidden;z-index:200}
+.roundBurst i{position:absolute;top:-50px;font-size:28px;animation:starFall 1.3s ease-in both}
+@keyframes starFall{to{transform:translate(24px,85vh) rotate(320deg);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ .playing .choices button.chosen{animation:answerPop .2s ease-out}
+ @keyframes answerPop{from{transform:scale(.96)}to{transform:scale(1)}}
+}
+@media(prefers-reduced-motion:reduce){.roundBurst{display:none}}
+@media(max-width:600px){
+ main .panel.playing{padding:12px 9px}
+ .playing .playToolbar button{font-size:.84em;padding:8px}
+ .playing .playPrompt .number{letter-spacing:0;font-size:1.08em}
+ .playing .choices{grid-template-columns:1fr}
+ .playing .pvKeys{flex-wrap:wrap}
+ .playing .pvKeys button{min-width:40px;min-height:44px}
+ .playing .pvSlots button{min-width:0}
+ .playing .pvBill{grid-template-columns:minmax(0,1fr) 42px 36px 42px}
+ .playing .playActions button.go{padding:11px 14px}
+ .questionDots{gap:7px}
+}

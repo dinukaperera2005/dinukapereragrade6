@@ -660,7 +660,7 @@ function resume(k){if(mode==='practice'&&k!==undefined)demo=practices()[k];scree
 const current=()=>round().qs[round().i]
 function jump(i){round().i=i;draw()}
 function choose(v){current().lang=si?'si':'en';current().choice=v;draw()}
-function type(v){current().lang=si?'si':'en';if(round().k===46){v=v.replace(/\D/g,'').slice(0,1);const digit=document.querySelector('.leLock b.active');if(digit)digit.textContent=v||'–'}if(round().k===29){const tag=document.querySelectorAll('.stall p b')[round().i];if(tag)tag.textContent=v.replace(/\D/g,'').slice(0,9)||'…'}current().input=v.replace(/[^0-9]/g,'').slice(0,9);save();const el=document.querySelector('.le .case progress');if(el)el.value=round().qs.filter(q=>ready(q,round().k)).length;const dot=document.querySelector('.le .case .leQuestions button.chosen');if(dot)dot.textContent=String(round().i+1)+(ready(current(),round().k)?' •':'');const msg=document.querySelector('.le [role=alert]');if(msg&&ready(current(),round().k))msg.remove?.()}
+function type(v){current().lang=si?'si':'en';if(round().k===46){v=v.replace(/\D/g,'').slice(0,1);const digit=document.querySelector('.leLock b.active');if(digit)digit.textContent=v||'–'}if(round().k===29){const tag=document.querySelectorAll('.stall p b')[round().i];if(tag)tag.textContent=v.replace(/\D/g,'').slice(0,9)||'…'}current().input=v.replace(/[^0-9]/g,'').slice(0,9);save();updateRail(round().i,round().qs.map(q=>ready(q,round().k)));const msg=document.querySelector('.le [role=alert]');if(msg&&ready(current(),round().k))msg.remove?.()}
 function hint(){current().hint=true;draw()}
 function ready(q,k){if(q.entries?.includes(""))return false;return k===0?q.choice!==null:q.input!==''&&(k!==2||q.choice!==null)}
 function correct(q,k){return (!q.parts||q.parts.every((v,i)=>+q.entries[i]===v))&&ready(q,k)&&(k===0?q.choice===q.answer:+q.input===q.answer&&(k!==2||q.choice===q.op))}
@@ -794,22 +794,22 @@ function play(r){
  const {k,i,qs}=r,q=current()
  if(r.done)return review(r)
  const choices=k===0?(placeTask(q)[2]||spots().map(x=>x.join(' '))):k===2?labels().map((x,j)=>ops[j]+' '+x):[]
- return `<div class="panel case"><strong>${titles()[k]} · ${i+1} / ${qs.length}</strong>
- <progress value="${qs.filter(x=>ready(x,k)).length}" max="${qs.length}"></progress>
+ return `<div class="panel case playing">${playToolbar()}<strong>${titles()[k]}</strong>
+ ${questionRail(i,qs.map(z=>ready(z,k)),"farm.jump")}
  ${k===4?'<p>'+t('Your time includes breaks. Aim for accuracy first.','ගතවන කාලයට විවේක කාලයත් ඇතුළත්. මුලින්ම නිවැරදිව පිළිතුරු දෙන්න.')+'</p>':''}
  ${k===8&&i===4&&mode==='adventure'&&!player().investment?'<p>'+t('Your first garden costs the total on this final bill. It will be paid once from your farm balance, regardless of your answers.','ඔබේ පළමු වගාවට වැය වන්නේ මේ අවසන් බිලේ එකතුවයි. පිළිතුරු කුමක් වුවත් ඒ මුදල ගොවිපොළේ ශේෂයෙන් එක් වරක් පමණක් ගෙවනවා.')+'</p>':''}
  ${k===48?'<p class="leWeight">'+t('Question value','මෙම ප්‍රශ්නයට ලකුණු')+' · '+q.points+' / 100</p>':''}
  ${k===46?'<div class="leLock">🔐 '+qs.map((z,j)=>'<b class="'+(j===i?'active':'')+'">'+(esc(z.input)||'–')+'</b>').join('')+'</div>':''}
- <h3>${question(q,k)}</h3>
+ <h3 class="playPrompt">${question(q,k)}</h3>
  ${k===2?'<p>'+t('Choose the operation and enter your answer.','ගණිත කර්මය තෝරා පිළිතුර ලියන්න.')+'</p>':''}
  <div class="choices">${choices.map((s,j)=>button(s,'choose('+j+')',q.choice===j?'chosen':'')).join('')}</div>
  ${extras(q,k)}
  ${k&&!q.tickets&&![7,10,11,30,31].includes(k)?`<label>${t('Answer','පිළිතුර')} ${q.unit?unitName(q):""} <input inputmode="numeric" maxlength="${k===46?1:9}" value="${esc(q.input)}" oninput="farm.type(this.value);this.value=this.value.replace(/[^0-9]/g,'')"></label>`:''}
  ${difficult(q,k)?`<div>${button('💡 '+t('Hint','ඉඟියක්'),'hint()')}${q.hint?'<p>'+help(q,k)+'</p>':''}</div>`:''}
  ${r.notice&&!ready(q,k)?'<p role="alert">'+t('Complete this question before submitting.','යැවීමට පෙර මේ ප්‍රශ්නයට පිළිතුරු දෙන්න.')+'</p>':''}
- ${i?button('← '+t('Back','ආපසු'),'jump('+(i-1)+')'):''}
+ <div class="playActions">${i?button('← '+t('Back','ආපසු'),'jump('+(i-1)+')'):''}
  ${i<qs.length-1?button(t('Next →','ඊළඟ →'),'jump('+(i+1)+')','go'):button(t('Submit all answers','සියලු පිළිතුරු යවන්න'),'finish()','go')}
- <div class="leSteps leQuestions">${qs.map((z,j)=>button(String(j+1)+(ready(z,k)?' •':''),'jump('+j+')',i===j?'chosen':'')).join('')}</div></div>`
+ </div></div>`
 }
 function review(r){
  const k=r.k
