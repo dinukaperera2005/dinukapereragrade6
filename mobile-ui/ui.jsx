@@ -19,16 +19,18 @@ const paths=[
  'M4 20v-5h3v5Zm7 0V9h3v11Zm7 0V4h3v16ZM3 10l6-6',
  'M4 6h16M4 12h16M4 18h16'
 ]
-function Portrait({src,small,sinhala}){
+function Portrait({src,small,sinhala,controls}){
  const [ready,setReady]=React.useState(false)
  const [photo,setPhoto]=React.useState(false)
  return <>
    <HalftoneReveal src={src} mode="mono" shape="dot" cellSize={small?3:4}
      angle={45} inkColor="#f4f1ea" paperColor="#0b0b0c" revealRadius={small?115:160}
      linger={0.9} onReady={setReady} className={ready&&!photo?'printed':''}/>
-   {ready&&<button type="button" className="portraitMode" onClick={()=>setPhoto(!photo)}>
-     {photo?(sinhala?'තිත් රටාව':'Dot effect'):(sinhala?'මුල් ඡායාරූපය':'Original photo')}
-   </button>}
+   {ready&&controls&&createPortal(
+    <div className="portraitMode" role="group" aria-label={sinhala?'ඡායාරූපය පෙන්වන ආකාරය':'Portrait style'}>
+     <button type="button" aria-pressed={photo} onClick={()=>setPhoto(true)}>{sinhala?'මුල් ඡායාරූපය':'Original photo'}</button>
+     <button type="button" aria-pressed={!photo} onClick={()=>setPhoto(false)}>{sinhala?'තිත් රටාව':'Dot effect'}</button>
+    </div>,controls)}
  </>
 }
 function refresh(){
@@ -47,7 +49,7 @@ function refresh(){
  const portrait=document.querySelector('.teacherPhoto')
  const src=portrait?.querySelector('img')?.src
  reactRoot.render(<>
- {src&&!quiet.matches&&createPortal(<Portrait src={src} small={innerWidth<=730} sinhala={si}/>,portrait)}
+ {src&&!quiet.matches&&createPortal(<Portrait controls={document.getElementById('portraitControls')} src={src} small={innerWidth<=730} sinhala={si}/>,portrait)}
  {phone.matches&&page!==31&&<nav id="trailNav" aria-label={si?'ප්‍රධාන මෙනුව':'Main navigation'}>
  <Dock items={items} theme={dark?'dark':'light'} baseItemSize={size} gap={3} panelHeight={size+12} magnification={size+(quiet.matches?0:4)} showLabels={false} bounce={!quiet.matches} tiles={false} showIndicators={false}/>
  </nav>}

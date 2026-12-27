@@ -207,7 +207,7 @@ function aboutPage(){
  <b class="dpMotto" lang="si">ගණිතයේ නියත <em>A</em></b>
  <p>${t('Explore Grade 6 mathematics through games in English and Sinhala. Try each activity at your own pace and review your answers.','සිංහලෙන් හෝ ඉංග්‍රීසියෙන් ක්‍රීඩා කරමින් 6 ශ්‍රේණියේ ගණිතය ඉගෙන ගනිමු. ඔබේ වේගයට ක්‍රියාකාරකම් කරලා පිළිතුරු පරීක්ෂා කර බලන්න.')}</p>
  <div class="teacherBio">
- <div class="teacherPhoto"><img src="assets/dinuka-perera.webp" alt="${t('Dinuka Perera','දිනුක පෙරේරා')}"></div>
+ <div class="portraitStack"><div class="teacherPhoto"><img src="assets/dinuka-perera.webp" alt="${t('Dinuka Perera','දිනුක පෙරේරා')}"></div><div id="portraitControls"></div></div>
  <div class="teacherText"><h2>${t('About Teacher','ගුරුවරයා ගැන')}</h2>
  <div class="teacherName">${t('Dinuka Perera','දිනුක පෙරේරා')}</div>
  <p>${t('Dinuka Perera studied at Maliyadeva College, Kurunegala. He earned district rankings from the Grade 5 Scholarship Examination through to the Advanced Level, with nine A grades at Ordinary Level and three A grades at Advanced Level. He is now an engineering undergraduate at the University of Moratuwa.','ශිෂ්‍යත්ව විභාගයේ සිටම සාමාන්‍ය පෙළ A9 සහ උසස් පෙළ A3 සමඟ දිස්ත්‍රික් ශ්‍රේණි සහිතව කුරුණෑගල මලියදේව විද්‍යාලයෙන් උගත් මොරටුව විශ්වවිද්‍යාලයේ ඉංජිනේරු පීඨයේ විද්‍යාර්ථයෙකි.')}</p>
@@ -877,5 +877,5 @@ const island=(()=>{
 restorePage()
 // Optional enhancement. Keep ordinary navigation usable even if the bundle fails.
 const trailScript=document.createElement('script')
-trailScript.src='js/trail-ui.js?v=2'
+trailScript.src='js/trail-ui.js?v=3'
 document.head.appendChild(trailScript)
