@@ -1,4 +1,4 @@
-React Bits (Dock, Gradient Text, Click Spark) — https://reactbits.dev
+React Bits (Dock, Gradient Text, Click Spark, Halftone Reveal) — https://reactbits.dev
 
 MIT + Commons Clause License Condition v1.0
 

@@ -65,3 +65,11 @@ html.playFocused main>.ft{display:block;margin-top:0}
  #trailNav .dock{padding-block:4px}
  .adventureHome .summit .intro{padding-bottom:14px}
 }
+.teacherPhoto{position:relative;isolation:isolate}
+.teacherPhoto:has(.halftone-reveal) img{transform:none}
+.teacherPhoto .halftone-reveal{position:absolute;inset:0;opacity:0;pointer-events:none;touch-action:pan-y pinch-zoom;transition:opacity .25s ease}
+.teacherPhoto .halftone-reveal.printed{opacity:1;pointer-events:auto}
+.teacherPhoto .portraitMode{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);border:1px solid #ffda83;background:#102f42f5;color:#fff9eb;font:800 14px/1.4 Nunito,sans-serif;border-radius:24px;min-height:44px;padding:7px 16px;white-space:nowrap;box-shadow:0 2px 12px #0002}
+.teacherPhoto .portraitMode:lang(si){font:800 17px/1.4 'Abhaya Libre',serif}
+.teacherPhoto .portraitMode:focus-visible{outline:3px solid #ffda83;outline-offset:2px}
+@media print{.teacherPhoto .halftone-reveal,.teacherPhoto .portraitMode{display:none}}

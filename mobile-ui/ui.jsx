@@ -4,6 +4,7 @@ import {createPortal} from 'react-dom'
 import Dock from './Dock.jsx'
 import ClickSpark from './ClickSpark.jsx'
 import GradientText from './GradientText.jsx'
+import HalftoneReveal from './HalftoneReveal.jsx'
 import './touch.css'
 
 const host=document.createElement('div')
@@ -18,6 +19,18 @@ const paths=[
  'M4 20v-5h3v5Zm7 0V9h3v11Zm7 0V4h3v16ZM3 10l6-6',
  'M4 6h16M4 12h16M4 18h16'
 ]
+function Portrait({src,small,sinhala}){
+ const [ready,setReady]=React.useState(false)
+ const [photo,setPhoto]=React.useState(false)
+ return <>
+   <HalftoneReveal src={src} mode="mono" shape="dot" cellSize={small?3:4}
+     angle={45} inkColor="#f4f1ea" paperColor="#0b0b0c" revealRadius={small?115:160}
+     linger={0.9} onReady={setReady} className={ready&&!photo?'printed':''}/>
+   {ready&&<button type="button" className="portraitMode" onClick={()=>setPhoto(!photo)}>
+     {photo?(sinhala?'තිත් රටාව':'Dot effect'):(sinhala?'මුල් ඡායාරූපය':'Original photo')}
+   </button>}
+ </>
+}
 function refresh(){
  if(typeof page==='undefined')return
  const dark=document.documentElement.dataset.theme==='dark'
@@ -31,7 +44,10 @@ function refresh(){
    icon:<span className="navGlyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[i]}/></svg><span>{label}</span></span>,
    onClick:()=>i===4?drawerOpen():go([0,1,32,2][i])
  }))
+ const portrait=document.querySelector('.teacherPhoto')
+ const src=portrait?.querySelector('img')?.src
  reactRoot.render(<>
+ {src&&!quiet.matches&&createPortal(<Portrait src={src} small={innerWidth<=730} sinhala={si}/>,portrait)}
  {phone.matches&&page!==31&&<nav id="trailNav" aria-label={si?'ප්‍රධාන මෙනුව':'Main navigation'}>
  <Dock items={items} theme={dark?'dark':'light'} baseItemSize={size} gap={3} panelHeight={size+12} magnification={size+(quiet.matches?0:4)} showLabels={false} bounce={!quiet.matches} tiles={false} showIndicators={false}/>
  </nav>}

@@ -877,5 +877,5 @@ const island=(()=>{
 restorePage()
 // Optional enhancement. Keep ordinary navigation usable even if the bundle fails.
 const trailScript=document.createElement('script')
-trailScript.src='js/trail-ui.js?v=1'
+trailScript.src='js/trail-ui.js?v=2'
 document.head.appendChild(trailScript)
