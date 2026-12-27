@@ -79,6 +79,7 @@ function moduleIllustration(i,id){
 function coursePage(){
  const tree=syllabus(),[name,children]=tree[page||1]
  if(page===24)return farm.view()
+ if(page>=25&&page<=30)return fieldTrips.view()
  if(!children?.length){
    const index=tree[coursePath().at(-2)][1].indexOf(page)
    return `<div class="panel moduleRow mod${index} soonPanel">
@@ -99,7 +100,7 @@ function coursePage(){
  return `<button class="pickCard coursePick tone${i}" onclick="go(${id})">
  <span class="cover">${moduleIllustration(i,id)}<b class="pickIndex">0${i+1}</b></span>
  <span class="pickBody"><b class="pickName">${title}</b>
- ${size?`<span class="courseCount">${done} / ${size} ${t('games','ක්‍රීඩා')} <b>${pct}%</b></span><span class="track"><i style="width:${pct}%"></i></span>`:`<span class="state soon">${t('Coming soon','ළඟදීම')}</span>`}
+ ${size?`<span class="courseCount">${done} / ${size} ${t('games','ක්‍රීඩා')} <b>${pct}%</b></span><span class="track"><i style="width:${pct}%"></i></span>`:`<span class="state ${id>=22?'fresh':'soon'}">${id>=22?'🎮 '+fieldTrips.practice():t('Coming soon','ළඟදීම')}</span>`}
  <span class="pickFoot"><span>${tree[id][1]?.length?tree[id][1].length+' '+(page===1?t('modules','මොඩියුල'):t('topics','පාඩම්')):''}</span><b>${t('Open','විවෘත කරන්න')} →</b></span></span></button>`
  }).join('')}</div>`
 }
@@ -522,4 +523,209 @@ function render() {
   if(typeof window.scrollY==='number')topVisibility()
   animateView()
 }
+// Term 1 practice. Guide outcomes 9–10, 36, 30–31, 7–8, 5–6, 11–12.
+// No student identifiers, persistent storage or changes to the assessed catalogue.
+const fieldTrips=(()=>{
+ const trips=[
+ ['🚂','Number Line Express','සංඛ්‍යා රේඛා දුම්රිය','🏔️🌲🏡🌲','Find each stop and guide the train home.','නිවැරදි නැවතුම් සොයා දුම්රිය ගමනාන්තයට ගෙන යමු.'],
+ ['🏗️','Little Architect','පුංචි ගෘහ නිර්මාණ ශිල්පියා','🏠🏡🏫🏘️','Read the angles and build a town.','කෝණ හඳුනාගෙන නගරයක් ගොඩනඟමු.'],
+ ['🚌','Time Travellers','කාල සංචාරකයෝ','🌴🏞️🛕🏖️','Plan a day trip from Kurunegala to Kandy.','කුරුණෑගල සිට මහනුවරට දිනක චාරිකාවක් සැලසුම් කරමු.'],
+ ['🛒','Smart Shopper','දක්ෂ පාරිභෝගිකයා','🍊🍇🥕🍍','Estimate the harvest and shop within your budget.','අස්වැන්න නිමානය කර අතේ ඇති මුදලට බඩු ගනිමු.'],
+ ['⛵','Treasure Island','නිධන් දූපත','🌴🗿🗝️💎','Use factors and divisibility to open the chest.','සාධක හා භාජ්‍යතා රීති යොදා නිධන් පෙට්ටිය විවෘත කරමු.'],
+ ['🚀','Space Explorers','අභ්‍යවකාශ ගවේෂකයෝ','🌍🌙🪐🌟','Decode the star patterns to bring the crew home.','තරු රටා හඳුනාගෙන ගගනගාමීන් ආපසු ගෙන්වා ගනිමු.']]
+ const range=n=>Array.from({length:n},(_,i)=>i)
+ 
+ const states={}
+ function missions(id,seed){
+ let k=seed
+ const rand=n=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return Math.floor(k/4294967296*n)}
+ const pick=a=>a[rand(a.length)]
+ const cards=[]
+ const add=(q,options,answer,why,visual='',mode='',hint='')=>{
+ const list=[...new Set(options)]
+ if(!['rail','dial'].includes(mode))for(let i=list.length-1;i>0;i--){const j=rand(i+1);[list[i],list[j]]=[list[j],list[i]]}
+ cards.push({q,list,answer:[answer].flat(),why,visual,mode,hint})}
+ const seq=a=>'<div class="ftSeq">'+a.join('　')+'</div>'
+ const svg=body=>'<svg class="ftArt" viewBox="0 0 240 164" aria-hidden="true">'+body+'</svg>'
+ const line=(x,y,u,v,color='#124967',w=4)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round"/>'
+ const label=(x,y,s)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="14" font-weight="bold" fill="#10354a">'+s+'</text>'
+ if(id===25){
+ const d=pick([5,10,20,50]),start=d*(1+rand(5)),track=range(7).map(i=>start+i*d),j=2+rand(3)
+ add(t('Which number belongs at the missing stop?','හිස් නැවතුමේ තිබිය යුතු සංඛ්‍යාව කුමක් ද?'),[track[j],track[j]+1,track[j]-1,track[j]+2*d],track[j],track[j-1]+' + '+d+' = '+track[j],seq(track.map((x,i)=>i===j?'?':x)))
+ const a=1+rand(3),b=1+rand(3),ints=[-3,-2,-1,0,1,2,3]
+ add(t('Sea level is 0. Tap the stop '+a+' m below sea level.','මුහුදු මට්ටම 0 යි. ඊට මීටර් '+a+'ක් පහළ නැවතුම තෝරන්න.'),ints,-a,t('Below sea level is negative.','මුහුදු මට්ටමට පහළ පිහිටීම් ඍණ සංඛ්‍යාවලින් දක්වමු.'),'','rail')
+ add(t('Stop at the integer exactly between '+(-b-1)+' and '+(-b+1)+'.',(-b-1)+' හා '+(-b+1)+' අතර ඇති නිඛිලය තෝරන්න.'),ints,-b,[-b-1,-b,-b+1].join(' → '),'','rail')
+ const x=-2-rand(6),y=x+1
+ add(t('Choose the correct sign.','සුදුසු සංකේතය තෝරන්න.'),['<','=','>'],'<',t('The number farther right is greater.','සංඛ්‍යා රේඛාවේ දකුණු පසින් ඇති සංඛ්‍යාව විශාලයි.'),seq([x,'?',y]))
+ const nums=[x,-1,0,a,b+4],asc=rand(2)
+ add(asc?t('Tap the carriages in ascending order.','ආරෝහණ පටිපාටියට මැදිරි තෝරන්න.'):t('Tap the carriages in descending order.','අවරෝහණ පටිපාටියට මැදිරි තෝරන්න.'),nums,asc?nums:[...nums].reverse(),t('Numbers increase from left to right.','වමේ සිට දකුණට සංඛ්‍යාවල අගය වැඩි වේ.'),'','order')
+ }
+ if(id===26){
+ const types=[t('Acute','සුළු කෝණය'),t('Right','ඍජුකෝණය'),t('Obtuse','මහා කෝණය'),t('Straight','සරල කෝණය'),t('Reflex','පරාවර්ත කෝණය')]
+ const names=pick(['ABC','PQR','XYZ']),[A,B,C]=names
+ function angle(deg){
+ const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r)
+ return svg('<path d="M120 82h39 A39 39 0 '+(deg>180?1:0)+' 0 '+(120+39*c)+' '+(82-39*s)+' Z" fill="#ffd36b" stroke="#c3720b" stroke-width="2"/>'+line(120,82,181,82)+line(120,82,120+61*c,82-61*s)+label(198,87,A)+label(107,100,B)+label(120+73*c,87-73*s,C))}
+ add(t('Which shows an angle changing?','කෝණයේ විශාලත්වය වෙනස් වන අවස්ථාව කුමක් ද?'),[t('A door opening','දොරක් විවෘත කිරීම'),t('A corner of a table','මේසයක මුල්ලක්')],t('A door opening','දොරක් විවෘත කිරීම'),t('The door turns about its hinges.','දොර සරනේරු වටා හැරෙන විට කෝණය වෙනස් වේ.'),'🚪')
+ const art=angle(pick([45,60,120]))
+ add(t('Name the marked angle.','පාට කර ඇති කෝණය නම් කරන්න.'),['∠'+names,'∠'+B+A+C,'∠'+A+C+B],'∠'+names,t('The vertex is the middle letter.','ශීර්ෂය දැක්වෙන අකුර මැදින් ලියමු.'),art)
+ add(t('Which pair forms the arms of ∠','∠')+names+t('?',' කෝණයේ බාහු යුගලය කුමක් ද?'),[B+A+' · '+B+C,A+B+' · '+A+C,C+A+' · '+C+B],B+A+' · '+B+C,t('Both arms start at ','බාහු දෙකම ආරම්භ වන ශීර්ෂය ')+B,art)
+ const turn=pick([0,2,3,4])
+ add(t('Turn the crane arm to make this angle: ','දොඹකරයේ බාහුව හරවා මේ කෝණය සාදන්න. ')+types[turn],types,types[turn],t('Compare the shaded turn with a quarter turn and a half turn.','පාට කළ කොටස වට කාලක් හා වට භාගයක් සමඟ සසඳන්න.'),j=>angle([45,90,135,180,270][j]),'dial')
+ const offset=rand(5)
+ for(let i=0;i<5;i++){
+ const n=(offset+i*3)%5
+ add(t('Which angle is shaded on the plan?','සැලැස්මේ පාට කර ඇත්තේ කුමන වර්ගයේ කෝණයක් ද?'),types,types[n],[t('Smaller than a right angle.','ඍජුකෝණයකට වඩා කුඩායි.'),t('A quarter turn.','වටයකින් හතරෙන් එකයි.'),t('Between a right and a straight angle.','ඍජුකෝණයකට වඩා විශාලයි. සරල කෝණයකට වඩා කුඩායි.'),t('A half turn.','වටයකින් අඩක්.'),t('More than half a turn but less than a full turn.','වට භාගයකට වඩා වැඩියි. සම්පූර්ණ වටයකට වඩා අඩුයි.')][n],angle([pick([40,65]),90,pick([110,145]),180,pick([225,300])][n]))}
+ }
+ if(id===27){
+ const pad=n=>String(n).padStart(2,'0'),time=m=>pad(Math.floor(m/60))+':'+pad(m%60)
+ const h=6+rand(4),m=pick([15,25,35,45]),dep=h*60+m,duration=pick([85,95,105]),end=dep+duration
+ const hand=(v,l,color,w)=>line(120,82,120+l*Math.sin(v*Math.PI*2),82-l*Math.cos(v*Math.PI*2),color,w)
+ const clock=minutes=>svg('<circle cx="120" cy="82" r="77" fill="white" stroke="#11786a" stroke-width="6"/>'+range(60).map(i=>line(120+70*Math.sin(i*Math.PI/30),82-70*Math.cos(i*Math.PI/30),120+66*Math.sin(i*Math.PI/30),82-66*Math.cos(i*Math.PI/30),'#72989e',1)).join('')+range(12).map(i=>label(120+56*Math.sin(i*Math.PI/6),87-56*Math.cos(i*Math.PI/6),i||12)).join('')+hand(minutes/720,34,'#123f59',6)+hand(minutes/60,48,'#d94318',3))
+ add(t('Read the morning departure clock.','උදෑසන බස් රථය පිටත් වන වේලාව තෝරන්න.'),[dep,dep+5,dep-5,dep+60].map(time),time(dep),t('Each gap between neighbouring numbers is five minutes.','යාබද අංක දෙකක් අතර කාලය මිනිත්තු 5 යි.'),clock(dep))
+ add(t('How many minutes does the journey take?','ගමනට මිනිත්තු කීයක් ගත වේ ද?'),[duration,duration+10,duration-10,duration+60],duration,(60-m)+' + '+(duration-60+m)+' = '+duration,seq([time(dep),'→',time(end)]),'',t('Count to the next full hour first.','පළමුව ඊළඟ පැය දක්වා මිනිත්තු ගණන් කරන්න.'))
+ const dialTimes=range(13).map(j=>h*60+j*5),target=pick([1,2,5,7,8,10,11])
+ add(t('Set the station clock to ','දුම්රිය ස්ථානයේ ඔරලෝසුව ')+time(dialTimes[target])+t('. Each tap moves five minutes.',' ලෙස සකසන්න. එක් වරකට මිනිත්තු පහක් වෙනස් වේ.'),dialTimes.map(time),time(dialTimes[target]),t('The long hand shows minutes.','දිගු කටුවෙන් මිනිත්තු දැක්වේ.'),j=>clock(dialTimes[j]),'dial')
+ const sec=15+rand(30)
+ add(t('A signal lasts 2 minutes and '+sec+' seconds. How many seconds is that?','සංඥාව මිනිත්තු 2ක් හා තත්පර '+sec+'ක් පවතී. ඒ තත්පර කීය ද?'),[120,60,200,100].map(n=>n+sec),120+sec,'2 × 60 + '+sec+' = '+(120+sec),'🚦')
+ const pm=1+rand(5),stamp=(pm+12)+':05:09'
+ add(t('Choose the standard time.','සම්මත ආකාරයට ලියූ වේලාව තෝරන්න.'),[stamp,pad(pm)+':05:09',(pm+12)+':09:05'],stamp,pm+' + 12 = '+(pm+12),seq([t(pm+':05:09 p.m.','ප.ව. '+pm+':05:09')]))
+ const day=13+rand(15),date='2027.03.'+day
+ add(t('Stamp the ticket for '+day+' March 2027.','2027 මාර්තු '+day+' දිනට අදාළ ප්‍රවේශ පත්‍රය තෝරන්න.'),[date,day+'.03.2027','2027.'+day+'.03'],date,t('Year, month, day.','වර්ෂය, මාසය, දිනය.'),'🎟️')
+ const times=[dep,end,720,(pm+12)*60+5,1080].map(time)
+ add(t('Put the day’s tickets in time order.','දවසේ ප්‍රවේශ පත්‍ර වේලාව අනුව පිළිවෙළට තෝරන්න.'),times,times,t('Compare hours first, then minutes.','පළමුව පැය ද ඉන්පසු මිනිත්තු ද සසඳන්න.'),'','order')
+ }
+ if(id===28){
+ const count=26+rand(9),points=range(40)
+ for(let i=39;i>0;i--){let j=rand(i+1);[points[i],points[j]]=[points[j],points[i]]}
+ add(t('Estimate the number of oranges. Which choice is closest?','දොඩම් ගෙඩි ගණන නිමානය කරන්න. වඩාත් ආසන්න අගය කුමක් ද?'),[10,20,30,50],30,t('There are '+count+' oranges. The closest choice is 30.','දොඩම් ගෙඩි '+count+'ක් තිබේ. දී ඇති අගයන් අතරින් වඩාත් ආසන්න අගය 30 යි.'),svg(points.slice(0,count).map(i=>'<circle cx="'+(20+i%8*28)+'" cy="'+(25+Math.floor(i/8)*28)+'" r="11" fill="#ff9c22" stroke="#dc660a"/>'+line(20+i%8*28,15+Math.floor(i/8)*28,25+i%8*28,11+Math.floor(i/8)*28,'#137149',4)).join('')))
+ const prices=[125+10*rand(20),340+rand(110),150+rand(210)]
+ for(const [i,unit] of [[0,10],[1,100]]){
+ const price=prices[i],near=Math.round(price/unit)*unit,low=Math.floor(price/unit)*unit
+ add(t('Round the price to the nearest '+unit+'.','මිල ආසන්න '+unit+'ට වටයන්න.'),[near-unit,near,near+unit],near,low+' ≤ '+price+' < '+(low+unit)+' · '+t('From ','')+(low+unit/2)+t(' onwards, round up.',' සිට ඉහළ අගයට වටයමු.'),seq([i?'🍇':'🍊',t('Rs. ','රු. ')+price]))}
+ const rounded=prices.map(n=>100*Math.round(n/100)),sum=rounded.reduce((a,b)=>a+b),bill=seq(prices.map((p,i)=>['🍊','🍇','🍍'][i]+p))
+ add(t('Estimate the total in rupees. Round each price to the nearest 100 first.','එක් එක් මිල ආසන්න 100ට වටයා මුළු මිල රුපියල්වලින් නිමානය කරන්න.'),[sum-100,sum,sum+100,sum+200],sum,rounded.join(' + ')+' = '+sum,bill,'',t('Round each price separately before adding.','එකතු කිරීමට පෙර මිල ගණන් වෙන වෙනම වටයන්න.'))
+ const cash=sum+pick([-100,100])
+ add(t('You have Rs. '+cash+'. Which is larger?','ඔබ ළඟ රු. '+cash+'ක් ඇත. වැඩි අගය කුමක් ද?'),[t('My money','මා ළඟ ඇති මුදල'),t('Estimated total','නිමාන කළ මුළු මිල')],cash>sum?t('My money','මා ළඟ ඇති මුදල'):t('Estimated total','නිමාන කළ මුළු මිල'),cash+(cash>sum?' > ':' < ')+sum,seq(['💵 '+cash,'🛒 ≈ '+sum]))
+ }
+ if(id===29){
+ const n=pick([18,24,30,36,42,48,60,72]),f=range(n).map(i=>i+1).filter(i=>n%i===0)
+ add(t('Collect every key that is a factor of '+n+'.',n+'හි සියලු සාධක තෝරන්න.'),[...f,n-1,n+1,11],f,f.filter(x=>x*x<=n).map(i=>i+' × '+n/i).join(' · '),'🔑 '+n,'multi',t('Find pairs whose product is '+n+'.','ගුණිතය '+n+' වන සංඛ්‍යා යුගල සොයන්න.'))
+ const d=3+rand(7),path=range(5).map(i=>(i+1)*d)
+ add(t('Cross the bridge. Tap the first five positive multiples of '+d+' in order.',d+'හි පළමු ධන ගුණාකාර පහ පිළිවෙළට තෝරා පාලමෙන් එතෙර වන්න.'),[...path,d+1,3*d-1],path,t('Add '+d+' at each step.','එක් පියවරක දී '+d+' බැගින් එකතු කරන්න.'),'🌊 🪨 🌊','order')
+ const rules={2:t('The last digit must be even.','අවසන් ඉලක්කම ඉරට්ටේ විය යුතුයි.'),3:t('The digit sum must be divisible by 3.','ඉලක්කම්වල එකතුව 3න් බෙදිය යුතුයි.'),4:t('Check whether the last two digits form a multiple of 4.','අවසන් ඉලක්කම් දෙකෙන් සෑදෙන සංඛ්‍යාව 4න් බෙදේ දැයි බලන්න.'),5:t('Look for 0 or 5 at the end.','අවසන් ඉලක්කම 0 හෝ 5 විය යුතුයි.'),6:t('It must be divisible by both 2 and 3.','2න් හා 3න් යන දෙකෙන්ම බෙදිය යුතුයි.'),9:t('The digit sum must be divisible by 9.','ඉලක්කම්වල එකතුව 9න් බෙදිය යුතුයි.'),10:t('The last digit must be 0.','අවසන් ඉලක්කම 0 විය යුතුයි.')}
+ for(const v of [2,5,10,3,4,6,9]){
+ const a=(20+rand(70))*v,nums=[a,a+1,a+v,a+2*v-1]
+ add(t('Choose every chest whose coins can be shared equally among '+v+' sailors with none left over.','නාවිකයන් '+v+' දෙනකු අතර ඉතිරි නැතිව කාසි සම සේ බෙදිය හැකි සියලු පෙට්ටි තෝරන්න.'),nums,[a,a+v],rules[v],'🪙 ÷ '+v,'multi',v===6||v===9||v===4?rules[v]:'')}
+ }
+ if(id===30){
+ const start=1+rand(9),signal=range(8).map(i=>start+i)
+ for(const odd of [0,1])add(odd?t('Light up every odd number.','සියලු ඔත්තේ සංඛ්‍යා තෝරන්න.'):t('Light up every even number.','සියලු ඉරට්ටේ සංඛ්‍යා තෝරන්න.'),signal,signal.filter(n=>n%2===odd),odd?t('Dividing by 2 leaves 1.','2න් බෙදූ විට ශේෂය 1 යි.'):t('Dividing by 2 leaves no remainder.','2න් බෙදූ විට ශේෂය 0 යි.'),'🛰️','multi')
+ const prime=n=>n>1&&!range(n-2).some(i=>n%(i+2)===0),stars=[1,2,3,4,9,11,15,17,21,23,25,29].filter((n,i)=>i<5||rand(2))
+ for(const p of [true,false])add(p?t('Collect all the prime numbers.','සියලු ප්‍රථමක සංඛ්‍යා තෝරන්න.'):t('Collect all the composite numbers.','සියලු සංයුත සංඛ්‍යා තෝරන්න.'),stars,stars.filter(n=>n>1&&prime(n)===p),t('Primes have exactly two factors. Composite numbers have more. 1 is neither.','ප්‍රථමක සංඛ්‍යාවකට සාධක දෙකක් පමණක් ඇත. සංයුත සංඛ්‍යාවකට දෙකකට වඩා ඇත. 1 මේ දෙවර්ගයටම අයත් නැත.'),'🌠','multi')
+ for(const tri of [false,true]){
+ const n=3+rand(3),total=m=>tri?m*(m+1)/2:m*m,z=total(n+1)
+ const dots=svg(range(n).map(i=>range(tri?i+1:n).map(j=>'<circle cx="'+(120+24*j-12*(tri?i:n-1))+'" cy="'+(82+24*i-12*(n-1))+'" r="8" fill="#ed9b19" stroke="#aa5508"/>').join('')).join(''))
+ add(tri?t('Add one more row to this triangle. How many stars in all?','මේ ත්‍රිකෝණයට ඊළඟ පේළිය එක් කළ විට මුළු තරු ගණන කීය ද?'):t('Build the next square with one more row and one more column. How many stars in all?','තවත් පේළියක් හා තීරුවක් එක් කර ඊළඟ සමචතුරස්‍රය සාදන්න. මුළු තරු ගණන කීය ද?'),[z,z-1,z+1,total(n)],(z),tri?total(n)+' + '+(n+1)+' = '+z:(n+1)+' × '+(n+1)+' = '+z,dots+seq([...range(n).map(i=>total(i+1)),'?']),'',tri?t('Add a row of '+(n+1)+' stars.','තරු '+(n+1)+'ක පේළියක් එක් කරන්න.'):t('Each side grows by one.','එක් එක් පැත්තට තරුවක් බැගින් වැඩි වේ.'))}
+ }
+ return cards
+ }
+ const style=`<style>
+.ft{max-width:850px;margin:16px auto;text-align:center;isolation:isolate}
+.ft .ftSky{border-radius:24px;background:linear-gradient(165deg,var(--sky),#e6faf6);color:#10344d;overflow:hidden;position:relative;padding:18px 12px 0}
+.ftSky h2{color:inherit;margin:4px auto;font-size:clamp(23px,4vw,34px)}
+.ftSky small{font-weight:bold;letter-spacing:.06em}
+.ftRoad{height:74px;position:relative;border-bottom:8px double #397578;margin:0 4% 12px}
+.ftRoad:before{position:absolute;content:"";inset:50% -20% -100%;border-radius:50%;background:#98d5b7}
+.ftRoad span{position:absolute;bottom:5px;font-size:clamp(24px,5vw,42px);transform:translateX(-50%);filter:grayscale(1);opacity:.42}
+.ftRoad .built{filter:none;opacity:1}
+.ftRoad b{position:absolute;bottom:0;left:5%;font-size:38px;transform:translateX(-50%);transition:left .5s;filter:drop-shadow(0 4px 2px #20334b44)}
+.ftBody{padding:clamp(12px,3vw,26px);margin-top:12px;border:1px solid #799e9e55;border-radius:22px;background:#7abdb90b}
+.ft h3{font-size:clamp(18px,3vw,24px);line-height:1.55;margin:6px 0 16px}
+.ft .ftArt{display:block;width:min(100%,300px);margin:auto;background:#fff9e8;border-radius:18px}
+.ftVisual{font-size:32px}.ftSeq{font:bold clamp(17px,3vw,25px)/1.8 system-ui;overflow-wrap:anywhere}
+.ftGrid{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:16px auto}
+.ftGrid button{flex:1 1 92px;max-width:320px;min-height:54px;background:#e7f6f2;color:#10475a;border:2px solid #98c6be;box-shadow:0 3px #80b5ad;font-size:18px;line-height:1.45;padding:8px}
+.ftGrid button[aria-pressed=true]{background:#ffdc83;color:#412d08;border-color:#cb8a16;box-shadow:0 3px #cb8a16}
+.ft button:disabled{opacity:.66;cursor:default}.ftGrid .ftRight:disabled{opacity:1;border-color:#12805c;background:#c7f6d7;color:#063f32;box-shadow:0 3px #12805c}
+.ftRail{position:relative;flex-wrap:nowrap;gap:0;padding:50px 0 6px;background:linear-gradient(transparent 41%,#628490 41% 44%,transparent 44%)}
+.ftRail button{min-width:0;padding:0;flex:1;font-size:16px}
+.ftRail span{position:absolute;top:0;transform:translateX(-50%);transition:left .3s}
+.ftActions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px auto}
+.ftActions button{min-height:46px;background:#11675f;color:white;border-radius:14px;padding:10px 20px}.ft details{margin:12px}.ft summary{cursor:pointer}
+.ftReview{background:#d9f6ec;color:#123e40;border-radius:15px;padding:14px;line-height:1.7}.ftReview.again{background:#fff1cc;color:#533609}
+.ft progress{accent-color:#157b70;display:block;width:90%;height:10px;margin:auto}
+.ft :focus-visible{outline:3px solid #da8620;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.ftRoad b{animation:ftBob 2s ease-in-out infinite}.ftReview,.ftArt{animation:ftIn .3s ease-out}}
+@keyframes ftBob{50%{transform:translate(-50%,-7px)}}@keyframes ftIn{from{opacity:.3;transform:translateY(7px)}}
+@media(prefers-reduced-motion:reduce){.ft *{transition:none!important}}
+</style>`
+ const safe=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ const fresh=()=>({seed:Math.floor(Math.random()*4294967296),index:-1,chosen:[],stars:0,locked:false})
+ const practice=()=>t('Practice','පුහුණුව')
+ function view(){
+ const id=page, [icon,en,sl,land,goal,aim]=trips[id-25],s=states[id]??=fresh(),deck=missions(id,s.seed),total=deck.length,i=s.index,q=deck[i]
+ const pct=Math.max(0,(i+Number(s.locked))/total),done=i===total
+ const action=(title,op,disabled=false)=>`<button onclick="fieldTrips.act('${op}')" ${disabled?'disabled':''}>${title}</button>`
+ const head=`<div class="ftSky" style="--sky:${['#bee7ff','#ffdb9d','#98ece0','#ffe89c','#9edff6','#c9bdff'][id-25]}"><small>${practice()} · ${i<0?total+' '+t('missions','මෙහෙයුම්'):Math.min(i+1,total)+' / '+total+'　⭐ '+s.stars}</small><h2>${t(en,sl)}</h2><div class="ftRoad" aria-hidden="true">${[...land].filter(x=>x!=='️').map((x,j)=>`<span class="${pct>=(j+1)/4?'built':''}" style="left:${18+j*21}%">${x}</span>`).join('')}<b style="left:${5+pct*90}%">${icon}</b></div><progress max="1" value="${pct}"></progress></div>`
+ let body=''
+ if(!q){
+ body=`<h3>${done?'🏆 '+t('Journey complete!','ගමන අවසන්!')+' '+s.stars+' / '+total+' ⭐':t(goal,aim)}</h3><p>${t('Play at your own pace. Practice stars reset on reload and do not count towards your report.','ඔබට පහසු වේගයෙන් ක්‍රීඩා කරන්න. පිටුව නැවත පූරණය කළ විට පුහුණු තරු මැකේ. ඒවා ප්‍රගති වාර්තාවට එක් නොවේ.')}</p><div class="ftActions">${action(done?t('Play again','නැවත ක්‍රීඩා කරමු'):t('Start','අරඹමු')+' →','start')}${done?btn(t('Back to module','මොඩියුලයට යමු'),'go('+coursePath().at(-2)+')'):''}</div>`
+ }else{
+ const dial=q.mode==='dial',pos=s.chosen[0]??(id===26?1:0)
+ const chosen=s.chosen.map(j=>q.list[j]),order=q.mode==='order',rail=q.mode==='rail'
+ const show=values=>values.map(safe).join(order?' → ':' · ')
+ body=`<h3 tabindex="-1">${q.q}</h3><div class="ftVisual">${dial?q.visual(pos):q.visual}</div>
+ ${q.hint&&!s.locked?`<details><summary>💡 ${t('Hint','ඉඟියක්')}</summary>${q.hint}</details>`:''}
+ ${dial?`<div class="ftGrid">${s.locked?'':action(id===26?t('↻ Smaller','↻ කුඩා කරමු'):'− 5',String(pos-1),pos===0)+action(id===26?t('↺ Larger','↺ විශාල කරමු'):'+ 5',String(pos+1),pos===q.list.length-1)}</div>`:`<div class="ftGrid ${rail?'ftRail':''}">${rail?`<span aria-hidden="true" style="font-size:29px;left:${((s.chosen[0]??3)+.5)*100/7}%">🚂</span>`:''}
+ ${q.list.map((v,j)=>`<button aria-pressed="${s.chosen.includes(j)}" class="${s.locked&&q.answer.includes(v)?'ftRight':''}" onclick="fieldTrips.act(${j})" ${s.locked?'disabled':''}>${safe(v)}</button>`).join('')}</div>`}
+ ${order&&!s.locked?`<strong aria-live="polite">${show(chosen)||'…'}</strong>`:''}
+ ${s.locked?`<div role="status" tabindex="-1" class="ftReview ${s.correct?'':'again'}"><strong>${s.correct?t('⭐ Correct!','⭐ නිවැරදියි!'):t('Let’s check together','අපි එකට බලමු')}</strong><br>${!s.correct?t('You chose ','ඔබ තේරුවේ ')+show(chosen)+'<br>':''}${t('Answer','පිළිතුර')} · <b>${show(q.answer)}</b><br>${q.why}</div>`:''}
+ <div class="ftActions">${s.locked?action((i+1===total?t('See results','ප්‍රතිඵල බලමු'):t('Next','ඊළඟට'))+' →','next'):(order||q.mode==='multi'?action(t('Clear','මකන්න'),'clear',!chosen.length):'')+action(t('Check','පරීක්ෂා කරන්න'),'check',!chosen.length||order&&chosen.length!==q.answer.length)}</div>`
+ }
+ return style+'<div class="ft">'+head+'<div class="ftBody">'+body+'</div></div>'
+ }
+ function act(op){
+ const s=states[page]
+ if(!s)return
+ if(typeof op==='string'&&/^\d+$/.test(op))op=Number(op)
+ const deck=missions(page,s.seed),q=deck[s.index],old=$('.ft details')?.open
+ if(op==='start'){if(s.index!==-1&&q)return;Object.assign(s,fresh(),{index:0})}
+ else if(!q)return
+ else if(op==='next'&&s.locked){s.index++;s.locked=false;s.chosen=[]}
+ else if(s.locked)return
+ else if(op==='clear')s.chosen=[]
+ else if(op==='check'&&s.chosen.length){
+ if(q.mode==='order'&&s.chosen.length!==q.answer.length)return
+ const values=s.chosen.map(j=>q.list[j])
+ s.correct=values.length===q.answer.length&&values.every((v,i)=>q.mode==='order'?v===q.answer[i]:q.answer.includes(v))
+ s.locked=true;if(s.correct)s.stars++
+ }else if(Number.isInteger(op)&&q.list[op]!==undefined){
+ if(['multi','order'].includes(q.mode)){
+ if(s.chosen.includes(op))s.chosen=s.chosen.filter(x=>x!==op)
+ else if(q.mode!=='order'||s.chosen.length<q.answer.length)s.chosen.push(op)
+ }else s.chosen=[op]
+ }else return
+ const focusIndex=[...document.querySelectorAll('.ftGrid button')].indexOf(document.activeElement)
+ const box=$('.ftBody'),holder=document.createElement('div');holder.innerHTML=view()
+ const road=$('.ftRoad b'),newHead=holder.querySelector('.ftSky')
+ road.style.left=newHead.querySelector('b').style.left
+ for(const tag of ['small','progress'])$('.ftSky '+tag).replaceWith(newHead.querySelector(tag))
+ document.querySelectorAll('.ftRoad span').forEach((node,j)=>node.className=newHead.querySelectorAll('span')[j].className)
+ box.replaceWith(holder.querySelector('.ftBody'))
+ if(old&&$('.ft details'))$('.ft details').open=true
+ if(Number.isInteger(op)){
+ const buttons=document.querySelectorAll('.ftGrid button'),target=buttons[q.mode==='dial'?focusIndex:op]
+ if(target&&!target.disabled)target.focus({preventScroll:true})
+ else $('.ftGrid button:not(:disabled)')?.focus({preventScroll:true})
+ }
+ else {const target=$('.ftReview')||$('.ft h3')||$('.ftActions button');target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'})}
+ }
+ function status(id){
+ const s=states[id]
+ return practice()+(s?.index>=0?' · ⭐ '+s.stars+'/'+missions(id,s.seed).length:'')
+ }
+ return {view,act,practice,status}
+})()
+
 restorePage()
