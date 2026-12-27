@@ -273,11 +273,17 @@ function review(r){
     (completed()<total?btn(t('Next mission →','ඊළඟ මෙහෙයුම →'),'begin('+completed()+')','go'):'')+
     btn(t('Retry with new numbers','අලුත් සංඛ්‍යා සමඟ නැවත උත්සාහ කරන්න'),'begin('+r.m+')')+'</div>'
 }
+function missionList(){
+ if(game.round?.done){game.round=null;save();if(page===6)render()}
+}
 function dashboard(){
   return '<div class="panel"><h2>🔎 '+gameName()+'</h2><p>'+t('Submit all five answers to see your score and continue. You can also retry with new numbers.','පිළිතුරු පහම යැවූ පසු ලකුණු බලලා ඊළඟ මෙහෙයුමට යන්න. කැමති නම් අලුත් සංඛ්‍යා සමඟ නැවත උත්සාහ කරන්න.')+'</p>'+
     (game.name?'':'<form onsubmit="register(event)"><label>'+t('Your full name','ඔබේ සම්පූර්ණ නම')+' <input id="student" maxlength="150" pattern=".*\\S.*" required></label> <button class="go">'+t('Join the case','අරඹමු')+'</button></form>')+
-    titles().map((s,i)=>school.student&&i<completed()?btn('✓ '+s,'begin('+i+')'):'<div class="clue">'+(i<completed()?'✓ ':i>completed()?'🔒 ':'🔍 ')+(i+1)+'. '+s+'</div>').join('')+
-    (game.name?(completed()===total?report():btn(t('Start mission','මෙහෙයුම අරඹන්න'),'begin('+completed()+')','go')):'')+'</div>'
+    '<div class="selectGrid missionPicks">'+titles().map((title,i)=>gamePick({
+      index:i,icon:['🔍','🧩','🗝️','🔢','⚖️','🌍','🪐'][i],title,description:t('5 questions','ප්‍රශ්න 5ක්'),
+      scores:game.history[i],locked:i>completed(),blocked:!game.name||(!school.student&&i<completed()&&game.round?.m!==i),
+      action:'begin('+i+')',level:[0,0,1,1,1,2,2][i]
+    })).join('')+'</div>'+(game.name&&completed()===total?report():'')+'</div>'
 }
 function availableGames(){
  const practice=pv.progress(),academy=farm.progress()
@@ -303,14 +309,12 @@ function progressPage(){
  ${[20,21].map(n=>`<div class="progressTopic"><h3>${tree[n][0]}</h3><span>${pending}</span></div>`).join('')}`
 }
 function catalog(){
-  const path=pathLabels(),depth=page===2?3:page===0?0:page===1?0:page-2
-  const crumbs='<div class="crumbs">'+path.slice(0,depth).map((s,i)=>btn(s,'go('+(i+3)+')')).join(' › ')+'</div>'
   if(page===2)return progressPage()
-  if(page===5)return crumbs+pv.menu()
+  if(page===5)return pv.menu()
   const r=game.round
-  return crumbs+btn(soundOn?t('🔊 Sound on','🔊 හඬ සක්‍රියයි'):t('🔇 Sound off','🔇 හඬ අක්‍රියයි'),'toggleSound()')+(storageError?'<p>'+t('Progress cannot be saved on this device.','මෙම උපාංගයේ ප්‍රගතිය සුරැකිය නොහැක.')+'</p>':'')+
+  return btn(soundOn?t('🔊 Sound on','🔊 හඬ සක්‍රියයි'):t('🔇 Sound off','🔇 හඬ අක්‍රියයි'),'toggleSound()')+(storageError?'<p>'+t('Progress cannot be saved on this device.','මෙම උපාංගයේ ප්‍රගතිය සුරැකිය නොහැක.')+'</p>':'')+
     (page>6?pv.view():!r?dashboard():'<div class="row"><strong>🔎 '+esc(game.name)+'</strong>'+t('Mission ','මෙහෙයුම ')+(r.m+1)+'/7</div>'+
-    (!r.done?play(r):(completed()===total?report():'')+review(r)))
+    (!r.done?play(r):(completed()===total?report():'')+review(r)+(completed()===total?'':btn(t('All missions','සියලු මෙහෙයුම්'),'missionList()'))))
 }
 function cardData(){
   const s=results(),weak=game.history.findIndex(h=>h[0]===Math.min(...game.history.map(a=>a[0])))

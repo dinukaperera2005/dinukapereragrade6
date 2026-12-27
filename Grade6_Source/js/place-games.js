@@ -36,7 +36,16 @@ function status(i){
 }
 function menu(progress=false){
  return (error?t("Storage unavailable","ප්‍රගතිය සුරැකිය නොහැක"):"")+`<div class="pvTitle"><h2>${progress?t('Practice results','පුහුණු ප්‍රතිඵල'):pathLabels()[2]}</h2><p>${school.student?t('Choose a game. Completed results sync to your account.','ක්‍රීඩාවක් තෝරන්න. අවසන් කළ ක්‍රීඩාවල ප්‍රතිඵල ගිණුමේ සුරැකේ.'):t('Choose a game. Your progress stays on this device.','ක්‍රීඩාවක් තෝරන්න. ඔබේ ප්‍රගතිය මේ උපාංගයේ සුරැකේ.')}</p></div>
- <div class="pvMenu">${names().map(([icon,title,desc],i)=>progress&&!i?'':`<button onclick="go(${6+i})"><span>${icon}</span><strong>${status(i)}</strong><h3>${title}</h3><p>${desc}</p></button>`).join('')}</div>`
+ <div class="selectGrid">${names().map(([icon,title,description],i)=>{
+ if(progress&&!i)return ''
+ const r=state[i],missions=completed()
+ const resume=i?!!r?.qs&&!r.done:!!game.round&&!game.round.done
+ const scores=i?r?.scores||[]:missions===total?[Math.round(game.history.reduce((sum,h)=>sum+Math.max(...h),0)/total)]:[]
+ return gamePick({index:i,icon,title,description,scores,resume:resume||(!i&&missions>0&&missions<total),timed:i===10,
+ summary:!i?missions+' / '+total+' '+t('missions','මෙහෙයුම්'):'',level:[0,1,0,1,1,2,1,0,1,1,2,2][i],
+ cta:!i?t('Missions','මෙහෙයුම්'):r?.done&&r.qs?t('Review','පිළිතුරු බලන්න'):'',
+ action:!i&&game.round?.done?'missionList();go(6)':'go('+(6+i)+')'})
+ }).join('')}</div>`
 }
 function extreme(cards,small){
  const digits=[...cards].sort((a,b)=>a-b)

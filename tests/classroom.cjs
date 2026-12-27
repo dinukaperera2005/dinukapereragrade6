@@ -93,7 +93,19 @@ assert.equal(x('challengeDay(new Date("2027-01-01T18:30:00Z"))-challengeDay(new 
 assert.equal(x('new Set(Array.from({length:10},(_,i)=>dailyType(21000+i))).size'),10)
 assert.ok(x('Array.from({length:366},(_,i)=>dailyType(21000+i)!==dailyType(20999+i)).every(Boolean)'))
 assert.ok(x('Array.from({length:366},(_,i)=>dailyProblem(21000+i)).every(([,v])=>Number.isInteger(v)&&v>0)'))
+assert.match(x('gamePick({index:1,icon:"",title:"",description:"",scores:[40,95,60],action:"go(1)"})'),/★★★/)
+assert.doesNotMatch(x('gamePick({index:1,icon:"",title:"",description:"",scores:[5],timed:true,action:"go(1)"})'),/pickStars|5%/)
 assert.equal(x('recentRound()'),undefined)
+for(const locale of [true,false]){
+ x('si='+locale)
+ for(const [id,count] of [[1,3],[3,3],[4,3],[22,2],[23,3],[5,12],[6,7]]){
+  x('go('+id+')')
+  assert.equal(x('document.querySelector("main").innerHTML.match(/class="pickCard/g)?.length'),count)
+ }
+ x('go(24);farm.setMode("practice")')
+ assert.equal(x('document.querySelector("main").innerHTML.match(/class="pickCard/g)?.length'),49)
+}
+x('si=true')
 x('go(6);begin(1);game.round.index=2;save();go(0)')
 assert.equal(x('recentRound().question'),3)
 x('continueJourney()')

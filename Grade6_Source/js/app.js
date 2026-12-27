@@ -77,18 +77,49 @@ function moduleIllustration(i,id){
  <g fill="currentColor" opacity=".45"><circle cx="11" cy="61" r="4"/><circle cx="309" cy="31" r="5"/><circle cx="63" cy="104" r="4"/></g>${page===3?drawings[i]:topicArt(id,repeat)}</svg>`
 }
 function coursePage(){
- const tree=syllabus(),ids=coursePath(),[name,children]=tree[page||1]
- const crumbs=ids.slice(1).map(n=>btn(tree[n][0],'go('+n+')')).join(' › ')
- const head=crumbs?'<div class="crumbs">'+crumbs+'</div>':''
- if(page===24)return head+farm.view()
+ const tree=syllabus(),[name,children]=tree[page||1]
+ if(page===24)return farm.view()
  if(!children?.length){
-   const index=tree[ids.at(-2)][1].indexOf(page)
-   return head+`<div class="panel moduleRow mod${index} soonPanel">
+   const index=tree[coursePath().at(-2)][1].indexOf(page)
+   return `<div class="panel moduleRow mod${index} soonPanel">
      <div class="soonArt">${moduleIllustration(index,page)}</div>
      <h2>${name}</h2><p><span aria-hidden="true">✦</span> ${t('Will be available soon!','ළඟදීම ලබා ගත හැකියි!')}</p>
    </div>`
  }
- return head+children.map((n,i)=>`<article class="moduleRow mod${i}"><div class="tile"><b>0${i+1}</b></div><div><strong>${name}</strong><h3>${tree[n][0]}</h3></div>${moduleIllustration(i,n)}${btn(t('Open','විවෘත කරන්න')+' →','go('+n+')')}</article>`).join('')
+ const counts=availableGames()
+ function totals(id){
+  if(counts[id])return counts[id]
+  return (tree[id]?.[1]||[]).reduce(([a,b],child)=>{
+   const [d,n]=totals(child);return [a+d,b+n]
+  },[0,0])
+ }
+ return `<h2 class="selectHeading">${name}</h2><div class="selectGrid">${children.map((id,i)=>{
+ const [done,size]=totals(id),pct=size?Math.round(done*100/size):0
+ const title=tree[id][0].replace(/^\d+\. /,'')
+ return `<button class="pickCard coursePick tone${i}" onclick="go(${id})">
+ <span class="cover">${moduleIllustration(i,id)}<b class="pickIndex">0${i+1}</b></span>
+ <span class="pickBody"><b class="pickName">${title}</b>
+ ${size?`<span class="courseCount">${done} / ${size} ${t('games','ක්‍රීඩා')} <b>${pct}%</b></span><span class="track"><i style="width:${pct}%"></i></span>`:`<span class="state soon">${t('Coming soon','ළඟදීම')}</span>`}
+ <span class="pickFoot"><span>${tree[id][1]?.length?tree[id][1].length+' '+(page===1?t('modules','මොඩියුල'):t('topics','පාඩම්')):''}</span><b>${t('Open','විවෘත කරන්න')} →</b></span></span></button>`
+ }).join('')}</div>`
+}
+function gamePick({index,icon,title,description,scores=[],resume=false,locked=false,action,timed=false,farmArt=false,level=1,summary='',blocked=false,cta=''}){
+ const best=scores.length?Math.max(...scores):null
+ const state=locked?'locked':resume?'running':best===null?'fresh':!timed&&best<50?'practice':'passed'
+ const label={locked:t('Locked','අගුළු දමා ඇත'),running:t('In progress','කරගෙන යමින් පවතී'),fresh:t('New','අලුත්'),practice:t('Needs practice','තව පුහුණු වෙමු'),passed:t('Completed','අවසන් කළා')}[state]
+ const play=cta||(resume?t('Resume','ඉදිරියට යමු'):best===null?t('Play','අරඹන්න'):t('Retry','නැවත උත්සාහ කරන්න'))
+ const count=best===null||timed?0:best>=90?3:best>=75?2:best>=50?1:0
+ const rating=best!==null&&!timed?`<span class="pickStars" aria-label="${count} / 3 ${t('stars','තරු')}">${'★'.repeat(count)}<i>${'☆'.repeat(3-count)}</i></span>`:''
+ const score=best===null?'':t('Best ','වැඩිම ලකුණු ')+Number(best.toFixed(1))+(timed?t(' solved','ක් නිවැරදියි'):'%')
+ const difficulty=t(['Easy','Medium','Challenge'],['පහසු','මධ්‍යම','අභියෝගාත්මක'])[level]
+ return `<button class="pickCard gamePick tone${index%4} ${state}" ${locked||blocked?'disabled':`onclick="${action}"`}>
+ <span class="cover ${farmArt?'valley':'paper'}" aria-hidden="true">
+ <b class="pickIndex">${String(index+1).padStart(2,'0')}</b>
+ <span class="pickIcon">${icon}</span><span class="state ${state}">${locked?'🔒 ':''}${label}</span></span>
+ <span class="pickBody"><b class="pickName">${title}</b><span class="pickDesc">${description}</span>
+ ${summary||score?`<span class="pickScore">${summary||score} ${rating}</span>`:''}
+ <span class="pickFoot"><span class="difficulty"><i aria-hidden="true">${'●'.repeat(level+1)}${'○'.repeat(2-level)}</i> ${difficulty}</span>
+ <b>${locked?t('Finish the previous game','පෙර ක්‍රීඩාව අවසන් කරන්න'):blocked?t('Finish the current game','දැනට කරන ක්‍රීඩාව අවසන් කරන්න'):play+' →'}</b></span></span></button>`
 }
 function trail(labels){
  const tree=syllabus(),path=coursePath()
@@ -363,7 +394,7 @@ function animateView(){
  if(!changed||page===0||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
  const main=$('main')
  main.animate?.([{opacity:.45,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:290,easing:'ease-out'})
- const items=main.querySelectorAll?.(':scope > article, .pvMenu > button, .farmWorld .zone, .leList article, :scope > .panel > h2')
+ const items=main.querySelectorAll?.(':scope > article, .selectGrid > button, .farmWorld .zone, .leList article, :scope > .panel > h2')
  Array.from(items||[]).slice(0,12).forEach((item,i)=>item.animate?.(
   [{opacity:0,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],
   {duration:320,delay:Math.min(i,6)*48,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'}))

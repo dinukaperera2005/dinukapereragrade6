@@ -860,9 +860,16 @@ function hub(p){
  ${titles().map((s,j)=>{
  const heading=starts.includes(j)?'<h3 id="chapter'+chapter(j)+'" class="phaseTitle">'+chapters()[chapter(j)]+'</h3>':''
  const lock=mode==='adventure'&&j&&!h[j-1].length
- return `${heading}<article><div><strong>${String(j+1).padStart(2,"0")} · ${count(j)} ${t('questions','ප්‍රශ්න')}</strong><h3>${s}</h3>
- ${mode==='adventure'&&h[j].length?'<p>'+h[j].map(a=>a.mark+'%').join(' → ')+'</p>':''}</div>
- ${mode==='practice'&&practices()[j]&&!practices()[j].done?button(t('Resume','ඉදිරියට'),'resume('+j+')'):lock?'🔒':active&&(mode==='adventure'||round().k===j)?round().k===j?button(t('Resume','ඉදිරියට'),'resume()'):'':button(t('Play','අරඹන්න'),'start('+j+')')}</article>`
+ const practice=mode==='practice',run=practice?practices()[j]:p?.round
+ const resume=run?.k===j&&!run.done,blocked=!!(!practice&&active&&!resume)
+ const scores=practice?(run?.done?[run.mark]:[]):h[j].map(a=>a.mark)
+ const split=s.indexOf(' '),icon=split>0?s.slice(0,split):'🌱',title=split>0?s.slice(split+1):s
+ const action=resume?`farm.resume(${practice?j:''})`:`farm.start(${j})`
+ const label=count(j)+' '+t('questions','ප්‍රශ්න')
+ const attempts=scores.length>1?` · ${scores.map(a=>Number(a.toFixed(1))+'%').join(' → ')}`:''
+ const card=gamePick({index:j,icon,title,description:label+attempts,scores,resume,locked:!!lock,blocked,action,farmArt:true,
+ level:[0,1,1,1,2,0,0,1,1,1,1,0,1,1,2,2,1,0,0,1,0,1,0,1,1,2,0][j]??(j>=37?2:1)})
+ return heading+(heading?'<div class="selectGrid farmPicks">':'')+card+(starts.includes(j+1)?'</div>':'')
  }).join('')}`}
  ${p&&!school.student?button(t('New player','අලුත් ක්‍රීඩකයෙක්'),'create()'):''}`
 }
