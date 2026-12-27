@@ -813,7 +813,7 @@ function play(r){
 }
 function review(r){
  const k=r.k
- return `<div class="panel case"><strong>${titles()[k]}</strong><h2 class="leAward">${r.mark>=80?"🏆":"🌱"} ${r.mark}%</h2>
+ return `<div class="panel case"><strong>${titles()[k]}</strong>${resultBand(r.mark,r.qs.filter(q=>correct(q,k)).length,r.qs.length)}
  ${k===48?award(player()):''}
  ${k===46?'<h3>🔓 '+t('Vault code','සේප්පුවේ රහස් අංකය')+' · '+r.qs.map(q=>q.answer).join(' ')+'</h3>':''}
  ${k===29?sign(r)+button(t('Download poster','පෝස්ටරය බාගන්න'),'poster()','go'):''}
@@ -822,7 +822,7 @@ function review(r){
  ${k===1?labels().map((s,j)=>'<p>'+s+' · '+r.qs.filter(q=>q.op===j&&correct(q,k)).length+'/5</p>').join(''):''}
  ${k<titles().length-1?button(t('Next game →','ඊළඟ ක්‍රීඩාව →'),'start('+(k+1)+')','go'):button(t('My farm','මගේ ගොවිපොළ'),'home()','go')}
  ${button(t('Try again','නැවත උත්සාහ කරන්න'),'start('+k+')')}
- ${r.qs.map((q,j)=>`<div class="clue"><b>${correct(q,k)?'✓':'✗'} ${j+1}. ${q.points?"("+ (correct(q,k)?q.points:0)+"/"+q.points+") ":""}${question(q,k)}</b><p>${t('Your answer','ඔබේ පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.choice]??spots()[q.choice][1]):(k===2?ops[q.choice]+' · ':'')+(q.offers?["A","B"][q.choice]:esc(q.input))}${q.parts?.length?' · '+q.entries.map(esc).join(' / '):''}</p><strong>${t('Answer','පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.answer]??spots()[q.answer][1]):q.offers?["A","B"][q.offers.indexOf(q.answer)]:q.unit==='million'?(si?'රුපියල් මිලියන '+fmt(q.answer):fmt(q.answer)+' million rupees'):q.unit==='Rs.'?unitName(q)+' '+fmt(q.answer):fmt(q.answer)+(q.unit?' '+unitName(q):'')}</strong><p>${workout(q,k)}</p>${k===7||k===10?columns(q,k):""}</div>`).join('')}</div>`
+ ${r.qs.map((q,j)=>`<div class="clue ${correct(q,k)?'reviewRight':'reviewWrong'}"><b>${correct(q,k)?'✓':'✗'} ${j+1}. ${q.points?"("+ (correct(q,k)?q.points:0)+"/"+q.points+") ":""}${question(q,k)}</b><p>${t('Your answer','ඔබේ පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.choice]??spots()[q.choice][1]):(k===2?ops[q.choice]+' · ':'')+(q.offers?["A","B"][q.choice]:esc(q.input))}${q.parts?.length?' · '+q.entries.map(esc).join(' / '):''}</p><strong>${t('Answer','පිළිතුර')} · ${!k?(placeTask(q)[2]?.[q.answer]??spots()[q.answer][1]):q.offers?["A","B"][q.offers.indexOf(q.answer)]:q.unit==='million'?(si?'රුපියල් මිලියන '+fmt(q.answer):fmt(q.answer)+' million rupees'):q.unit==='Rs.'?unitName(q)+' '+fmt(q.answer):fmt(q.answer)+(q.unit?' '+unitName(q):'')}</strong><p>${workout(q,k)}</p>${k===7||k===10?columns(q,k):""}</div>`).join('')}</div>`
 }
 function form(){
  return `<form class="panel" onsubmit="farm.profile(event)"><h2>${t('Start your farm','ඔබේ ගොවිපොළ අරඹමු')}</h2>
@@ -888,5 +888,5 @@ function pendingRounds(){
   open(){mode=this.practice?'practice':'adventure';if(this.practice)demo=r;screen='play';save()}
  }))
 }
-return {names:titles,pendingRounds,download,htmlReport,voucher,design,poster,pickShop,tender,note,visit,crop,market,share,partial,plant,pad,money,clearCash,progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
+return {names:titles,histories:()=>player()?.history.map(h=>h.map(x=>x.mark))||[],pendingRounds,download,htmlReport,voucher,design,poster,pickShop,tender,note,visit,crop,market,share,partial,plant,pad,money,clearCash,progress:()=>({size:titles().length,done:player()?.history.filter(h=>h.length).length||0}),view,start,jump,choose,type,hint,finish,profile,switchTo,setMode,home,create,resume,draft}
 })()

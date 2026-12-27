@@ -33,6 +33,7 @@ async function api(action,b={}){
  return request('/functions/v1/classroom',{action,...b},auth.access_token)
 }
 function restore(profile,events){
+ rememberRounds(events)
  const detective={name:'',history:Array.from({length:7},()=>[]),round:null,date:''},place={},p={name:profile.name,land:'',business:'',icon:0,cash:10000,coins:0,xp:0,history:Array.from({length:49},()=>[]),round:null}
  detective.name=p.name
  for(const r of events){
@@ -97,10 +98,17 @@ async function flush(){
  syncLabel()
  return posting
 }
+function recent(){
+ try{return JSON.parse(read('recent'))||[]}catch{return []}
+}
+function rememberRounds(rows){
+ try{write('recent',JSON.stringify(rows.slice(-5).map(({area,game,score,practice,created_at})=>({area,game,score,practice,created_at}))))}catch{}
+}
 function record(area,game,score,practice=false,hints=0,extra={},questions){
  if(!student)return
  try{
  sessionStorage.setItem(out,JSON.stringify([...queue(),{event_id:crypto.randomUUID(),area,game,score,practice,hints,extra,...(me.tracking&&questions?{questions}:{})}]))
+ rememberRounds([...recent(),{area,game,score,practice,created_at:new Date().toISOString()}])
  syncLabel();flush()
  }catch{alert(t('Could not save this result.','මෙම ප්‍රතිඵලය සුරැකිය නොහැක.'))}
 }
@@ -309,5 +317,5 @@ if(enabled){
  dialog().addEventListener('close',()=>{dialog().innerHTML='';rows=[];selected=null})
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 }
-return {bar,record,loading,teacherPage,read,write,verify,login,enabled,get me(){return me},get student(){return student}}
+return {bar,record,recent:()=>recent().reverse(),loading,teacherPage,read,write,verify,login,enabled,get me(){return me},get student(){return student}}
 })()

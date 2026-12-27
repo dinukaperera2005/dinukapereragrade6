@@ -42,7 +42,7 @@ form.onsubmit=async e=>{
 function load(name){
  return new Promise((resolve,reject)=>{
  const script=document.createElement('script')
- script.src='js/'+name+'.js?v=signin10';script.onload=resolve;script.onerror=reject
+ script.src='js/'+name+'.js?v=signin11';script.onload=resolve;script.onerror=reject
  document.head.appendChild(script)
  })
 }

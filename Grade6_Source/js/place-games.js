@@ -264,14 +264,14 @@ function explain(q,k,i){
 }
 function review(r,k){
  const score=r.scores.at(-1),done=r.qs.filter(q=>selected(q,k)!==null)
- return `<div class="pvResult">${k===5&&score===100?'<div class="unlock">🔓</div>':'★'} <h2>${k===10?done.length?score+t(' correct out of ',' / ')+done.length:t('No answers submitted','පිළිතුරු ලබා දී නැහැ'):score+'%'}</h2>
- ${t('Attempt','උත්සාහය')} ${r.scores.length} · ${status(k)}</div>
+ return `${k===5&&score===100?'<div class="unlock">🔓</div>':''}${resultBand(score,done.filter(q=>correct(q,k)).length,done.length,k===10)}
+ <p>${t('Attempts','උත්සාහ')} ${r.scores.length} · ${status(k)}</p>
  ${btn(t('Play again','නැවත කරමු'),'pv.start()','go')}${btn(pathLabels()[2],'go(5)')}
  <p>${t('Scores','ලකුණු')} · ${r.scores.join(' → ')}</p>`+
  done.map((q,i)=>{
  const display=v=>k===9?form(v,i+1):typeof v==='number'?fmt(v):v
  const verdict=k===4?(q.verdict?t('Correct','නිවැරදියි'):t('Incorrect','වැරදියි'))+' · ':''
- return `<div class="clue"><b>${correct(q,k)?'✅':'❌'} ${i+1}. ${promptFor(q,k,i)}</b>
+ return `<div class="clue ${correct(q,k)?'reviewRight':'reviewWrong'}"><b>${correct(q,k)?'✅':'❌'} ${i+1}. ${promptFor(q,k,i)}</b>
  <p>${t('Your answer','ඔබේ පිළිතුර')} · ${verdict}${display(selected(q,k))}</p>
  <strong>${t('Correct answer','නිවැරදි පිළිතුර')} · ${display(q.right)}</strong><p>${explain(q,k,i)}</p></div>`
  }).join('')
@@ -302,5 +302,5 @@ function pendingRounds(){
   name:names()[k][1],at:r.updated||0,question:r.index+1,page:6+Number(k)
  }))
 }
-return {progress:()=>({size:names().length-1,done:range(names().length-1).filter(i=>state[i+1]?.scores?.length).length}),pendingRounds,names,view,menu,act,slot,drop:(f,j)=>slot(f,j,true),drag:v=>dragged=v,start,finish,jump}
+return {progress:()=>({size:names().length-1,done:range(names().length-1).filter(i=>state[i+1]?.scores?.length).length}),histories:()=>names().map((_,i)=>state[i]?.scores||[]),pendingRounds,names,view,menu,act,slot,drop:(f,j)=>slot(f,j,true),drag:v=>dragged=v,start,finish,jump}
 })()

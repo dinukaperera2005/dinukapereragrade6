@@ -266,9 +266,9 @@ function explanation(q,m){
   return fmt(q.n)+' = '+[Math.floor(q.n/1000)*1000,Math.floor(q.n/100)%10*100,q.n%10].filter(Boolean).map(fmt).join(' + ')
 }
 function review(r){
-  return '<div class="panel"><h2>'+titles()[r.m]+' · '+r.score+'%</h2><p>'+
+  return '<div class="panel"><h2>'+titles()[r.m]+'</h2>'+resultBand(r.score,r.questions.filter((q,i)=>q.answer===r.answers[i]).length,r.questions.length)+'<p>'+
     (r.score===100?t('Mission complete!','මෙහෙයුම සාර්ථකයි!'):t('Review your answers. Retrying is optional.','පිළිතුරු පරීක්ෂා කර බලන්න. කැමති නම් නැවත උත්සාහ කරන්න.'))+'</p>'+
-    r.questions.map((q,i)=>'<div class="clue"><b>'+(q.answer===r.answers[i]?'✓ ':'✗ ')+(i+1)+'. '+questionText(q,r.m)+'</b><p>'+
+    r.questions.map((q,i)=>'<div class="clue '+(q.answer===r.answers[i]?'reviewRight':'reviewWrong')+'"><b>'+(q.answer===r.answers[i]?'✓ ':'✗ ')+(i+1)+'. '+questionText(q,r.m)+'</b><p>'+
       t('Your answer','ඔබේ පිළිතුර')+' · '+showValue(r.answers[i],r.m)+'</p><strong>'+
       t('Correct answer','නිවැරදි පිළිතුර')+' · '+showValue(q.answer,r.m)+'</strong><p>'+explanation(q,r.m)+'</p></div>').join('')+
     (completed()<total?btn(t('Next mission →','ඊළඟ මෙහෙයුම →'),'begin('+completed()+')','go'):'')+
@@ -290,24 +290,69 @@ function availableGames(){
  const practice=pv.progress(),academy=farm.progress()
  return {5:[practice.done+Number(completed()===total),practice.size+1],24:[academy.done,academy.size]}
 }
-function progressPage(){
- const tree=syllabus(),topics=availableGames()
- const percentage=(a,b)=>Math.round(100*a/b)+'%'
- const pending=t('Coming soon','ළඟදීම')
+function starCount(score){return score>=90?3:score>=75?2:score>=50?1:0}
+function scoreLabel(score,timed=false){
+ return timed?score+t(' solved','ක් නිවැරදියි'):Number(score.toFixed(1))+'%'
+}
+function progressData(){
+ const tree=syllabus(),topics=availableGames(),best=[]
+ function add(area,names,histories){
+  histories.forEach((scores,i)=>{
+   if(!scores.length)return
+   const timed=area==='place'&&i===10,score=Math.max(...scores)
+   best.push({name:names[i],score,timed,tries:scores.length,stars:timed?0:starCount(score)})
+  })
+ }
+ const labels={detective:titles(),place:pv.names().map(r=>r[1]),farm:farm.names()}
+ add('detective',labels.detective,game.history)
+ add('place',labels.place,pv.histories())
+ add('farm',labels.farm,farm.histories())
  const modules=tree[3][1].map(id=>{
-   const ids=tree[id][1]
-   const [done,size]=ids.reduce(([a,b],n)=>[a+(topics[n]?.[0]||0),b+(topics[n]?.[1]||0)],[0,0])
-   const rows=ids.map(n=>{
-     const counts=topics[n]
-     return `<div class="progressTopic">${counts?btn(tree[n][0]+' →','go('+n+')'):`<span>${tree[n][0]}</span>`}<b>${counts?counts.join(' / ')+' · '+percentage(...counts):pending}</b></div>`
-   }).join('')
-   return `<div class="moduleProgress"><div class="progressTopic"><h3>${tree[id][0]}</h3><strong>${size?percentage(done,size):pending}</strong></div>
-   ${size?`<progress aria-label="${tree[id][0]}" value="${done}" max="${size}"></progress><p>${t(`${done} of ${size} available games completed`,`දැනට ඇති ක්‍රීඩා ${size}න් ${done}ක් අවසන් කර ඇත.`)}</p>`:''}${rows}</div>`
- }).join('')
- return `<h2>${t('My progress','මගේ ප්‍රගතිය')}</h2><p>${t('Each available game counts once when finished, whatever your score. Replays do not increase the percentage.','ලකුණු කීය වුණත් අවසන් කළ එක් ක්‍රීඩාවක් ගණන් ගන්නේ එක් වරක් පමණයි. නැවත ක්‍රීඩා කළත් ප්‍රතිශතය වැඩි වෙන්නේ නැහැ.')}</p>
- <p>${school.student?t('Only your own completed games count here.','මෙහි දැක්වෙන්නේ ඔබ අවසන් කළ ක්‍රීඩාවල ප්‍රගතියයි.'):t('Place Value uses this browser’s shared progress. Adventure progress is for the selected player only.','ස්ථානීය අගය සඳහා මේ බ්‍රවුසරයේ සියලු දෙනාගේ පොදු ප්‍රගතියත්, ව්‍යාපාරික ගමන සඳහා තෝරාගත් ක්‍රීඩකයාගේ ප්‍රගතියත් පෙන්වයි.')}</p>
- <h3>${tree[3][0]}</h3>${modules}
- ${[20,21].map(n=>`<div class="progressTopic"><h3>${tree[n][0]}</h3><span>${pending}</span></div>`).join('')}`
+  const ids=tree[id][1]
+  const [done,size]=ids.reduce(([d,s],n)=>[d+(topics[n]?.[0]||0),s+(topics[n]?.[1]||0)],[0,0])
+  return {name:tree[id][0],done,size,ids}
+ })
+ const done=modules.reduce((a,m)=>a+m.done,0),size=modules.reduce((a,m)=>a+m.size,0)
+ const stars=best.reduce((a,r)=>a+r.stars,0),perfect=best.filter(r=>!r.timed&&r.score===100).length
+ const awards=[
+ ['🌱',t('First steps','පළමු පියවර'),best.length>0,t('Finish one activity','එක් ක්‍රියාකාරකමක් අවසන් කරන්න')],
+ ['🎯',t('Perfect score','සම්පූර්ණ ලකුණු'),perfect>0,t('Score 100% once','වරක් 100% ලබාගන්න')],
+ ['⭐',t('Star collector','තරු එකතුව'),stars>=10,t('Earn 10 stars','තරු 10ක් දිනාගන්න')],
+ ['🏆',t('Trail champion','මාවතේ ශූරයා'),done===size&&size>0,t('Finish all available games','දැනට ඇති සියලු ක්‍රීඩා අවසන් කරන්න')]]
+ const recent=school.recent().map(x=>({...x,name:labels[x.area]?.[x.game],result:scoreLabel(x.score,x.area==='place'&&x.game===10),date:new Date(x.created_at).toLocaleString('en-GB',{timeZone:'Asia/Colombo',dateStyle:'short',timeStyle:'short'})}))
+ return {tree,topics,best,modules,done,size,stars,perfect,awards,recent,pct:Math.round(100*done/size)}
+}
+function progressPage(){
+ const {tree,topics,best,modules,done,size,stars,perfect,awards,recent,pct}=progressData()
+ const soon=t('Coming soon','ළඟදීම')
+ const list=modules.map(m=>`<div class="studyBlock"><div class="studyLine"><h3>${m.name}</h3><b>${m.size?Math.round(100*m.done/m.size)+'%':soon}</b></div>
+ ${m.size?`<progress value="${m.done}" max="${m.size}" aria-label="${m.name}"></progress>`:''}
+ ${m.ids.map(id=>`<div class="studyLine topicLine">${topics[id]?btn(tree[id][0]+' →','go('+id+')'):`<span>${tree[id][0]}</span>`}<b>${topics[id]?topics[id].join(' / ')+' · '+Math.round(100*topics[id][0]/topics[id][1])+'%':soon}</b></div>`).join('')}</div>`).join('')
+ return `<div class="studentReport">
+ <div class="studyHero"><div class="studyRing" style="--pct:${pct}%"><b>${pct}%</b></div><div><small>${esc(school.me?.name||game.name)}</small><h1>${t('My progress','මගේ ප්‍රගතිය')}</h1><p>${done} / ${size} ${t('available games completed','ක්‍රීඩා අවසන් කර ඇත')}</p></div>
+ ${btn('↓ '+t('Download PDF','PDF බාගන්න'),'progressPDF()')}</div>
+ <div class="studyStats">${[['⭐',stars,t('Stars','තරු')],['🎯',perfect,t('Perfect scores','සම්පූර්ණ ලකුණු')],['🏅',awards.filter(x=>x[2]).length+' / 4',t('Badges','පදක්කම්')]].map(([icon,value,label])=>`<div>${icon} <b>${value}</b><small>${label}</small></div>`).join('')}</div>
+ <p>${t('Each game counts once. Finish all seven detective missions to complete that game. Practice does not change completion.','එක් ක්‍රීඩාවක් ගණන් ගන්නේ එක් වරයි. රහස් පරීක්ෂක ක්‍රීඩාව අවසන් කිරීමට මෙහෙයුම් හතම අවසන් කරන්න. පුහුණුවෙන් ප්‍රගති ප්‍රතිශතය වෙනස් නොවේ.')}</p>
+ <div class="studyColumns"><div><h2>${tree[3][0]}</h2>${list}
+ ${[20,21].map(id=>`<div class="studyLine studyBlock"><b>${tree[id][0]}</b><span>${soon}</span></div>`).join('')}</div>
+ <div><h2>${t('Recent activity','මෑත ක්‍රියාකාරකම්')}</h2><div class="studyBlock">${recent.map(r=>`<div class="studyLine"><span>${esc(r.name)}<small>${r.practice?t('Practice · ','පුහුණුව · '):''}${r.date}</small></span><b>${r.result}</b></div>`).join('')||t('Finish a game to see your results here.','ක්‍රීඩාවක් අවසන් කළ විට ප්‍රතිඵල මෙහි දිස් වේ.')}</div>
+ <h2>${t('My badges','මගේ පදක්කම්')}</h2><div class="studyBlock">${awards.map(([icon,name,won,hint])=>`<div class="studyLine"><span>${won?icon:'🔒'} ${name}<small>${hint}</small></span>${won?'✓':''}</div>`).join('')}</div></div></div>
+ <details class="studyBlock"><summary>${t('Personal bests','හොඳම ප්‍රතිඵල')} · ${best.length}</summary>
+ <p>${t('Best scores earn stars at 50%, 75% and 90%. Timed games count correct answers only.','හොඳම ලකුණු අනුව 50%, 75% හා 90% සීමාවලදී තරු ලැබේ. කාලය සීමිත ක්‍රීඩාවේ ගණන් ගන්නේ නිවැරදි පිළිතුරු පමණයි.')}</p>
+ ${best.map(r=>`<div class="studyLine"><span>${esc(r.name)}<small>${t('Attempts','උත්සාහ')} · ${r.tries}</small></span><b>${'★'.repeat(r.stars)} ${scoreLabel(r.score,r.timed)}</b></div>`).join('')}</details></div>`
+}
+function resultBand(score,correct,count,timed=false){
+ const rate=count?Math.round(timed?100*correct/count:score):0
+ return `<div class="studyHero roundSummary"><div class="studyRing" style="--pct:${rate}%"><b>${count?(timed?correct+'/'+count:scoreLabel(score)):'—'}</b></div>
+ <div><b>${!count?t('No answers submitted','පිළිතුරු ලබා දී නැහැ'):correct===count?t('Excellent work!','හරිම අගෙයි!'):t('Review your answers','පිළිතුරු පරීක්ෂා කරමු')}</b>
+ <p>${t('Correct','නිවැරදි')} ${correct} / ${count} · ${t('To review','නැවත බලන්න')} ${count-correct}</p></div>
+ ${count>correct?`<button aria-pressed="false" onclick="filterReview(this)">${t('Show mistakes','වැරදුණු පිළිතුරු බලන්න')}</button>`:''}</div>`
+}
+function filterReview(button){
+ const hide=button.getAttribute('aria-pressed')!=='true'
+ button.setAttribute('aria-pressed',String(hide))
+ button.textContent=hide?t('Show all answers','සියලු පිළිතුරු බලන්න'):t('Show mistakes','වැරදුණු පිළිතුරු බලන්න')
+ button.closest('.panel').querySelectorAll('.reviewRight').forEach(row=>row.hidden=hide)
 }
 function catalog(){
   if(page===2)return progressPage()
@@ -434,4 +479,70 @@ function saveGradePDF(images,filename){
   link.download=filename
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+
+async function progressPDF(){
+ const finish=school.loading(t('Preparing PDF…','PDF ගොනුව සකසමින්…'))
+ try{
+ await document.fonts.ready
+ const {tree,topics,modules,best,stars,pct,done,size,perfect,recent}=progressData()
+ const pages=[],navy='#16334a',teal='#116c60',gold='#ffca63'
+ let c
+ function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ function line(value,x,y,font=32,color=navy,width=1070){
+ c.fillStyle=color;c.font=`700 ${font}px Nunito, "Abhaya Libre", sans-serif`;c.fillText(String(value),x,y,width)
+ }
+ function sheet(label){
+ const canvas=document.createElement('canvas')
+ canvas.width=1240;canvas.height=1754;c=canvas.getContext('2d')
+ rect(0,0,1240,1754,'white');rect(0,0,1240,244,navy);rect(0,244,1240,9,gold)
+ line('DINUKA PERERA   /   MATHEMATICS      •      06',74,69,26,gold)
+ line(label,74,143,52,'white')
+ line(school.me?.name||game.name,74,206,32,'white',760)
+ line(new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Colombo'}),924,206,28,'white')
+ rect(74,1634,1092,2,'#bfd9d0')
+ line('ගණිතයේ නියත A',74,1698,31,teal)
+ line(String(pages.length+1),1120,1698,28)
+ }
+ const savePage=()=>pages.push(atob(c.canvas.toDataURL('image/jpeg',.92).split(',')[1]))
+ sheet(t('My progress','මගේ ප්‍රගතිය'))
+ rect(74,300,1092,130,'#e5f5ef')
+ line(`${pct}%   ·   ${done}/${size} ${t('games','ක්‍රීඩා')}`,100,379,42,teal,500)
+ line(`${stars} ${t('stars','තරු')}   ·   ${perfect} ${t('perfect scores','සම්පූර්ණ ලකුණු')}`,635,379,30,navy,500)
+ let y=494
+ for(const m of modules){
+ line(m.name,74,y,34,teal,820)
+ line(m.size?Math.round(100*m.done/m.size)+'%':t('Soon','ළඟදීම'),990,y,31)
+ y+=54
+ for(const id of m.ids){
+ line(tree[id][0],94,y,28,navy,820)
+ line(topics[id]?.join(' / ')||'—',990,y,28)
+ y+=47
+ }
+ y+=24
+ }
+ line(t('Recent activity','මෑත ක්‍රියාකාරකම්'),74,y,36,teal)
+ y+=64
+ for(const r of recent){
+ line(r.date,75,y,24,navy,230)
+ line((r.practice?t('Practice · ','පුහුණුව · '):'')+r.name,330,y,28,navy,610)
+ line(r.result,966,y,27,teal,192)
+ y+=60
+ }
+ if(!recent.length)line(t('No recent results','මෑත ප්‍රතිඵල නැත'),74,y)
+ savePage()
+ for(let i=0;i<best.length;i+=17){
+ sheet(t('Personal bests','හොඳම ප්‍රතිඵල'))
+ line(t('Activity','ක්‍රියාකාරකම'),78,333,30,teal)
+ line(t('Attempts','උත්සාහ'),805,333,28,teal)
+ line(t('Best','හොඳම ප්‍රතිඵලය'),973,333,28,teal)
+ best.slice(i,i+17).forEach((r,j)=>{
+ const y=400+j*72
+ if(!(j%2))rect(72,y-46,1096,66,'#edf6f4')
+ line(r.name,92,y,30,navy,675);line(r.tries,842,y,28);line(scoreLabel(r.score,r.timed),973,y,28,teal,180)
+ })
+ savePage()
+ }
+ saveGradePDF(pages,'Grade-6-progress.pdf')
+ }finally{finish()}
 }

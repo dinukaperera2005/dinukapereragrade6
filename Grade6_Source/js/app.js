@@ -108,7 +108,7 @@ function gamePick({index,icon,title,description,scores=[],resume=false,locked=fa
  const state=locked?'locked':resume?'running':best===null?'fresh':!timed&&best<50?'practice':'passed'
  const label={locked:t('Locked','අගුළු දමා ඇත'),running:t('In progress','කරගෙන යමින් පවතී'),fresh:t('New','අලුත්'),practice:t('Needs practice','තව පුහුණු වෙමු'),passed:t('Completed','අවසන් කළා')}[state]
  const play=cta||(resume?t('Resume','ඉදිරියට යමු'):best===null?t('Play','අරඹන්න'):t('Retry','නැවත උත්සාහ කරන්න'))
- const count=best===null||timed?0:best>=90?3:best>=75?2:best>=50?1:0
+ const count=best===null||timed?0:starCount(best)
  const rating=best!==null&&!timed?`<span class="pickStars" aria-label="${count} / 3 ${t('stars','තරු')}">${'★'.repeat(count)}<i>${'☆'.repeat(3-count)}</i></span>`:''
  const score=best===null?'':t('Best ','වැඩිම ලකුණු ')+Number(best.toFixed(1))+(timed?t(' solved','ක් නිවැරදියි'):'%')
  const difficulty=t(['Easy','Medium','Challenge'],['පහසු','මධ්‍යම','අභියෝගාත්මක'])[level]
@@ -451,6 +451,7 @@ document.addEventListener('keydown',e=>{if(playFocused&&e.key==='Escape')leavePl
 function syncPlay(){
  const panel=$('main').querySelector?.('.playing')
  if(!panel){
+ if(previousPrompt)$('main').querySelector?.('.roundSummary')?.scrollIntoView({block:'start'})
  if(playFocused)leavePlayFocus()
  previousPrompt=''
  return
