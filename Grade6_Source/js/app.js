@@ -233,10 +233,49 @@ function challengeDay(date=new Date()){
  const [year,month,day]=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Colombo',year:'numeric',month:'2-digit',day:'2-digit'}).format(date).split('-')
  return Math.floor(Date.UTC(+year,+month-1,+day)/86400000)
 }
+// A date seed keeps the class on the same problem across devices and retries.
+function dailyRandom(seed){
+ let state=seed
+ return limit=>{
+  state=(state+0x6d2b79f5)|0
+  let x=Math.imul(state^(state>>>15),state|1)
+  x^=x+Math.imul(x^(x>>>7),x|61)
+  return Math.floor(((x^(x>>>14))>>>0)/4294967296*limit)
+ }
+}
+function dailyType(day){
+ function shuffleBlock(block){
+  const pick=dailyRandom(block^0x234abc),order=Array.from({length:10},(_,i)=>i)
+  for(let i=9;i>0;i--){
+   const j=pick(i+1)
+   ;[order[i],order[j]]=[order[j],order[i]]
+  }
+  return order
+ }
+ const block=Math.floor(day/10),order=shuffleBlock(block)
+ if(order[0]===shuffleBlock(block-1)[9]) [order[0],order[1]]=[order[1],order[0]]
+ return order[day-block*10]
+}
+function refreshDaily(){
+ const slot=document.getElementById('dailySlot')
+ if(slot&&slot.firstElementChild?.dataset.day!==String(challengeDay()))slot.innerHTML=dailyCard()
+}
+function scheduleDaily(){
+ // Next midnight in Sri Lanka (UTC+05:30).
+ setTimeout(()=>{refreshDaily();scheduleDaily()},86400000-(Date.now()+19800000)%86400000+100)
+}
+scheduleDaily()
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDaily()})
 function dailyProblem(day){
- const a=12+day*13%77,b=3+day*7%16,c=1234+day*73%6400,d=154+day*17%900
- const digit=1+day%9,n=a*1000+digit*100+day%100
- switch(day%5){
+ const pick=dailyRandom(day)
+ const a=12+pick(77),b=3+pick(16),c=1234+pick(6400),d=154+pick(900)
+ const digit=1+pick(9),n=a*1000+digit*100+pick(100)
+ switch(dailyType(day)){
+ case 5:return [t(`A shop sells ${b} notebooks for Rs. ${fmt(a*b)} altogether. Each notebook costs the same. How many rupees does one notebook cost?`,`එකම මිලට ඇති අභ්‍යාස පොත් ${b}ක මුළු මිල රු. ${fmt(a*b)}කි. එක් පොතක මිල රුපියල් කීයද?`),a,`${fmt(a*b)} ÷ ${b}`]
+ case 6:return [t(`A farmer packs ${b} crates with ${a} oranges in each. After selling ${a} oranges, how many are left?`,`ගොවියෙක් පෙට්ටි ${b}කට දොඩම් ගෙඩි ${a} බැගින් ඇසිරුවා. ඉන් දොඩම් ගෙඩි ${a}ක් විකිණූ පසු ඉතිරි වූ දොඩම් ගෙඩි ගණන කීයද?`),a*b-a,`(${a} × ${b}) − ${a}`]
+ case 7:return [t(`A school orders ${a} packets of 100 sheets of paper each. How many sheets will it receive?`,`පාසලකට කඩදාසි පැකට් ${a}ක් ඇණවුම් කළා. එක් පැකට්ටුවක කඩදාසි කොළ 100ක් තිබෙනවා. පාසලට ලැබෙන මුළු කඩදාසි කොළ ගණන කීයද?`),a*100,`${a} × 100`]
+ case 8:return [t(`A library has ${fmt(c)} books. How many more books does it need to reach 10 000?`,`පුස්තකාලයක පොත් ${fmt(c)}ක් තිබෙනවා. පොත් ගණන 10 000ක් වීමට තවත් පොත් කීයක් අවශ්‍යද?`),10000-c,`10 000 − ${fmt(c)}`]
+ case 9:return [t(`A video has ${a} million views. Write the number of views in digits.`,`වීඩියෝවක් නැරඹූ වාර ගණන මිලියන ${a}කි. එම සංඛ්‍යාව ඉලක්කම්වලින් ලියන්න.`),a*1000000,`${a} × 1 000 000`]
  case 0:return [t(`The school library has ${fmt(c)} books. It receives ${fmt(d)} more. How many books does it have now?`,`පාසල් පුස්තකාලයේ පොත් ${fmt(c)}ක් තිබුණා. තවත් පොත් ${fmt(d)}ක් ලැබුණා. දැන් පොත් කීයක් තිබෙනවාද?`),c+d,`${fmt(c)} + ${fmt(d)}`]
  case 1:return [t(`A farmer picked ${fmt(c)} mangoes and sold ${fmt(d)} of them. How many are left?`,`ගොවියෙක් අඹ ගෙඩි ${fmt(c)}ක් කඩා ඉන් ${fmt(d)}ක් විකුණුවා. අඹ ගෙඩි කීයක් ඉතිරි වුණාද?`),c-d,`${fmt(c)} − ${fmt(d)}`]
  case 2:return [t(`Each box holds ${a} pencils. How many pencils are in ${b} full boxes?`,`එක් පෙට්ටියක පැන්සල් ${a}ක් තිබෙනවා. එවැනි පෙට්ටි ${b}ක පැන්සල් කීයක් තිබෙනවාද?`),a*b,`${a} × ${b}`]
@@ -244,13 +283,13 @@ function dailyProblem(day){
  default:return [t(`In the number ${fmt(n)}, what value does the digit in the hundreds place represent?`,`${fmt(n)} යන සංඛ්‍යාවේ සියස්ථානයේ ඇති ඉලක්කමෙන් නිරූපණය වන අගය කීයද?`),digit*100,`${digit} × 100`]
  }
 }
-const dailyKey=()=>'dp.daily.v1.'+school.me.id
+const dailyKey=()=>'dp.daily.v2.'+school.me.id
 let solvedToday=null
 function dailyCard(){
  const day=challengeDay(),[question,answer,work]=dailyProblem(day)
  let solved=solvedToday===day
  try{solved=solved||localStorage.getItem(dailyKey())===String(day)}catch{}
- return `<div class="dailyQuest ${solved?'solved':''}"><div class="dailySeal" aria-hidden="true">${solved?'★':'?'}</div>
+ return `<div data-day="${day}" class="dailyQuest ${solved?'solved':''}"><div class="dailySeal" aria-hidden="true">${solved?'★':'?'}</div>
  <div><b>${t('Daily challenge','අද දවසේ අභියෝගය')}</b><p>${question}</p>
  ${solved?`<div role="status" class="dailyWin">${t('Well done!','හරිම අගෙයි!')} ${work} = ${fmt(answer)} ✓</div>`:
  `<form onsubmit="checkDaily(event,${day})"><input name="answer" inputmode="numeric" required maxlength="10" pattern="[0-9 ]+" autocomplete="off" aria-label="${t('Your answer','ඔබේ පිළිතුර')}" placeholder="${t('Your answer','ඔබේ පිළිතුර')}"><button>${t('Check','පරීක්ෂා කරන්න')}</button></form><small role="status" id="dailyFeedback">${t('Just for fun · Try as often as you like.','විනෝදයට පමණයි · කැමති වාර ගණනක් උත්සාහ කරන්න.')}</small>`}</div></div>`
