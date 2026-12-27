@@ -324,10 +324,10 @@ function progressData(){
 }
 function progressPage(){
  const {tree,topics,best,modules,done,size,stars,perfect,awards,recent,pct}=progressData()
- const soon=t('Coming soon','ළඟදීම')
- const list=modules.map(m=>`<div class="studyBlock"><div class="studyLine"><h3>${m.name}</h3><b>${m.size?Math.round(100*m.done/m.size)+'%':soon}</b></div>
+ const soon=t('Coming soon','ළඟදීම'),practiceLabel=t('Practice','පුහුණුව')
+ const list=modules.map(m=>`<div class="studyBlock"><div class="studyLine"><h3>${m.name}</h3><b>${m.size?Math.round(100*m.done/m.size)+'%':practiceLabel}</b></div>
  ${m.size?`<progress value="${m.done}" max="${m.size}" aria-label="${m.name}"></progress>`:''}
- ${m.ids.map(id=>`<div class="studyLine topicLine">${topics[id]?btn(tree[id][0]+' →','go('+id+')'):`<span>${tree[id][0]}</span>`}<b>${topics[id]?topics[id].join(' / ')+' · '+Math.round(100*topics[id][0]/topics[id][1])+'%':soon}</b></div>`).join('')}</div>`).join('')
+ ${m.ids.map(id=>`<div class="studyLine topicLine">${btn(tree[id][0]+' →','go('+id+')')}<b>${topics[id]?topics[id].join(' / ')+' · '+Math.round(100*topics[id][0]/topics[id][1])+'%':fieldTrips.status(id)}</b></div>`).join('')}</div>`).join('')
  return `<div class="studentReport">
  <div class="studyHero"><div class="studyRing" style="--pct:${pct}%"><b>${pct}%</b></div><div><small>${esc(school.me?.name||game.name)}</small><h1>${t('My progress','මගේ ප්‍රගතිය')}</h1><p>${done} / ${size} ${t('available games completed','ක්‍රීඩා අවසන් කර ඇත')}</p></div>
  ${btn('↓ '+t('Download PDF','PDF බාගන්න'),'progressPDF()')}</div>
@@ -512,11 +512,11 @@ async function progressPDF(){
  let y=494
  for(const m of modules){
  line(m.name,74,y,34,teal,820)
- line(m.size?Math.round(100*m.done/m.size)+'%':t('Soon','ළඟදීම'),990,y,31)
+ line(m.size?Math.round(100*m.done/m.size)+'%':t('Practice','පුහුණුව'),990,y,31)
  y+=54
  for(const id of m.ids){
  line(tree[id][0],94,y,28,navy,820)
- line(topics[id]?.join(' / ')||'—',990,y,28)
+ line(topics[id]?.join(' / ')||t('Practice','පුහුණුව'),990,y,28)
  y+=47
  }
  y+=24
