@@ -3,13 +3,14 @@ const $ = selector => document.querySelector(selector)
 const t = (en, sinhala) => si ? sinhala : en
 const btn = (label, action, style='') =>
   `<button class="${style}" onclick="${action}">${label}</button>`
-const routes=['home','activities','progress','term-1','module-01','place-value','number-detective','builder','bank','scanner','teacher','vault','battle','missing-digit','explorer','transformer','speed','think','about','timetable','term-2','term-3','module-02','module-03','operations','number-line','angles','time','estimation','factors','number-patterns']
+const routes=['home','activities','progress','term-1','module-01','place-value','number-detective','builder','bank','scanner','teacher','vault','battle','missing-digit','explorer','transformer','speed','think','about','timetable','term-2','term-3','module-02','module-03','operations','number-line','angles','time','estimation','factors','number-patterns','teacher-dashboard','island']
 function go(n){
   if(page!==n) history.pushState(null,'','#'+routes[n])
   page=n;render();window.scrollTo(0,0)
 }
 function restorePage(){
   page=Math.max(0,routes.indexOf(location.hash.slice(1)))
+  if(page===31&&!school.me?.teacher)page=0
   render()
 }
 window.addEventListener('hashchange',restorePage)
@@ -139,7 +140,7 @@ function topMenu(labels,mobile=false){
    const level=n===1?0:n===3?1:2
    return `<details name="${mobile?'side':'top'}-${level}" ${level&&path.includes(n)?'open':''}><summary class="${path.includes(n)?'on':''}">${label}</summary><div>${link(n,t('View','බලන්න')+' · '+label+' →')}${children.map(item).join('')}</div></details>`
  }
- return link(0,labels[0])+item(1)+link(2,labels[2])+link(19,t('Timetable','කාලසටහන'))+link(18,t('About us','අප ගැන'))
+ return link(0,labels[0])+item(1)+link(32,t('Island','දූපත'))+link(2,labels[2])+link(19,t('Timetable','කාලසටහන'))+link(18,t('About us','අප ගැන'))
 }
 function drawerOpen(){
  const panel=$('#sideMenu')
@@ -351,6 +352,7 @@ function checkDaily(event,day){
  $('#dailyFeedback').textContent=t('Try again. Read the question once more.','ප්‍රශ්නය නැවත කියවා තවත් වරක් උත්සාහ කරන්න.')
  input.select();return
  }
+ window.dispatchEvent(new Event('trail-win'))
  solvedToday=day
  try{localStorage.setItem(dailyKey(),String(day))}catch{}
  $('#dailySlot').innerHTML=dailyCard()
@@ -363,7 +365,7 @@ function home(grade){
  ${termArt(i)}<span class="badge" aria-hidden="true">0${i+1}</span>
  <span class="termName"><span>${tree[id][0]}<small>${i?t('Coming soon','ළඟදීම'):t('3 modules','මොඩියුල 3ක්')}</small>${i?'':'<span id="firstStats">'+termStats()+'</span>'}</span><span class="openTerm" aria-hidden="true">→</span></span></button></div>${i<2?connector(i):''}`).join('')
  return `<div class="adventureHome"><div class="summit"><div class="rise intro">
- <strong>${grade}</strong><div class="hello">${esc(hello)} 👋</div><h1>${t('Maths','ගණිත')} <span>${t('Adventure','චාරිකාව')}</span></h1>
+ <strong>${grade}</strong><div class="hello">${esc(hello)} 👋</div><h1>${t('Maths','ගණිත')} <span id="trailTitle" data-text="${t('Adventure','චාරිකාව')}">${t('Adventure','චාරිකාව')}</span></h1>
  <p>${t('Welcome, young explorers, to your Grade 6 maths adventure!','6 ශ්‍රේණියේ රසවත් ගණිත චාරිකාවට පුංචි ඔයාලාව සාදරයෙන් පිළිගන්නවා!')}</p><div id="journeyAction">${journeyAction()}</div></div>
  <svg viewBox="0 0 600 420" aria-hidden="true">        <g class="rays" stroke="var(--orb)" stroke-width="7" stroke-linecap="round"><path d="M450 20v22M450 178v22M360 110h22M518 110h22M386 46l16 16M498 158l16 16M514 46l-16 16M402 158l-16 16"></path></g>
         <circle cx="450" cy="110" r="55" fill="var(--orb)"></circle>
@@ -401,7 +403,7 @@ function home(grade){
 <g fill="#29243a"><ellipse cx="-23" cy="-23" rx="5" ry="8"/><ellipse cx="23" cy="-23" rx="5" ry="8"/><path d="M-9-8Q0-13 9-8Q0 8-9-8Z"/></g>
 <path stroke="#3f2832" stroke-width="3" fill="none" d="M-10 1Q0 12 10 1"/>
 </g></svg></div>
- <h2>${t('Your learning trail','ඔබේ ඉගෙනුම් මාවත')}</h2><div class="trailStops">${stages}</div><div id="dailySlot">${dailyCard()}</div>${island.map()}</div>`
+ <h2>${t('Your learning trail','ඔබේ ඉගෙනුම් මාවත')}</h2><div class="trailStops" id="termTrail">${stages}</div><button class="foldTerms" aria-expanded="false" aria-controls="termTrail" onclick="this.setAttribute('aria-expanded',document.getElementById('termTrail').classList.toggle('expanded'))">${t('Terms 2 and 3','දෙවන හා තෙවන වාර')} <b aria-hidden="true">⌄</b></button><div id="dailySlot">${dailyCard()}</div>${island.map()}</div>`
 }
 let lastView=-1
 function animateView(){
@@ -468,7 +470,7 @@ function togglePlayFocus(){
 document.addEventListener('fullscreenchange',()=>{if(ownsFullscreen&&!document.fullscreenElement)leavePlayFocus()})
 document.addEventListener('keydown',e=>{if(playFocused&&e.key==='Escape')leavePlayFocus()})
 function syncPlay(){
- const panel=$('main').querySelector?.('.playing')
+ const panel=$('main').querySelector?.('.playing,.ft')
  if(!panel){
  if(previousPrompt)$('main').querySelector?.('.roundSummary')?.scrollIntoView({block:'start'})
  if(playFocused)leavePlayFocus()
@@ -476,6 +478,7 @@ function syncPlay(){
  return
  }
  focusLabel()
+ if(panel.classList.contains('ft'))return
  panel.querySelectorAll('.choices button').forEach(button=>button.setAttribute('aria-pressed',String(button.classList.contains('chosen'))))
  const prompt=panel.querySelector('.playPrompt')
  const key=page+'-'+panel.querySelector('.questionDots [aria-current]')?.textContent+'-'+prompt?.textContent
@@ -506,15 +509,17 @@ function render() {
     if(playFocused)leavePlayFocus()
     lastView=31
     school.bar()
+    window.dispatchEvent(new Event('trail-view'))
     return school.teacherPage(location.hash.split('/')[1])
   }
   const grade = t('GRADE 6 · MATHEMATICS','6 ශ්‍රේණිය · ගණිතය')
-  let html = page===0 ? home(grade) : trail(labels)
-  $('main').innerHTML = html + (page===0?'':page===18||page===19?aboutPage():page<2||page===3||page===4||page>=20?coursePage():catalog())
+  let html = page===32?island.map():page===0 ? home(grade) : trail(labels)
+  $('main').innerHTML = html + (page===0||page===32?'':page===18||page===19?aboutPage():page<2||page===3||page===4||page>=20?coursePage():catalog())
   school.bar()
   syncPlay()
   if(typeof window.scrollY==='number')topVisibility()
   animateView()
+  window.dispatchEvent(new Event('trail-view'))
 }
 // Term 1 practice. Guide outcomes 9–10, 36, 30–31, 7–8, 5–6, 11–12.
 // No student identifiers, persistent storage or changes to the assessed catalogue.
@@ -682,7 +687,7 @@ const fieldTrips=(()=>{
  const id=page, [icon,en,sl,land,goal,aim]=trips[id-25],s=states[id]??=fresh(),deck=deckFor(id,s),total=deck.length,i=s.rescue?0:s.index,q=deck[i]
  const pct=Math.max(0,(i+Number(s.locked))/total),done=i===total
  const action=(title,op,disabled=false)=>`<button onclick="fieldTrips.act('${op}')" ${disabled?'disabled':''}>${title}</button>`
- const head=`<div class="ftSky" style="--sky:${['#bee7ff','#ffdb9d','#98ece0','#ffe89c','#9edff6','#c9bdff'][id-25]}"><small>${practice()} · ${i<0?total+' '+t('missions','මෙහෙයුම්'):Math.min(i+1,total)+' / '+total+'　⭐ '+s.stars}</small><h2>${t(en,sl)}</h2><div class="ftRoad" aria-hidden="true">${[...land].filter(x=>x!=='️').map((x,j)=>`<span class="${pct>=(j+1)/4?'built':''}" style="left:${18+j*21}%">${x}</span>`).join('')}<b style="left:${5+pct*90}%">${icon}</b></div><progress max="1" value="${pct}"></progress></div>`
+ const head=`<div class="ftSky" style="--sky:${['#bee7ff','#ffdb9d','#98ece0','#ffe89c','#9edff6','#c9bdff'][id-25]}"><small>${practice()} · ${i<0?total+' '+t('missions','මෙහෙයුම්'):Math.min(i+1,total)+' / '+total+'　⭐ '+s.stars}</small><h2>${t(en,sl)}</h2><button type="button" class="focusToggle" onclick="togglePlayFocus()">${t('⛶ Focus mode','⛶ අවධානය යොමු කරමු')}</button><div class="ftRoad" aria-hidden="true">${[...land].filter(x=>x!=='️').map((x,j)=>`<span class="${pct>=(j+1)/4?'built':''}" style="left:${18+j*21}%">${x}</span>`).join('')}<b style="left:${5+pct*90}%">${icon}</b></div><progress max="1" value="${pct}"></progress></div>`
  let body=''
  if(!q){
  body=`<h3>${done?'🏆 '+t('Journey complete!','ගමන අවසන්!')+' '+s.stars+' / '+total+' ⭐':t(goal,aim)}</h3><p>${t('Play at your own pace. Round stars reset on reload. Island rewards stay on this device. Practice does not affect your report.','ඔබට පහසු වේගයෙන් ක්‍රීඩා කරන්න. පිටුව නැවත පූරණය කළ විට වටයේ තරු මැකේ. දූපතේ ත්‍යාග මේ උපාංගයේ රැඳේ. ඒවා ප්‍රගති වාර්තාවට එක් නොවේ.')}</p><div class="ftActions">${action(done?t('Play again','නැවත ක්‍රීඩා කරමු'):t('Start','අරඹමු')+' →','start')}${done?btn(t('Back to module','මොඩියුලයට යමු'),'go('+coursePath().at(-2)+')'):''}</div>`
@@ -711,7 +716,7 @@ const fieldTrips=(()=>{
  const deck=deckFor(page,s),q=deck[s.rescue?0:s.index],old=$('.ft details')?.open
  if(op==='island'){
  if(s.rescue){states[page]=paused[page];delete paused[page]}
- go(0);$('#isle')?.scrollIntoView({block:'start'});return
+ go(32);return
  }
  if(op==='start'){if(s.index!==-1&&q)return;Object.assign(s,fresh(),{index:0})}
  else if(!q)return
@@ -729,7 +734,7 @@ const fieldTrips=(()=>{
  s.tries++
  s.locked=s.correct||s.tries>=2
  if(!s.bonus||s.index<deck.length-1)island.mark(page,s.index,s.correct,s.tries>1)
- if(s.correct){s.stars++;s.streak=s.tries===1?s.streak+1:0}
+ if(s.correct){window.dispatchEvent(new Event("trail-win"));s.stars++;s.streak=s.tries===1?s.streak+1:0}
  else{s.streak=0;if(!s.locked)s.chosen=[]}
  }else if(Number.isInteger(op)&&q.list[op]!==undefined){
  if(['multi','order'].includes(q.mode)){
@@ -870,3 +875,7 @@ const island=(()=>{
 })()
 
 restorePage()
+// Optional enhancement. Keep ordinary navigation usable even if the bundle fails.
+const trailScript=document.createElement('script')
+trailScript.src='js/trail-ui.js?v=1'
+document.head.appendChild(trailScript)
