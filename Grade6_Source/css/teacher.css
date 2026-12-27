@@ -29,3 +29,74 @@
 @media(max-width:600px){#teacherPage .metrics{grid-template-columns:1fr 1fr}#teacherPage .metrics div{padding:10px}#teacherPage form label,#teacherPage input{width:100%}}
 #teacherPage .accountAction button{margin-top:7px;font-size:.9em;padding:5px 10px}
 #teacherPage .accountAction button[data-do^="remove:"]{background:#ffe8e5;color:#922737}
+
+main:has(#teacherPage){width:min(1360px,96%)}
+#teacherPage{overflow:visible;min-height:380px;font-size:.95em}
+#teacherPage [hidden]{display:none!important}
+#teacherPage .tools:first-child{margin-top:0}
+#teacherPage .teacherLayout{display:grid;grid-template-columns:192px minmax(0,1fr);gap:24px;align-items:start}
+#teacherPage .teacherTabs{display:grid;gap:8px;background:var(--soft);border-radius:18px;padding:10px;position:sticky;top:96px}
+#teacherPage .teacherTabs button{display:flex;align-items:center;text-align:left;gap:10px;padding:13px 10px}
+#teacherPage .teacherTabs i{font:22px Nunito,sans-serif}
+#teacherPage .teacherTabs button[aria-pressed=false]{color:inherit;background:transparent}
+#teacherPage .teacherTabs button:hover{box-shadow:inset 0 0 0 2px #49a893}
+#teacherPage .teacherTabs button:last-child{background:#ffcf75;color:#16344a}
+#teacherPage .deskHero{border-radius:20px;background:radial-gradient(circle at 92% -50%,transparent 29%,#8ffbd41f 29% 37%,transparent 37% 45%,#8ffbd41a 45% 54%,transparent 54%),linear-gradient(112deg,#13354b,#106f63);color:white;padding:clamp(20px,3vw,34px)}
+#teacherPage .deskHero :is(h1,p){color:white;margin:5px 0;line-height:1.35}
+#teacherPage .deskHero small{color:#ffda90;letter-spacing:.05em}
+#teacherPage .deskHero progress{width:min(450px,100%);accent-color:#ffcd71}
+#teacherPage .deskStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+#teacherPage .deskStats button{text-align:left;background:var(--soft);color:inherit;padding:16px;border-top:4px solid #39a997}
+#teacherPage .deskStats button:nth-child(2){border-color:#68aee4}
+#teacherPage .deskStats button:nth-child(3){border-color:#ad8deb}
+#teacherPage .deskStats button:nth-child(4){border-color:#f59a68}
+#teacherPage .deskStats span{float:right}
+#teacherPage .deskStats strong{font:900 clamp(22px,2.4vw,34px) Nunito,sans-serif;letter-spacing:0;color:var(--accent)}
+#teacherPage .deskSplit{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+#teacherPage .deskSplit>div{border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}
+#teacherPage .deskSplit h3{margin:4px 0 10px}
+#teacherPage .teacherLine,#teacherPage .band{width:100%;border-radius:0;display:flex;gap:12px;justify-content:space-between;align-items:center;background:transparent;color:inherit;text-align:left;padding:14px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#teacherPage .teacherLine b{white-space:nowrap;color:var(--accent)}
+#teacherPage .teacherLine:hover,#teacherPage button.band:hover{background:var(--soft);transform:none}
+#teacherPage .teacherNote{font-size:.9em;opacity:.83;margin:18px 0}
+#teacherPage .band{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;font-size:.95em}
+#teacherPage .bar{height:12px;background:var(--line);border-radius:8px;overflow:hidden}
+#teacherPage .bar i{display:block;height:100%;background:#1a9985;border-radius:8px}
+#teacherPage .low i{background:#e97f5c}
+#teacherPage .mid i{background:#e5b140}
+#teacherPage .none i{background:#8f9fa9}
+#teacherPage #desk-students{scroll-margin-top:18px}
+#teacherPage .filters{gap:7px}
+#teacherPage .filters :is(input,select){flex:1 1 145px}
+#teacherPage .classGrid{max-height:70vh}
+#teacherPage th{position:sticky;top:0;z-index:1}
+#teacherPage td:first-child{white-space:normal;min-width:180px}
+#teacherPage td:first-child>button{background:transparent;color:var(--accent);padding:2px 0;text-align:left;text-decoration:underline;text-underline-offset:4px}
+#teacherPage .accountAction button{min-height:33px}
+#teacherPage #activityRows summary small{color:var(--accent)}
+#teacherPage #activityRows details p{padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:1100px){
+ #teacherPage .teacherLayout{grid-template-columns:minmax(0,1fr);gap:14px}
+ #teacherPage .teacherTabs{display:flex;flex-wrap:wrap;position:static}
+ #teacherPage .teacherTabs button{flex:1 1 auto;justify-content:center}
+}
+@media(max-width:840px){
+ #teacherPage .deskSplit{grid-template-columns:minmax(0,1fr)}
+ #teacherPage .deskStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #teacherPage .classGrid{max-height:none;overflow:visible}
+ #teacherPage .classGrid :is(table,tbody,tr,td){display:block;width:100%}
+ #teacherPage .classGrid thead{display:none}
+ #teacherPage .classGrid tr{border:1px solid var(--line);border-radius:16px;margin-bottom:12px;padding:10px}
+ #teacherPage .classGrid td{padding:7px;white-space:normal;min-width:0}
+ #teacherPage .classGrid td[data-label]{display:flex;justify-content:space-between;gap:6px}
+ #teacherPage .classGrid td[data-label]:before{content:attr(data-label);opacity:.8}
+ #teacherPage .classGrid td:last-child{border:0}
+}
+@media(max-width:530px){
+ #teacherPage .teacherTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px}
+ #teacherPage .teacherTabs button{font-size:.95em;padding:11px 4px;gap:4px}
+ #teacherPage .teacherTabs button:last-child{grid-column:1/-1}
+ #teacherPage .deskStats button{padding:12px}
+ #teacherPage .band{grid-template-columns:1fr auto}
+ #teacherPage .bar{grid-row:2;grid-column:1/-1}
+}

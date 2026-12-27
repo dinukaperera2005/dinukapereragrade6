@@ -140,7 +140,7 @@ function bar(){
 const dialog=()=>el('classDialog'),content=()=>el('classContent')
 function message(msg){if(el('classMessage'))el('classMessage').textContent=msg}
 function open(){
- if(me?.teacher){location.hash='#teacher-dashboard';return}
+ if(me?.teacher){tab='overview';if(location.hash==='#teacher-dashboard'&&el('desk-overview'))showTab(tab);else location.hash='#teacher-dashboard';return}
  const d=dialog()
  d.innerHTML=`<div class="classHead"><b>Dinuka Perera · Mathematics</b>${button('✕','close')}</div><p id="classMessage" role="status"></p><div id="classContent"></div>`
  d.showModal()
@@ -150,19 +150,99 @@ function open(){
 const stamp=date=>date?new Date(date).toLocaleString('en-GB',{timeZone:'Asia/Colombo',dateStyle:'short',timeStyle:'short'}):'—'
 const mins=s=>Math.round(s/60)
 const avg=r=>r.average==null?'—':r.average+'%'
-const filtered=()=>rows.filter(r=>(!val("status")||(r.enabled?"active":"archived")===val("status"))&&[r.code,r.name,r.class_name].join(' ').toLowerCase().includes((el('classSearch')?.value||'').trim().toLowerCase()))
+let tab='overview',savedFilters={}
+const fields=['status','classSearch','courseFilter','scoreFilter','sortBy']
+const rememberFilters=()=>{savedFilters=Object.fromEntries(fields.map(k=>[k,val(k)]))}
+const classes=()=>[...new Set(rows.map(x=>x.class_name))].sort((a,b)=>a.localeCompare(b))
+const recentWeek=r=>!!r.last_seen&&Date.parse(r.last_seen)>=Date.now()-604800000
+function classMean(data){
+ const scored=data.filter(x=>x.average!=null)
+ return scored.length?Number((scored.reduce((sum,x)=>sum+Number(x.average),0)/scored.length).toFixed(1))+'%':'—'
+}
+function bands(){
+ return [
+ ['low',t('Below 50%','50%ට අඩු'),r=>r.average!=null&&r.average<50],
+ ['mid','50 – <75%',r=>r.average>=50&&r.average<75],
+ ['high','75 – <90%',r=>r.average>=75&&r.average<90],
+ ['top','90 – 100%',r=>r.average>=90],
+ ['none',t('No score yet','තවම ලකුණු නැත'),r=>r.average==null],
+ ['away',t('No activity in 7 days','දින 7ක් තුළ භාවිත කර නැත'),r=>!recentWeek(r)],
+ ['week',t('Active in 7 days','දින 7ක් තුළ භාවිත කළ'),recentWeek]
+ ]
+}
+function filtered(){
+ const band=bands().find(([key])=>key===val('scoreFilter'))
+ const data=rows.filter(r=>(!val('status')||(r.enabled?'active':'archived')===val('status'))&&
+ (!val('courseFilter')||r.class_name===val('courseFilter'))&&(!band||band[2](r))&&
+ [r.code,r.name,r.class_name].join(' ').toLowerCase().includes(val('classSearch').trim().toLowerCase()))
+ switch(val('sortBy')){
+ case 'name':return data.sort((a,b)=>a.name.localeCompare(b.name))
+ case 'recent':return data.sort((a,b)=>(Date.parse(b.last_seen)||0)-(Date.parse(a.last_seen)||0))
+ case 'score':return data.sort((a,b)=>(a.average??101)-(b.average??101))
+ case 'done':return data.sort((a,b)=>b.completed-a.completed)
+ default:return data
+ }
+}
+function showTab(next){
+ tab=next
+ for(const key of ['overview','students','classes','analysis']){
+ el('desk-'+key).hidden=key!==tab
+ el('tab-'+key)?.setAttribute('aria-pressed',String(key===tab))
+ }
+}
+function drill(filter='',course='',status='active'){
+ showTab('students')
+ for(const key of fields)el(key).value=''
+ el('status').value=status
+ el('scoreFilter').value=filter
+ el('courseFilter').value=course
+ rememberFilters();list()
+ el('desk-students').scrollIntoView?.({block:'start'})
+}
+function dashboard(){
+ const active=rows.filter(r=>r.enabled),week=active.filter(recentWeek)
+ const sum=(data,key)=>data.reduce((n,r)=>n+Number(r[key]||0),0)
+ const stats=[[t('Students','සිසුන්'),active.length,'','👥'],[t('Active · 7 days','දින 7 තුළ සක්‍රිය'),week.length,'week','🗓'],[t('Class average','පන්තියේ සාමාන්‍යය'),classMean(active),'analysis','◎'],[t('Below 50%','50%ට අඩු'),active.filter(bands()[0][2]).length,'low','↗']]
+ const newest=active.filter(r=>r.last_seen).sort((a,b)=>Date.parse(b.last_seen)-Date.parse(a.last_seen)).slice(0,5)
+ const latest=newest.map(r=>`<button data-do="detail:${r.id}" class="teacherLine"><span>${esc(r.name)}<small>${esc(r.code)} · ${esc(r.class_name)}</small></span><span>${stamp(r.last_seen)} →</span></button>`).join('')
+ const insights=bands().slice(0,5).map(([k,label,match])=>{
+ const n=active.filter(match).length
+ return `<button class="band ${k}" data-do="drill:${k}"><span>${label}</span><span class="bar"><i style="width:${100*n/(active.length||1)}%"></i></span><b>${n} →</b></button>`
+ }).join('')
+ const classesHTML=classes().map((name,i)=>{
+ const group=active.filter(r=>r.class_name===name)
+ return `<button class="teacherLine" data-do="class:${i}"><span>${esc(name)}<small>${group.length} ${t('students','සිසුන්')} · ${group.filter(recentWeek).length} ${t('active this week','දින 7 තුළ සක්‍රිය')}</small></span><b>${classMean(group)} →</b></button>`
+ }).join('')
+ const blank=t('No activity recorded yet.','තවම ක්‍රියාකාරකම් වාර්තා වී නැත.')
+ const note=t('Figures exclude archived accounts. The class average gives equal weight to each student with a score. Practice and retries count. Timed results are excluded.','අක්‍රිය කළ ගිණුම් ඇතුළත් නොවේ. පන්තියේ සාමාන්‍යය සඳහා ලකුණු ඇති සෑම සිසුවකුගේම සාමාන්‍යයට සමාන බරක් ලැබේ. පුහුණුව සහ නැවත උත්සාහ ඇතුළත් වේ. කාලය සීමිත ක්‍රීඩාවේ ප්‍රතිඵල ඇතුළත් නොවේ.')
+ const tabs=[['overview','▦',t('Overview','සාරාංශය')],['students','☷',t('Students','සිසුන්')],['classes','▤',t('Classes','පන්ති')],['analysis','▥',t('Performance','ප්‍රතිඵල')]]
+ return `<div class="teacherLayout"><aside class="teacherTabs">${tabs.map(([k,icon,title])=>`<button id="tab-${k}" type="button" data-do="tab:${k}"><i aria-hidden="true">${icon}</i>${title}</button>`).join('')}${button('＋ '+t('Add student','සිසුවකු එක් කරන්න'),'newStudent')}</aside>
+ <div class="teacherBody"><div id="desk-overview"><div class="deskHero"><small>${t('GRADE 6 · TEACHER DASHBOARD','6 ශ්‍රේණිය · ගුරු පුවරුව')}</small><h1>${t('Class overview','පන්තියේ සාරාංශය')}</h1><p>${esc(me.name)} · ${new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Colombo'})}</p></div>
+ <div class="deskStats">${stats.map(([label,v,k,icon])=>`<button data-do="${k==='analysis'?'tab:analysis':'drill:'+k}"><span>${icon}</span><strong>${v}</strong>${label}</button>`).join('')}</div>
+ <div class="deskSplit"><div><h3>${t('Recently active','මෑතකදී සක්‍රිය වූ සිසුන්')}</h3>${latest||blank}</div>
+ <div><h3>${t('Follow up','විමසා බලන්න')}</h3>${[bands()[0],bands()[4],bands()[5]].map(([k,label,match])=>`<button class="teacherLine" data-do="drill:${k}">${label}<b>${active.filter(match).length} →</b></button>`).join('')}
+ ${button(t('Archived','අක්‍රිය කළ ගිණුම්')+' · '+(rows.length-active.length),'archives')}</div></div><p class="teacherNote">${note}</p></div>
+ <div id="desk-classes" hidden><h2>${t('Classes','පන්ති')}</h2><p>${t('Select a class to see its active accounts.','සක්‍රිය ගිණුම් බැලීමට පන්තිය තෝරන්න.')}</p>${classesHTML||blank}<p class="teacherNote">${note}</p></div>
+ <div id="desk-analysis" hidden><h2>${t('Performance','ප්‍රතිඵල')}</h2>
+ ${cards([[t('Attempts','උත්සාහ'),sum(active,'attempts')],[t('Practice','පුහුණුව'),sum(active,'practice_count')],[t('Active min ≈','මිනිත්තු ≈'),mins(sum(active,'active_seconds'))],[t('Class average','පන්තියේ සාමාන්‍යය'),classMean(active)]])}
+ <h3>${t('Students by average score','සාමාන්‍ය ලකුණු අනුව සිසුන්')}</h3>${insights}<p class="teacherNote">${note}</p></div><div id="desk-students" hidden>`
+}
 function list(){
+ const headings=t(["Student","Completed","Average","Attempts","Practice","Active min ≈","Last active"],["සිසුවා","අවසන් කළ","සාමාන්‍යය","උත්සාහ","පුහුණුව","මිනිත්තු ≈","අවසන් වර"])
  const data=filtered()
- el('rosterRows').innerHTML=!data.length?`<tr><td colspan="7">${t('No students match this view.','මෙහි පෙන්වීමට සිසුන් නැත.')}</td></tr>`:data.map(r=>`<tr><td>${button(esc(r.name),'detail:'+r.id)}<small>${esc(r.code)} · ${esc(r.class_name)} · ${r.medium.toUpperCase()} ${r.enabled?'':'⏸'}</small><div class="accountAction">${r.enabled?button(t('Remove student','සිසුවා ඉවත් කරන්න'),'remove:'+r.id):button(t('Restore student','සිසුවා යළි එක් කරන්න'),'restore:'+r.id)}</div></td><td>${r.completed}/67</td><td>${avg(r)}</td><td>${r.attempts}</td><td>${r.practice_count}</td><td>${mins(r.active_seconds)}</td><td>${stamp(r.last_seen)}</td></tr>`).join('')
+ el('rosterRows').innerHTML=!data.length?`<tr><td colspan="7">${t('No students match this view.','මෙහි පෙන්වීමට සිසුන් නැත.')}</td></tr>`:data.map(r=>`<tr><td>${button(esc(r.name),'detail:'+r.id)}<small>${esc(r.code)} · ${esc(r.class_name)} · ${r.medium.toUpperCase()} ${r.enabled?'':'⏸'}</small><div class="accountAction">${r.enabled?button(t('Remove student','සිසුවා ඉවත් කරන්න'),'remove:'+r.id):button(t('Restore student','සිසුවා යළි එක් කරන්න'),'restore:'+r.id)}</div></td>${[(r.completed||0)+'/67',avg(r),r.attempts||0,r.practice_count||0,mins(r.active_seconds||0),stamp(r.last_seen)].map((value,i)=>`<td data-label="${headings[i+1]}">${value}</td>`).join('')}</tr>`).join('')
  el('classCount').textContent=data.length
 }
 function roster(){
- content().innerHTML=`<h2>${t('My students','මගේ සිසුන්')} · <span id="classCount"></span></h2>
+ content().innerHTML=dashboard()+`<h2>${t('My students','මගේ සිසුන්')} · <span id="classCount"></span></h2>
  ${me.tracking?'':'<p role="status">'+t('Question tracking is off. Update the classroom Edge Function to start recording individual answers.','එක් එක් ප්‍රශ්නයට දුන් පිළිතුරු සුරැකීමට classroom Edge Function යාවත්කාලීන කරන්න.')+'</p>'}
- ${cards([[t('Active accounts','සක්‍රිය ගිණුම්'),rows.filter(x=>x.enabled).length],[t('Archived','අක්‍රිය ගිණුම්'),rows.filter(x=>!x.enabled).length],[t('Active · last 7 days','පසුගිය දින 7 තුළ භාවිත කළ'),rows.filter(x=>Date.now()-Date.parse(x.last_seen)<604800000).length],[t('Attempts','උත්සාහ'),rows.reduce((n,x)=>n+Number(x.attempts),0)]])}
- <details><summary>＋ ${t('Add a student','සිසුවකු එක් කරන්න')}</summary><form data-action="create"><label>${t('Student ID','ශිෂ්‍ය අංකය')}<input name="code" required pattern="[A-Za-z0-9\\-]{4,24}" placeholder="DP06001"></label><label>${t('Name','නම')}<input required name="name" maxlength="60"></label><label>${t('Class','පන්තිය')}<input name="class_name" required maxlength="60"></label><label>${t('Medium','මාධ්‍යය')}<select name="medium"><option value="si">සිංහල</option><option value="en">English</option></select></label>${password()}<button>${t('Create account','ගිණුම සාදන්න')}</button></form></details>
- <div class="filters"><select id="status"><option value="">${t("All students","සියලු සිසුන්")}</option><option value="active" selected>${t("Active","සක්‍රිය")}</option><option value="archived">${t("Archived","අක්‍රිය")}</option></select><input id="classSearch" placeholder="${t('Search name, ID or class','නම, අංකය හෝ පන්තිය')}">${button(t('Refresh','යාවත්කාලීන කරන්න'),'roster')}${button('CSV','csv')}</div>
- <div class="classGrid"><table><thead><tr>${t(['Student','Completed','Average','Attempts','Practice','Active min ≈','Last active'],['සිසුවා','අවසන් කළ','සාමාන්‍යය','උත්සාහ','පුහුණුව','මිනිත්තු ≈','අවසන් වර']).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody id="rosterRows"></tbody></table></div><p>${t('Select a student for results. Completion counts 7 missions, 11 place-value games and 49 adventure games. Average includes retries and practice but excludes timed counts. Sri Lanka time.','ප්‍රතිඵල බැලීමට නම තෝරන්න. මෙහෙයුම් 7ක් හා ක්‍රීඩා 60ක් සලකා බලයි. සාමාන්‍යයට නැවත උත්සාහ හා පුහුණුව ඇතුළත් වේ. කාලයට කරන ක්‍රීඩාවේ ගණන ඇතුළත් නොවේ. වේලාව ශ්‍රී ලංකාව අනුවයි.')}</p>`
+
+ <details id="newStudentForm"><summary>＋ ${t('Add a student','සිසුවකු එක් කරන්න')}</summary><form data-action="create"><label>${t('Student ID','ශිෂ්‍ය අංකය')}<input name="code" required pattern="[A-Za-z0-9\\-]{4,24}" placeholder="DP06001"></label><label>${t('Name','නම')}<input required name="name" maxlength="60"></label><label>${t('Class','පන්තිය')}<input name="class_name" required maxlength="60"></label><label>${t('Medium','මාධ්‍යය')}<select name="medium"><option value="si">සිංහල</option><option value="en">English</option></select></label>${password()}<button>${t('Create account','ගිණුම සාදන්න')}</button></form></details>
+ <div class="filters"><select id="status"><option value="">${t("All students","සියලු සිසුන්")}</option><option value="active" selected>${t("Active","සක්‍රිය")}</option><option value="archived">${t("Archived","අක්‍රිය")}</option></select><select id="courseFilter" aria-label="${t('Class','පන්තිය')}"><option value="">${t('All classes','සියලු පන්ති')}</option>${classes().map(name=>`<option value="${field(name)}">${esc(name)}</option>`).join('')}</select><select id="scoreFilter" aria-label="${t('Filter results','ප්‍රතිඵල තෝරන්න')}"><option value="">${t('All results','සියලු ප්‍රතිඵල')}</option>${bands().map(([k,name])=>`<option value="${k}">${name}</option>`).join('')}</select>
+ <select id="sortBy" aria-label="${t('Sort by','පිළිවෙළ')}">${[['',t('Student ID','ශිෂ්‍ය අංකය')],['name',t('Name','නම')],['recent',t('Most recent','මෑතකදී සක්‍රිය වූ')],['score',t('Lowest score first','අඩුම ලකුණු මුලින්')],['done',t('Most completed','වැඩිම ක්‍රියාකාරකම් අවසන් කළ')]].map(([k,label])=>`<option value="${k}">${label}</option>`).join('')}</select><input type="search" id="classSearch" placeholder="${t('Search name, ID or class','නම, අංකය හෝ පන්තිය')}">${button(t('Clear filters','පෙරහන් ඉවත් කරන්න'),'drill')}${button('CSV','csv')}</div>
+ <div class="classGrid"><table><thead><tr>${t(['Student','Completed','Average','Attempts','Practice','Active min ≈','Last active'],['සිසුවා','අවසන් කළ','සාමාන්‍යය','උත්සාහ','පුහුණුව','මිනිත්තු ≈','අවසන් වර']).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody id="rosterRows"></tbody></table></div><p>${t('Select a student for results. Completion counts 7 missions, 11 place-value games and 49 adventure games. Average includes retries and practice but excludes timed counts. Sri Lanka time.','ප්‍රතිඵල බැලීමට නම තෝරන්න. මෙහෙයුම් 7ක් හා ක්‍රීඩා 60ක් සලකා බලයි. සාමාන්‍යයට නැවත උත්සාහ හා පුහුණුව ඇතුළත් වේ. කාලයට කරන ක්‍රීඩාවේ ගණන ඇතුළත් නොවේ. වේලාව ශ්‍රී ලංකාව අනුවයි.')}</p></div></div></div>`
+ for(const [key,value] of Object.entries(savedFilters))el(key).value=value
+ showTab(tab)
  list()
 }
 let events=[],generation=0,groups=[]
@@ -177,7 +257,7 @@ async function teacherPage(id,notice=''){
  const root=el('teacherPage'),current=()=>generation===gen&&root===el('teacherPage')
  root.onclick=e=>{const key=e.target.closest('[data-do]')?.dataset.do;if(key)act(key)}
  root.onsubmit=e=>{e.preventDefault();act(e.target.dataset.action,Object.fromEntries(new FormData(e.target)))}
- root.oninput=e=>{if(e.target.closest('.filters'))id?activitiesList():list()}
+ root.oninput=e=>{if(e.target.closest('.filters')){if(id)activitiesList();else{rememberFilters();list()}}}
  window.scrollTo(0,0)
  const done=loading(id?t('Loading results…','ප්‍රතිඵල ලබා ගනිමින්…'):t('Loading students…','සිසුන්ගේ තොරතුරු ලබා ගනිමින්…'))
  try{
@@ -200,7 +280,7 @@ async function teacherPage(id,notice=''){
 }
 function detail(r,usage){
  const save=`<button>${t('Save','සුරකින්න')}</button>`
- content().innerHTML=`<h1>${esc(r.name)}</h1><p>${esc(r.code)} · ${esc(r.class_name)} · ${r.medium.toUpperCase()} · ${r.enabled?t('Active','සක්‍රියයි'):t('Archived','අක්‍රියයි')}</p>
+ content().innerHTML=`<div class="deskHero"><small>${t('STUDENT REPORT','ශිෂ්‍ය ප්‍රගති වාර්තාව')}</small><h1>${esc(r.name)}</h1><p>${esc(r.code)} · ${esc(r.class_name)} · ${r.medium.toUpperCase()} · ${r.enabled?t('Active','සක්‍රියයි'):t('Archived','අක්‍රියයි')}</p><progress value="${r.completed||0}" max="67" aria-label="${t('Activities completed','අවසන් කළ ක්‍රියාකාරකම්')}"></progress></div>
  ${cards([[t('Completed','අවසන් කළ'),r.completed+'/67'],[t('Average','සාමාන්‍යය'),avg(r)],[t('Attempts','උත්සාහ'),r.attempts],[t('Practice','පුහුණුව'),r.practice_count],[t('Active min ≈','මිනිත්තු ≈'),mins(r.active_seconds)]])}
  <p>${t('Last active','අවසන් වරට භාවිත කළේ')} · ${stamp(r.last_seen)} · ${r.hints} ${t('hints','ඉඟි')}</p>
  <div class="tools">${button('↓ CSV · '+t('Attempts','උත්සාහ'),'export')}</div>
@@ -210,7 +290,7 @@ function detail(r,usage){
  <p>${t('Archiving blocks sign-in and keeps results.','ගිණුම අක්‍රිය කළ විට පිවිසීම නවතී. ප්‍රතිඵල සුරැකේ.')}</p>
  ${button(r.enabled?t('Archive student','ගිණුම අක්‍රිය කරන්න'):t('Restore access','ගිණුම සක්‍රිය කරන්න'),'access')}
  ${!r.enabled&&me.management?`<details class="danger"><summary>${t('Permanently delete student','ගිණුම ස්ථිරව මකන්න')}</summary><form data-action="delete"><label>${t('All results and usage will be lost forever. Type the student ID to confirm','සියලු ප්‍රතිඵල හා භාවිත දත්ත ස්ථිරව මැකේ. තහවුරු කිරීමට ශිෂ්‍ය අංකය ලියන්න')} · ${esc(r.code)}<input name="confirmation" required autocomplete="off"></label><button>${t('Delete permanently','ස්ථිරව මකන්න')}</button></form></details>`:''}</details>
- <details><summary>${t('Recent usage by day','දින අනුව මෑත භාවිතය')}</summary>${usage.map(x=>`<p>${esc(x.day)} · ${Math.floor(x.seconds/60)} ${t('min','මිනිත්තු')} ${x.seconds%60} ${t('sec','තත්පර')}</p>`).join('')||'—'}</details>
+ <details><summary>${t('Recent usage by day','දින අනුව මෑත භාවිතය')}</summary>${usage.map(x=>`<div class="band"><span>${esc(x.day)}</span><span class="bar"><i style="width:${100*x.seconds/Math.max(1,...usage.map(y=>y.seconds))}%"></i></span><b>${Math.floor(x.seconds/60)} ${t('min','මිනිත්තු')} ${x.seconds%60} ${t('sec','තත්පර')}</b></div>`).join('')||'—'}</details>
  <h2>${t('Activity results','ක්‍රියාකාරකම්වල ප්‍රතිඵල')}</h2>
  <p>${t('Open an activity to see every attempt, newest first. Sri Lanka time. Latest and best include practice.','සියලු උත්සාහ බැලීමට ක්‍රියාකාරකම තෝරන්න. අලුත්ම උත්සාහය මුලින් පෙන්වයි. වේලාව ශ්‍රී ලංකාව අනුවයි. නවතම හා හොඳම ලකුණුවලට පුහුණුවත් ඇතුළත් වේ.')}</p>
  <div class="filters"><input type="search" id="gameSearch" placeholder="${t('Find activity','ක්‍රියාකාරකම සොයන්න')}"><select id="gameStatus">${t(['All activities','Completed','Practice only','Not started'],['සියල්ල','අවසන් කළ','පුහුණුව පමණයි','ආරම්භ කර නැත']).map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select></div><div id="activityRows"></div>`
@@ -253,9 +333,14 @@ async function act(action,b){
  case 'open':await open();break
  case 'close':dialog().close();break
  case 'login':await login(b);break
+ case 'tab':showTab(id);break
+ case 'drill':drill(id);break
+ case 'class':drill('',classes()[+id]);break
+ case 'archives':drill('','','archived');break
+ case 'newStudent':showTab('students');el('newStudentForm').open=true;el('newStudentForm').querySelector('input').focus();break
  case 'home':go(0);break
  case 'refresh':await teacherPage(location.hash.split('/')[1]);break
- case 'roster':if(selected||location.hash.includes('/'))location.hash='#teacher-dashboard';else await teacherPage();break
+ case 'roster':tab='students';if(selected||location.hash.includes('/'))location.hash='#teacher-dashboard';else await teacherPage();break
  case 'remove':case 'restore':{
  const r=rows.find(row=>row.id===id),restore=op==='restore',version=generation
  if(!me?.teacher||!r||r.enabled===restore)break
@@ -263,12 +348,10 @@ async function act(action,b){
  if(!confirm(r.name+' ('+r.code+')\n\n'+question))break
  await api('access',{id:r.id,enabled:restore})
  if(version!==generation||!el('teacherPage'))break
- const search=val('classSearch'),status=val('status')
+ rememberFilters()
  r.enabled=restore
  roster()
- el('status').value=status
- el('classSearch').value=search
- list()
+
  message(restore?t('Student restored.','සිසුවා යළි එක් කළා.'):t('Student removed. Select Archived to restore access.','සිසුවා ඉවත් කළා. යළි එක් කිරීමට අක්‍රිය ගිණුම් තෝරන්න.'))
  break
  }
@@ -289,6 +372,7 @@ async function act(action,b){
  if(op==='access'&&!confirm(esc(selected.code)+' · '+t('Change access?','පිවිසීම වෙනස් කරන්නද?')))break
  await api(op,op==='create'?b:{...b,id:selected.id,enabled:!selected.enabled})
  if(before!==generation||!el('teacherPage'))break
+ if(op==='create'){tab='students';savedFilters={}}
  if(op==='delete')location.hash='#teacher-dashboard'
  else await teacherPage(studentId,t('Saved','සුරැකිණි'))
  break
