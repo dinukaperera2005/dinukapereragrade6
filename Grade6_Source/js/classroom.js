@@ -5,7 +5,8 @@ try{if(enabled)auth=JSON.parse(sessionStorage.getItem(authKey))}catch{}
 let me=null,student=false
 async function verify(){
  if(!enabled||!auth?.access_token)return false
- const profile=await api('me')
+ const profile=await api('me',{community:!me})
+ if(me&&profile&&me.id===profile.id)profile.community=me.community
  if(!profile?.id||profile.id!==auth.profile?.id||typeof profile.teacher!=='boolean')throw Error('403')
  const initial=!me
  me=profile;student=!me.teacher
@@ -284,6 +285,7 @@ function detail(r,usage){
  ${cards([[t('Completed','අවසන් කළ'),r.completed+'/67'],[t('Average','සාමාන්‍යය'),avg(r)],[t('Attempts','උත්සාහ'),r.attempts],[t('Practice','පුහුණුව'),r.practice_count],[t('Active min ≈','මිනිත්තු ≈'),mins(r.active_seconds)]])}
  <p>${t('Last active','අවසන් වරට භාවිත කළේ')} · ${stamp(r.last_seen)} · ${r.hints} ${t('hints','ඉඟි')}</p>
  <div class="tools">${button('↓ CSV · '+t('Attempts','උත්සාහ'),'export')}</div>
+ ${me.notes&&r.enabled?`<details><summary>💌 ${t('Encourage this student','දිරිගැන්වීමේ පණිවිඩයක්')}</summary><p>${t('Replaces the previous note. Visible on the student’s island after reload.','පෙර පණිවිඩය වෙනුවට මෙය දිස් වේ. පිටුව නැවත පූරණය කළ විට සිසුවාගේ දූපතේ පෙන්වයි.')}</p><form data-action="encourage"><label>${t('Message','පණිවිඩය')}<textarea name="note" maxlength="300" required rows="3" style="width:100%;font:inherit"></textarea></label><button>${t('Send','යවන්න')}</button></form><button data-do="eraseNote">${t('Clear note','පණිවිඩය ඉවත් කරන්න')}</button></details>`:''}
  <details><summary>${t('Manage student','ශිෂ්‍ය ගිණුම කළමනාකරණය')}</summary>
  ${me.management?`<form data-action="edit"><label>${t('Name','නම')}<input name="name" required maxlength="60" value="${field(r.name)}"></label><label>${t('Class','පන්තිය')}<input name="class_name" required maxlength="60" value="${field(r.class_name)}"></label><label>${t('Medium','මාධ්‍යය')}<select name="medium"><option value="si">සිංහල</option><option value="en" ${r.medium==='en'?'selected':''}>English</option></select></label>${save}</form>`:t('Update the classroom Edge Function to edit or permanently delete accounts.','ගිණුම් සංස්කරණයට හෝ ස්ථිරව මකා දැමීමට classroom Edge Function යාවත්කාලීන කරන්න.')}
  <details><summary>${t('Reset password','මුරපදය වෙනස් කරන්න')}</summary><form data-action="reset">${password()}${save}</form></details>
@@ -325,11 +327,19 @@ async function act(action,b){
  if(working)return
  working=true
  const operation=action.split(':')[0]
- const finish=['remove','restore','create','edit','reset','access','delete','logout'].includes(operation)?loading(operation==='logout'?t('Signing out…','ඉවත් වෙමින්…'):t('Saving changes…','වෙනස්කම් සුරකිමින්…')):()=>{}
+ const finish=['encourage','eraseNote','remove','restore','create','edit','reset','access','delete','logout'].includes(operation)?loading(operation==='logout'?t('Signing out…','ඉවත් වෙමින්…'):t('Saving changes…','වෙනස්කම් සුරකිමින්…')):()=>{}
  try{
  const [op,id]=action.split(':')
  message('')
  switch(op){
+ case 'encourage':case 'eraseNote':{
+ const student=selected,stamp=generation, note=op==='eraseNote'?'':b.note.trim()
+ if(!student?.enabled||!me?.teacher||!me.notes||op==='encourage'&&!note)break
+ if(!confirm(student.name+' · '+student.code+'\n'+(note||t('Clear note?','පණිවිඩය ඉවත් කරන්න ද?'))))break
+ await api('encourage',{id:student.id,note})
+ if(stamp===generation)await teacherPage(student.id,t('Saved','සුරැකිණි'))
+ break
+ }
  case 'open':await open();break
  case 'close':dialog().close();break
  case 'login':await login(b);break

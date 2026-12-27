@@ -299,19 +299,6 @@ function dailyRandom(seed){
   return Math.floor(((x^(x>>>14))>>>0)/4294967296*limit)
  }
 }
-function dailyType(day){
- function shuffleBlock(block){
-  const pick=dailyRandom(block^0x234abc),order=Array.from({length:10},(_,i)=>i)
-  for(let i=9;i>0;i--){
-   const j=pick(i+1)
-   ;[order[i],order[j]]=[order[j],order[i]]
-  }
-  return order
- }
- const block=Math.floor(day/10),order=shuffleBlock(block)
- if(order[0]===shuffleBlock(block-1)[9]) [order[0],order[1]]=[order[1],order[0]]
- return order[day-block*10]
-}
 function refreshDaily(){
  const slot=document.getElementById('dailySlot')
  if(slot&&slot.firstElementChild?.dataset.day!==String(challengeDay()))slot.innerHTML=dailyCard()
@@ -325,8 +312,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDai
 function dailyProblem(day){
  const pick=dailyRandom(day)
  const a=12+pick(77),b=3+pick(16),c=1234+pick(6400),d=154+pick(900)
- const digit=1+pick(9),n=a*1000+digit*100+pick(100)
- switch(dailyType(day)){
+ const digit=2+pick(8),n=a*1000+digit*100+pick(100)
+ const weekday=(day+3)%7
+ if(weekday===0)return [t('I am '+b+' more than '+a+'. What number am I?',a+'ට වඩා '+b+'ක් වැඩි සංඛ්‍යාව කුමක් ද?'),a+b,a+' + '+b]
+ if(weekday===1)return [t('Continue the pattern. ','රටාව ඉදිරියට ගෙන යන්න. ')+[a,a+b,a+2*b,'?'].join(', '),a+3*b,(a+2*b)+' + '+b]
+ if(weekday===2)return [t('Nila wrote ','නිලා ලියා ඇත්තේ ')+a+' × '+b+' = '+(a*b+1)+t('. Enter the correct product.',' ලෙසයි. නිවැරදි ගුණිතය ලියන්න.'),a*b,a+' × '+b]
+ if(weekday===4)return [t('Which digit is in the hundreds place of '+fmt(n)+'?',fmt(n)+' හි සියස්ථානයේ ඇති ඉලක්කම කුමක් ද?'),digit,'('+fmt(n)+' − '+(n-digit*100)+') ÷ 100']
+ if(weekday===5)return [t('Make a square of dots with '+digit+' dots in each row and '+digit+' rows. How many dots?', 'එක් පේළියක තිත් '+digit+' බැගින් පේළි '+digit+'ක සමචතුරස්‍රයක් සාදන්න. මුළු තිත් ගණන කීය ද?'),digit*digit,digit+' × '+digit]
+ switch(weekday===6?6:[0,1,2,3,5,7,8][pick(7)]){
  case 5:return [t(`A shop sells ${b} notebooks for Rs. ${fmt(a*b)} altogether. Each notebook costs the same. How many rupees does one notebook cost?`,`එකම මිලට ඇති අභ්‍යාස පොත් ${b}ක මුළු මිල රු. ${fmt(a*b)}කි. එක් පොතක මිල රුපියල් කීයද?`),a,`${fmt(a*b)} ÷ ${b}`]
  case 6:return [t(`A farmer packs ${b} crates with ${a} oranges in each. After selling ${a} oranges, how many are left?`,`ගොවියෙක් පෙට්ටි ${b}කට දොඩම් ගෙඩි ${a} බැගින් ඇසිරුවා. ඉන් දොඩම් ගෙඩි ${a}ක් විකිණූ පසු ඉතිරි වූ දොඩම් ගෙඩි ගණන කීයද?`),a*b-a,`(${a} × ${b}) − ${a}`]
  case 7:return [t(`A school orders ${a} packets of 100 sheets of paper each. How many sheets will it receive?`,`පාසලකට කඩදාසි පැකට් ${a}ක් ඇණවුම් කළා. එක් පැකට්ටුවක කඩදාසි කොළ 100ක් තිබෙනවා. පාසලට ලැබෙන මුළු කඩදාසි කොළ ගණන කීයද?`),a*100,`${a} × 100`]
@@ -339,7 +332,7 @@ function dailyProblem(day){
  default:return [t(`In the number ${fmt(n)}, what value does the digit in the hundreds place represent?`,`${fmt(n)} යන සංඛ්‍යාවේ සියස්ථානයේ ඇති ඉලක්කමෙන් නිරූපණය වන අගය කීයද?`),digit*100,`${digit} × 100`]
  }
 }
-const dailyKey=()=>'dp.daily.v2.'+school.me.id
+const dailyKey=()=>'dp.daily.v3.'+school.me.id
 let solvedToday=null
 function dailyCard(){
  const day=challengeDay(),[question,answer,work]=dailyProblem(day)
@@ -408,7 +401,7 @@ function home(grade){
 <g fill="#29243a"><ellipse cx="-23" cy="-23" rx="5" ry="8"/><ellipse cx="23" cy="-23" rx="5" ry="8"/><path d="M-9-8Q0-13 9-8Q0 8-9-8Z"/></g>
 <path stroke="#3f2832" stroke-width="3" fill="none" d="M-10 1Q0 12 10 1"/>
 </g></svg></div>
- <h2>${t('Your learning trail','ඔබේ ඉගෙනුම් මාවත')}</h2><div class="trailStops">${stages}</div><div id="dailySlot">${dailyCard()}</div></div>`
+ <h2>${t('Your learning trail','ඔබේ ඉගෙනුම් මාවත')}</h2><div class="trailStops">${stages}</div><div id="dailySlot">${dailyCard()}</div>${island.map()}</div>`
 }
 let lastView=-1
 function animateView(){
@@ -535,7 +528,29 @@ const fieldTrips=(()=>{
  ['🚀','Space Explorers','අභ්‍යවකාශ ගවේෂකයෝ','🌍🌙🪐🌟','Decode the star patterns to bring the crew home.','තරු රටා හඳුනාගෙන ගගනගාමීන් ආපසු ගෙන්වා ගනිමු.']]
  const range=n=>Array.from({length:n},(_,i)=>i)
  
- const states={}
+ const states={},paused={}
+ function rescue(id,index){
+ if(!states[id]?.rescue)paused[id]=states[id]
+ states[id]={...fresh(),index,rescue:true}
+ go(id)
+ }
+ function deckFor(id,s){
+ const deck=missions(id,s.seed)
+ if(s.bonus){
+ const n=2+Math.abs(s.seed%8),z=n*10
+ const extra=[
+ [t('Signal puzzle. Which integer is between these stops?','මේ නැවතුම් අතර ඇති නිඛිලය කුමක් ද?'),[-n-1,'?',-n+1],-n],
+ [t('How many quarter turns make a straight angle?','සරල කෝණයක් සෑදීමට වට කාල බැගින් කීයක් හැරිය යුතු ද?'),['↶','↶'],2],
+ [t('The bus leaves at 09:45. How many minutes until 10:15?','බස් රථය 09:45ට පිටත් වේ. 10:15 වන තෙක් මිනිත්තු කීය ද?'),['09:45','→','10:15'],30],
+ [t('Round each price to tens and add.','එක් එක් මිල ආසන්න 10ට වටයා එකතු කරන්න.'),[z+4,'+',z+4],2*z],
+ [t('How many full bags of 6 coins can you fill?','කාසි 6 බැගින් පිරවිය හැකි මලු ගණන කීය ද?'),['🪙',6*n],n],
+ [t('Find the next square number.','ඊළඟ සමචතුරස්‍ර සංඛ්‍යාව සොයන්න.'),[(n-1)**2,n*n,'?'],(n+1)**2]
+ ][id-25]
+ const [q,v,x]=extra
+ deck.push({q,list:[x-1,x,x+1,x+2].sort((a,b)=>((a+100+s.seed)%4)-((b+100+s.seed)%4)),answer:[x],visual:'<div class="ftSeq">'+v.join(' ')+'</div>',why:[(-n-1)+' + 1 = '+x,'¼ + ¼ = ½','15 + 15 = 30',z+' + '+z+' = '+x,6*n+' ÷ 6 = '+x,(n+1)+' × '+(n+1)+' = '+x][id-25]})
+ }
+ return s.rescue?[deck[s.index]]:deck
+ }
  function missions(id,seed){
  let k=seed
  const rand=n=>{k=(Math.imul(k,1664525)+1013904223)>>>0;return Math.floor(k/4294967296*n)}
@@ -651,37 +666,41 @@ const fieldTrips=(()=>{
 .ftRail{position:relative;flex-wrap:nowrap;gap:0;padding:50px 0 6px;background:linear-gradient(transparent 41%,#628490 41% 44%,transparent 44%)}
 .ftRail button{min-width:0;padding:0;flex:1;font-size:16px}
 .ftRail span{position:absolute;top:0;transform:translateX(-50%);transition:left .3s}
-.ftActions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px auto}
+.ftLoot{font-size:24px;overflow-wrap:anywhere}.ftLoot span{display:inline-block}.ftActions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px auto}
 .ftActions button{min-height:46px;background:#11675f;color:white;border-radius:14px;padding:10px 20px}.ft details{margin:12px}.ft summary{cursor:pointer}
 .ftReview{background:#d9f6ec;color:#123e40;border-radius:15px;padding:14px;line-height:1.7}.ftReview.again{background:#fff1cc;color:#533609}
 .ft progress{accent-color:#157b70;display:block;width:90%;height:10px;margin:auto}
 .ft :focus-visible{outline:3px solid #da8620;outline-offset:3px}
-@media(prefers-reduced-motion:no-preference){.ftRoad b{animation:ftBob 2s ease-in-out infinite}.ftReview,.ftArt{animation:ftIn .3s ease-out}}
+@media(prefers-reduced-motion:no-preference){.ftRoad b{animation:ftBob 2s ease-in-out infinite}.ftReview,.ftLoot span:last-child,.ftArt{animation:ftIn .3s ease-out}}
 @keyframes ftBob{50%{transform:translate(-50%,-7px)}}@keyframes ftIn{from{opacity:.3;transform:translateY(7px)}}
 @media(prefers-reduced-motion:reduce){.ft *{transition:none!important}}
 </style>`
  const safe=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
- const fresh=()=>({seed:Math.floor(Math.random()*4294967296),index:-1,chosen:[],stars:0,locked:false})
+ const fresh=()=>({tries:0,streak:0,seed:Math.floor(Math.random()*4294967296),index:-1,chosen:[],stars:0,locked:false})
  const practice=()=>t('Practice','පුහුණුව')
  function view(){
- const id=page, [icon,en,sl,land,goal,aim]=trips[id-25],s=states[id]??=fresh(),deck=missions(id,s.seed),total=deck.length,i=s.index,q=deck[i]
+ const id=page, [icon,en,sl,land,goal,aim]=trips[id-25],s=states[id]??=fresh(),deck=deckFor(id,s),total=deck.length,i=s.rescue?0:s.index,q=deck[i]
  const pct=Math.max(0,(i+Number(s.locked))/total),done=i===total
  const action=(title,op,disabled=false)=>`<button onclick="fieldTrips.act('${op}')" ${disabled?'disabled':''}>${title}</button>`
  const head=`<div class="ftSky" style="--sky:${['#bee7ff','#ffdb9d','#98ece0','#ffe89c','#9edff6','#c9bdff'][id-25]}"><small>${practice()} · ${i<0?total+' '+t('missions','මෙහෙයුම්'):Math.min(i+1,total)+' / '+total+'　⭐ '+s.stars}</small><h2>${t(en,sl)}</h2><div class="ftRoad" aria-hidden="true">${[...land].filter(x=>x!=='️').map((x,j)=>`<span class="${pct>=(j+1)/4?'built':''}" style="left:${18+j*21}%">${x}</span>`).join('')}<b style="left:${5+pct*90}%">${icon}</b></div><progress max="1" value="${pct}"></progress></div>`
  let body=''
  if(!q){
- body=`<h3>${done?'🏆 '+t('Journey complete!','ගමන අවසන්!')+' '+s.stars+' / '+total+' ⭐':t(goal,aim)}</h3><p>${t('Play at your own pace. Practice stars reset on reload and do not count towards your report.','ඔබට පහසු වේගයෙන් ක්‍රීඩා කරන්න. පිටුව නැවත පූරණය කළ විට පුහුණු තරු මැකේ. ඒවා ප්‍රගති වාර්තාවට එක් නොවේ.')}</p><div class="ftActions">${action(done?t('Play again','නැවත ක්‍රීඩා කරමු'):t('Start','අරඹමු')+' →','start')}${done?btn(t('Back to module','මොඩියුලයට යමු'),'go('+coursePath().at(-2)+')'):''}</div>`
+ body=`<h3>${done?'🏆 '+t('Journey complete!','ගමන අවසන්!')+' '+s.stars+' / '+total+' ⭐':t(goal,aim)}</h3><p>${t('Play at your own pace. Round stars reset on reload. Island rewards stay on this device. Practice does not affect your report.','ඔබට පහසු වේගයෙන් ක්‍රීඩා කරන්න. පිටුව නැවත පූරණය කළ විට වටයේ තරු මැකේ. දූපතේ ත්‍යාග මේ උපාංගයේ රැඳේ. ඒවා ප්‍රගති වාර්තාවට එක් නොවේ.')}</p><div class="ftActions">${action(done?t('Play again','නැවත ක්‍රීඩා කරමු'):t('Start','අරඹමු')+' →','start')}${done?btn(t('Back to module','මොඩියුලයට යමු'),'go('+coursePath().at(-2)+')'):''}</div>`
  }else{
  const dial=q.mode==='dial',pos=s.chosen[0]??(id===26?1:0)
  const chosen=s.chosen.map(j=>q.list[j]),order=q.mode==='order',rail=q.mode==='rail'
+ const omit=s.tries&&!s.locked&&!order&&!rail&&!dial&&!q.hint&&q.mode!=='multi'&&q.list.length>=3?q.list.findIndex(v=>!q.answer.includes(v)):-1
  const show=values=>values.map(safe).join(order?' → ':' · ')
- body=`<h3 tabindex="-1">${q.q}</h3><div class="ftVisual">${dial?q.visual(pos):q.visual}</div>
- ${q.hint&&!s.locked?`<details><summary>💡 ${t('Hint','ඉඟියක්')}</summary>${q.hint}</details>`:''}
+ body=`${s.rescue?'<small>🧩 '+t('Rescue mission','නැවත පුහුණුව')+'</small>':s.bonus&&i===total-1?'<small>🌟 '+t('Bonus mission','අමතර අභියෝගය')+'</small>':''}
+ <h3 tabindex="-1">${q.q}</h3><div class="ftVisual">${dial?q.visual(pos):q.visual}</div>
+ ${s.tries===1&&!s.locked?`<div tabindex="-1" role="status" class="ftReview again">${island.buddy()} ${t('Try once more.','තව වරක් උත්සාහ කරමු.')} ${q.hint||(order?t('Check the order from the first item.','මුල සිට පිළිවෙළ පරීක්ෂා කරන්න.'):q.mode==='multi'?id===29&&i===0?t('Look for pairs with the required product.','අවශ්‍ය ගුණිතය ලැබෙන සංඛ්‍යා යුගල සොයන්න.'):q.why:dial?t('Move one step at a time.','වරකට එක් පියවරක් බැගින් වෙනස් කරන්න.'):omit>=0?t('One choice has been ruled out.','එක් වැරදි පිළිතුරක් ඉවත් කර තිබේ.'):rail?t('Trace the stops from zero.','බින්දුවේ සිට නැවතුම් ගණන් කරන්න.'):t('Compare the two choices.','පිළිතුරු දෙක සසඳන්න.'))}</div>`:''}
+ ${q.hint&&!s.locked&&!s.tries?`<details><summary>💡 ${t('Hint','ඉඟියක්')}</summary>${q.hint}</details>`:''}
  ${dial?`<div class="ftGrid">${s.locked?'':action(id===26?t('↻ Smaller','↻ කුඩා කරමු'):'− 5',String(pos-1),pos===0)+action(id===26?t('↺ Larger','↺ විශාල කරමු'):'+ 5',String(pos+1),pos===q.list.length-1)}</div>`:`<div class="ftGrid ${rail?'ftRail':''}">${rail?`<span aria-hidden="true" style="font-size:29px;left:${((s.chosen[0]??3)+.5)*100/7}%">🚂</span>`:''}
- ${q.list.map((v,j)=>`<button aria-pressed="${s.chosen.includes(j)}" class="${s.locked&&q.answer.includes(v)?'ftRight':''}" onclick="fieldTrips.act(${j})" ${s.locked?'disabled':''}>${safe(v)}</button>`).join('')}</div>`}
+ ${q.list.map((v,j)=>`<button aria-pressed="${s.chosen.includes(j)}" class="${s.locked&&q.answer.includes(v)?'ftRight':''}" onclick="fieldTrips.act(${j})" ${s.locked||j===omit?'disabled':''}>${safe(v)}</button>`).join('')}</div>`}
  ${order&&!s.locked?`<strong aria-live="polite">${show(chosen)||'…'}</strong>`:''}
- ${s.locked?`<div role="status" tabindex="-1" class="ftReview ${s.correct?'':'again'}"><strong>${s.correct?t('⭐ Correct!','⭐ නිවැරදියි!'):t('Let’s check together','අපි එකට බලමු')}</strong><br>${!s.correct?t('You chose ','ඔබ තේරුවේ ')+show(chosen)+'<br>':''}${t('Answer','පිළිතුර')} · <b>${show(q.answer)}</b><br>${q.why}</div>`:''}
- <div class="ftActions">${s.locked?action((i+1===total?t('See results','ප්‍රතිඵල බලමු'):t('Next','ඊළඟට'))+' →','next'):(order||q.mode==='multi'?action(t('Clear','මකන්න'),'clear',!chosen.length):'')+action(t('Check','පරීක්ෂා කරන්න'),'check',!chosen.length||order&&chosen.length!==q.answer.length)}</div>`
+ ${s.locked?`<div role="status" tabindex="-1" class="ftReview ${s.correct?'':'again'}"><strong>${island.buddy()} ${s.correct?(s.tries>1?t('⭐ You found and fixed it!','⭐ ඔබ වරද හඳුනාගෙන නිවැරදි කළා!'):t('⭐ Correct!','⭐ නිවැරදියි!')):t('Let’s check together','අපි එකට බලමු')}</strong><br>${!s.correct?t('You chose ','ඔබ තේරුවේ ')+show(chosen)+'<br>':''}${t('Answer','පිළිතුර')} · <b>${show(q.answer)}</b><br>${q.why}</div>`:''}
+ ${!s.locked&&chosen.length&&(order||q.mode==='multi')?`<div class="ftLoot" aria-hidden="true">${chosen.map((v,n)=>'<span>'+({25:'🚃',27:'🎫',29:i===0?'🗝️':i===1?'🪨':'🪙',30:'🌟'}[id]||'⭐')+'</span>').join('')}</div>`:''}
+ <div class="ftActions">${s.rescue?action(t('Return to island','දූපතට යමු'),'island'):''}${s.locked?s.rescue?'':action((i+1===total&&!s.bonus&&s.streak>=3?t('Bonus','අමතර අභියෝගය'):i+1===total?t('See results','ප්‍රතිඵල බලමු'):t('Next','ඊළඟට'))+' →','next'):(order||q.mode==='multi'?action(t('Clear','මකන්න'),'clear',!chosen.length):'')+action(t('Check','පරීක්ෂා කරන්න'),'check',!chosen.length||order&&chosen.length!==q.answer.length)}</div>`
  }
  return style+'<div class="ft">'+head+'<div class="ftBody">'+body+'</div></div>'
  }
@@ -689,17 +708,29 @@ const fieldTrips=(()=>{
  const s=states[page]
  if(!s)return
  if(typeof op==='string'&&/^\d+$/.test(op))op=Number(op)
- const deck=missions(page,s.seed),q=deck[s.index],old=$('.ft details')?.open
+ const deck=deckFor(page,s),q=deck[s.rescue?0:s.index],old=$('.ft details')?.open
+ if(op==='island'){
+ if(s.rescue){states[page]=paused[page];delete paused[page]}
+ go(0);$('#isle')?.scrollIntoView({block:'start'});return
+ }
  if(op==='start'){if(s.index!==-1&&q)return;Object.assign(s,fresh(),{index:0})}
  else if(!q)return
- else if(op==='next'&&s.locked){s.index++;s.locked=false;s.chosen=[]}
+ else if(op==='next'&&s.locked){
+ if(s.rescue)return
+ if(s.index===deck.length-1&&!s.bonus&&s.streak>=3)s.bonus=true
+ s.index++;s.locked=false;s.chosen=[];s.tries=0
+ }
  else if(s.locked)return
  else if(op==='clear')s.chosen=[]
  else if(op==='check'&&s.chosen.length){
  if(q.mode==='order'&&s.chosen.length!==q.answer.length)return
  const values=s.chosen.map(j=>q.list[j])
  s.correct=values.length===q.answer.length&&values.every((v,i)=>q.mode==='order'?v===q.answer[i]:q.answer.includes(v))
- s.locked=true;if(s.correct)s.stars++
+ s.tries++
+ s.locked=s.correct||s.tries>=2
+ if(!s.bonus||s.index<deck.length-1)island.mark(page,s.index,s.correct,s.tries>1)
+ if(s.correct){s.stars++;s.streak=s.tries===1?s.streak+1:0}
+ else{s.streak=0;if(!s.locked)s.chosen=[]}
  }else if(Number.isInteger(op)&&q.list[op]!==undefined){
  if(['multi','order'].includes(q.mode)){
  if(s.chosen.includes(op))s.chosen=s.chosen.filter(x=>x!==op)
@@ -722,10 +753,120 @@ const fieldTrips=(()=>{
  else {const target=$('.ftReview')||$('.ft h3')||$('.ftActions button');target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'})}
  }
  function status(id){
- const s=states[id]
- return practice()+(s?.index>=0?' · ⭐ '+s.stars+'/'+missions(id,s.seed).length:'')
+ const s=states[id]?.rescue?paused[id]:states[id]
+ return practice()+(s?.index>=0?' · ⭐ '+s.stars+'/'+deckFor(id,s).length:'')
  }
- return {view,act,practice,status}
+ return {view,act,practice,status,rescue}
+})()
+
+// Local practice only. No names, answers, messages or assessed scores in storage.
+const island=(()=>{
+ const key='dp.g6.island.1.'+school.me?.id
+ const buddies=['🐘','🦜','🐢','🐼','🦊','🤖','–'],plants=['🌴','🌸','🌵']
+ const data={buddy:0,plant:0,won:{},review:{},fixes:0,teaching:false}
+ let saved=true,tab=0,task=null
+ try{
+ const d=JSON.parse(localStorage.getItem(key))
+ if(d&&typeof d.won==='object'&&d.won&&typeof d.review==='object'&&d.review){
+ for(const k of ['buddy','plant','fixes'])if(Number.isSafeInteger(d[k]))data[k]=d[k]
+ data.teaching=d.teaching===true
+ for(const [k,v] of Object.entries(d.won))if(valid(k)&&v===true)data.won[k]=true
+ for(const [k,v] of Object.entries(d.review))if(valid(k)&&Number.isInteger(v?.day)&&[0,1,2,3].includes(v.stage))data.review[k]=v
+ }
+ }catch{saved=false}
+ function valid(k){
+ const [id,i]=k.split('.').map(Number)
+ return k===id+'.'+i&&Number.isInteger(i)&&i>=0&&i<[5,9,7,5,9,6][id-25]
+ }
+ function save(){try{localStorage.setItem(key,JSON.stringify(data));saved=true}catch{saved=false}}
+ function buddy(){return data.buddy===6?'':buddies[data.buddy]||'🐘'}
+ function mark(id,i,right,retry){
+ const k=id+'.'+i,r=data.review[k],day=challengeDay()
+ if(!right)data.review[k]={day:day+1,stage:0}
+ else{
+ data.won[k]=true
+ if(retry)data.fixes++
+ if(r&&day>=r.day){
+ const stage=r.stage+1
+ if(stage===4)delete data.review[k]
+ else data.review[k]={stage,day:day+[1,3,7,14][stage]}
+ }
+ }
+ save()
+ }
+ const css=`<style>
+ #isle{scroll-margin-top:100px;border:1px solid #779a992f;border-radius:24px;margin:22px 0;overflow:hidden;background:#8cb9a40e;text-align:left}
+ #isle .imenu,#isle .ipicks{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+ #isle .imenu{padding:14px;background:#46988c12}
+ #isle button{position:relative;width:auto;padding:8px 13px;min-height:44px;line-height:1.5;background:#e3f3ee;color:#104d4c;border-radius:14px;font-size:16px;border:1px solid #89bab1;white-space:normal}
+ #isle button[aria-pressed=true],#isle button.igo{background:#125f58;color:white}
+ #isle button:focus-visible{outline:3px solid #e89920;outline-offset:2px}
+ #isle .ibody{padding:clamp(12px,3vw,24px)}
+ #isle h2,#isle h3,#isle p{margin:6px 0 12px;line-height:1.55;text-align:left}
+ #isle .imap{position:relative;border-radius:20px;overflow:hidden;isolation:isolate;background:linear-gradient(#acf0ff,#65cfdf);min-height:248px}
+ #isle .imap svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+ #isle .ilots{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;padding:30px 6%}
+ #isle .ilots button{display:grid;justify-items:center;background:none;border:none;font-size:clamp(25px,4vw,43px);padding:0;min-width:0}
+ #isle .ilots small{font-size:12px;color:#163a37;background:#ffffffe6;padding:1px 6px;border-radius:10px}
+ #isle .ilots .empty{filter:grayscale(1);opacity:.64}
+ #isle .iline{border-bottom:1px solid #91afa755;padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ #isle .inote{background:#fff0cb;color:#56370b;border-radius:12px;padding:14px;overflow-wrap:anywhere}
+ #isle .ipicks button{font-size:22px;min-width:45px}
+ #isle summary{cursor:pointer;padding:10px 0}
+ #isle .iforest{padding:16px;border-radius:20px;background:linear-gradient(#c2edff 65%,#b2dd95 65%);font-size:clamp(22px,4vw,38px);text-align:center}
+ @media(prefers-reduced-motion:no-preference){#isle .ilots button:hover span{transform:translateY(-6px)}#isle .ilots span{transition:transform .2s}}
+ </style>`
+ function button(label,action,extra=''){return `<button type="button" onclick="${action}" ${extra}>${label}</button>`}
+ function map(){
+ const names=syllabus(),counts=availableGames(),icons=['🔬','🌱','🚉','🏡','🕰️','🏪','🏛️','🚀']
+ const ids=[5,24,25,26,27,28,29,30],wins=Object.keys(data.won)
+ const slots=ids.map((id,i)=>{
+ const [n,total]=counts[id]||[wins.filter(k=>k.startsWith(id+'.')).length,[5,9,7,5,9,6][i-2]]
+ return {id,n,total,icon:icons[i],name:names[id][0].slice(4)}
+ })
+ const built=slots.filter(s=>s.n).length,due=Object.values(data.review).filter(r=>r.day<=challengeDay()).length
+ const tabs=[t('🏝️ My island','🏝️ මගේ දූපත'),t('🧩 Rescue','🧩 නැවත පුහුණුව')+(due?' · '+due:''),t('🎓 Little Teacher','🎓 පුංචි ගුරුතුමා'),t('🏅 Badges','🏅 පදක්කම්')]
+ const menu=tabs.map((x,j)=>button(x,'island.choose('+j+')','aria-pressed="'+(tab===j)+'"')).join('')
+ const picks=(list,k)=>list.map((v,j)=>button(v,"island.pick('"+k+"',"+j+")",'aria-pressed="'+(data[k]===j)+'"')).join('')
+ const c=school.me?.community
+ const forest=Number.isFinite(c?.trees)&&c.trees>=0?`<h3>${t('Our class forest','අපේ පන්තියේ වනය')} · ${c.trees} 🌱</h3><div class="iforest">${'🌳'.repeat(Math.min(8,Math.floor(c.trees/5)))||'🌱'}${c.trees>=20?'🌷':''}${c.trees>=50?'🌲':''}${c.trees>=100?'🦋':''}${c.trees>=200?'🏞️':''}</div><p>${t('Each distinct report activity completed by a classmate adds a seedling.','පන්තියේ එක් එක් සිසුවා වාර්තාවට අදාළ ක්‍රියාකාරකමක් මුල් වරට අවසන් කළ විට පැළයක් එකතු වේ.')} 20 🌷 · 50 🌲 · 100 🦋 · 200 🏞️</p>`:''
+ let body=''
+ if(tab===0)body=`<h3>${buddy()} ${t('Your island','ඔබේ දූපත')} · ${built}/8</h3><p>${t('Tap a plot to play. Finish a report activity or solve a practice mission to bring its building to life.','ක්‍රීඩා කිරීමට බිම් කොටසක් තෝරන්න. වාර්තාවට අදාළ ක්‍රියාකාරකමක් අවසන් කර හෝ පුහුණු ගැටලුවක් විසඳා එහි ගොඩනැඟිල්ලට වර්ණ එක් කරන්න.')}</p>
+ <div class="imap"><svg viewBox="0 0 640 260" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M12 112Q22 3 209 13T408 10Q620 5 625 120T496 246Q282 259 120 241T12 112" fill="#298da0"/>
+ <path d="M20 112Q25 2 209 16T408 14Q610 2 618 118T492 234Q282 245 120 228T20 112" stroke="#ffe1a0" stroke-width="14" fill="#acd978"/>
+ <path d="M61 76Q162 128 320 84T574 81Q624 162 490 181T91 176" fill="none" stroke="#fff2bc" stroke-width="15" stroke-linecap="round"/></svg>
+ <div class="ilots">${slots.map(({id,n,total,icon,name})=>button('<span class="'+(n?'':'empty')+'">'+icon+'</span><small>'+n+'/'+total+'</small>','go('+id+')','aria-label="'+name+' '+n+'/'+total+'" title="'+name+'"')).join('')}</div>
+ <div style="position:absolute;bottom:2px;left:42%;font-size:24px">${(plants[data.plant]||'🌴').repeat(1+Math.floor(built/3))}</div></div>
+ <details id="custom"><summary>${t('Choose a companion and plants','මිතුරකු හා පැළ තෝරන්න')}</summary><div class="ipicks">${picks(buddies,'buddy')}</div><hr><div class="ipicks">${picks(plants,'plant')}</div></details>${forest}`
+ if(tab===1){
+ const entries=Object.entries(data.review).sort((a,b)=>a[1].day-b[1].day)
+ body='<h3>'+t('Mistake Rescue Centre','වරදුණු තැන් හදාගමු')+'</h3><p>'+t('Try a similar mission now or come back when it is due. Reviews are spaced 1, 3, 7 and 14 days apart.','දැන්ම හෝ නියමිත දින නැවත පුහුණු වන්න. පුහුණු වාර අතර පරතරය දින 1, 3, 7 හා 14 යි.')+'</p>'
+ body+=entries.map(([k,r])=>{
+ const [id,i]=k.split('.').map(Number),left=r.day-challengeDay()
+ return '<div class="iline"><b>'+names[id][0].slice(4)+' · '+(i+1)+'</b><span>'+r.stage+'/4 · '+(left<=0?t('Ready','අද පුහුණු වෙමු'):t('Days left ','තව දින ')+left)+'</span>'+button(t('Try','උත්සාහ කරමු'),'fieldTrips.rescue('+id+','+i+')')+'</div>'
+ }).join('')||t('No reviews yet. Missed practice missions will appear here.','දැනට නැවත පුහුණු වීමට ගැටලු නැත.')
+ }
+ if(tab===2)body=teach()
+ if(tab===3)body=[['🌱',built>0,t('First building','පළමු ගොඩනැඟිල්ල')],['💪',data.fixes>0,t('Correct a mistake on retry','නැවත උත්සාහ කර වරදක් නිවැරදි කරන්න')],['🎓',data.teaching,t('Explain a rounding error','වටයීමේ වරදක් පැහැදිලි කරන්න')],['⭐',wins.length>=10,t('Solve 10 different missions','වෙනස් මෙහෙයුම් 10ක් විසඳන්න')],['🌏',built===8,t('Build all eight landmarks','ස්ථාන අටම ගොඩනඟන්න')],['🏆',wins.length===41,t('Solve all 41 practice missions','පුහුණු මෙහෙයුම් 41ම විසඳන්න')]].map(([icon,on,label])=>'<div class="iline">'+icon+' '+label+'<b>'+(on?'✓ '+t('Earned','ලැබුණා'):'○')+'</b></div>').join('')
+ return css+'<div id="isle"><div class="imenu">'+menu+'</div><div class="ibody" aria-live="polite">'+(c?.note?'<p class="inote">💌 <b>'+t('From your teacher','ගුරුවරයාගෙන්')+'</b><br>'+esc(c.note)+'</p>':'')+body+'<small>'+ (saved?t('Practice rewards and reviews are saved on this device only.','පුහුණු ත්‍යාග සහ නැවත පුහුණු වීමේ තොරතුරු මේ උපාංගයේ පමණක් සුරැකේ.'):t('Storage unavailable. Progress lasts until reload.','සුරැකිය නොහැක. පිටුව නැවත පූරණය කරන තෙක් පමණක් ප්‍රගතිය පවතී.'))+'</small></div></div>'
+ }
+ function teach(){
+ if(!task){
+ const h=1+Math.floor(Math.random()*8),up=Math.random()<.5
+ task={n:h*100+(up?60:30)+Math.floor(Math.random()*5)+(up?0:5),right:(h+Number(up))*100,guess:(h+Number(!up))*100,step:0,slot:Math.floor(Math.random()*3)}
+ }
+ const {n,guess,right,slot,step}=task
+ const labels=[t('Use the units digit','එකස්ථානයේ ඉලක්කම බලමු'),t('Always round up','හැම විටම ඉහළ අගයට වටයමු')]
+ labels.splice(slot,0,t('Use the tens digit','දසස්ථානයේ ඉලක්කම බලමු'))
+ return '<h3>'+t('Help Kavindu round to the nearest 100','ආසන්න 100ට වටයන්න කවිඳුට උදවු කරමු')+'</h3><p>👦 '+t('I used the units digit.','මම බැලුවේ එකස්ථානයේ ඉලක්කම.')+' '+n+' ≈ '+guess+'</p>'+
+ (step===2?'<p>⭐ '+t('The tens digit is ','දසස්ථානයේ ඉලක්කම ')+String(n)[1]+'. '+n+' ≈ '+right+'</p>'+button(t('Another example','තවත් උදාහරණයක්'),'island.explain(3)'):t('What advice would you give?','ඔබ දෙන උපදෙස කුමක් ද?')+'<div class="imenu">'+labels.map((x,j)=>button(x,'island.explain('+j+')')).join('')+'</div>'+(step?t('Which digit is just to the right of hundreds?','සියස්ථානයට දකුණු පසින් ඊළඟට ඇත්තේ කුමන ස්ථානය ද?'):''))+'<br>'
+ }
+ function paint(){const el=$('#isle');if(el)el.outerHTML=map()}
+ function choose(j){tab=j;paint();$('#isle .imenu button[aria-pressed=true]')?.focus({preventScroll:true})}
+ function explain(j){if(j===3)task=null;else if(j===task.slot){task.step=2;data.teaching=true;save()}else task.step=1;paint()}
+ function pick(k,j){data[k]=j;save();paint();$('#custom').open=true}
+ return {map,mark,buddy,choose,pick,explain}
 })()
 
 restorePage()

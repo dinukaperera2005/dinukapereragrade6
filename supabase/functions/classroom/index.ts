@@ -23,7 +23,16 @@ Deno.serve(async req=>{
  const b=JSON.parse(raw),teacher=p.teacher===null
  if(b.action==='me'){
  if(!teacher)read(await db.rpc('dp_tick',{person:p.id,elapsed:0}))
- return reply({id:p.id,name:p.name,teacher,medium:p.medium,code:p.code,management:teacher,tracking:true})
+ let community
+ // Optional. Login must still work if the community migration is pending.
+ if(!teacher&&b.community===true){
+ try{
+ const group=read(await db.from('dp_roster').select('completed').eq('teacher',p.teacher).eq('class_name',p.class_name).eq('enabled',true))
+ const note=read(await db.from('dp_encouragement').select('body').eq('student',p.id).eq('teacher',p.teacher).maybeSingle())
+ community={note:note?.body||'',trees:group.length>=3?group.reduce((n:number,r:any)=>n+Number(r.completed||0),0):null}
+ }catch{community=null}
+ }
+ return reply({community,notes:teacher,id:p.id,name:p.name,teacher,medium:p.medium,code:p.code,management:teacher,tracking:true})
  }
  if(b.action==='questions'){
  check(teacher&&typeof b.event_id==='string'&&typeof b.id==='string')
@@ -96,6 +105,13 @@ Deno.serve(async req=>{
  }
  const target=read(await db.from('dp_people').select('id,code,enabled').eq('teacher',p.id).eq('id',b.id).maybeSingle())
  check(target)
+ if(b.action==='encourage'){
+ check(teacher&&target.enabled&&typeof b.note==='string'&&b.note.length<=300)
+ const body=b.note.trim()
+ if(body)read(await db.from('dp_encouragement').upsert({student:target.id,teacher:p.id,body},{onConflict:'student'}))
+ else read(await db.from('dp_encouragement').delete().eq('student',target.id).eq('teacher',p.id))
+ return reply({})
+ }
  if(b.action==='edit'){
  const name=clean(b.name),class_name=clean(b.class_name)
  check(name&&class_name&&['si','en'].includes(b.medium))
