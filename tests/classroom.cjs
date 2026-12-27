@@ -15,7 +15,7 @@ const context=vm.createContext({confirm:()=>true,localStorage,sessionStorage,doc
 }})
 vm.runInContext(fs.readFileSync('Grade6_Source/js/classroom.js','utf8').replace('return {bar,record','return {act,flush,open,bar,record'),context)
 const x=code=>vm.runInContext(code,context)
-x.launch=async()=>{if(await x('school.verify()'))x(sources.replace("return {progress:()=>","return {make,placeDetails,progress:()=>").replace("return {names:titles,","return {task,count,attemptQuestion,names:titles,"))}
+x.launch=async()=>{if(await x('school.verify()'))x(sources.replace("return {progress:()=>","return {make,placeDetails,promptFor,explain,progress:()=>").replace("return {names:titles,","return {task,count,attemptQuestion,names:titles,"))}
 return x
 }
 ;(async()=>{
@@ -36,6 +36,10 @@ assert.ok(logged[0].questions.every(q=>q[4]&&q[0]==='si'))
 for(const medium of ['si','en']){
  const all=x(`(()=>{
  si=${medium==='si'}
+ for(const index of [1,4]){
+  const q={n:9397444}
+  if(!pv.promptFor(q,9,index).endsWith('<br>9 397 444')||pv.explain(q,9,index).includes('+'))throw Error('Word prompt must show digits')
+ }
  const batches=[]
  for(let m=0;m<7;m++){
  const questions=generate(m)

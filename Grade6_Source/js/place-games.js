@@ -129,7 +129,7 @@ function promptFor(q,k,i){
  case 6:return t('Make the greatest and smallest numbers. Use each card once per number.','විශාලතම හා කුඩාම සංඛ්‍යා සාදන්න. එක් සංඛ්‍යාවකට සෑම ඉලක්කමක්ම වරක් පමණක් යොදන්න.')
  case 7:return marked(n,p,true)+'<br>'+t('Sum of all digits','සියලු ඉලක්කම්වල එකතුව')+' = '+sum([...String(n)].map(Number))
  case 8:return story(q,i)
- case 9:return [t('Expand','විහිදුවා ලියන්න'),t('Read in words','වචනවලින් කියවන්න'),t('Write in digits','ඉලක්කම්වලින් ලියන්න')][i%3]+'<br>'+form(n,i)
+ case 9:return [t('Expand','විහිදුවා ලියන්න'),t('Choose the correct number in words.','මෙම සංඛ්‍යාව වචනවලින් නිවැරදිව ලියා ඇති පිළිතුර තෝරන්න.'),t('Write in digits','ඉලක්කම්වලින් ලියන්න')][i%3]+'<br>'+(i%3===2?bigWords(n):fmt(n))
  case 10:return marked(n,p)+'<br>'+t('Value of the highlighted digit?','පාට කළ ඉලක්කමෙන් නිරූපිත අගය කීයද?')
  case 11:return [t('What is the gap between the smallest ','ඉලක්කම් ')+String(n).length+t('-digit number and the largest ','කින් යුත් කුඩාම සංඛ්‍යාව හා ඉලක්කම් ')+(String(n).length-1)+t('-digit number?','කින් යුත් විශාලතම සංඛ්‍යාව අතර වෙනස කීයද?'),t('Append one zero to the right of ','දකුණු කෙළවරට බිංදුවක් එක් කරන්න — ')+fmt(n),t('Move the 1 one place right in ','1 ඉලක්කම එක ස්ථානයක් දකුණට ගෙන යන්න — ')+fmt(n),t('Write a zero before ','වම් කෙළවරට බිංදුවක් එක් කරන්න — ')+fmt(n),t('Append two zeros to the right of ','දකුණු කෙළවරට බිංදු දෙකක් එක් කරන්න — ')+fmt(n)][i]
  }
@@ -250,7 +250,7 @@ function explain(q,k,i){
  if(k===5)return q.right[0]+' × 2 = '+q.right[1]+' · '+q.right[2]+' + 2 = '+q.right[4]
  if(k===7)return sum([...String(n)].map(Number))+' − '+(sum([...String(n)].map(Number))-Number(q.right))+' = '+q.right
  if(k===8)return bigWords(q.right)
- if(k===9)return fmt(n)+' = '+expand(n)
+ if(k===9)return fmt(n)+' = '+(i%3===0?expand(n):bigWords(n))
  return [fmt(n)+' − '+fmt(n-1),fmt(n)+' × 10',fmt(n)+' ÷ 10','0'+n+' = '+n,n+' × 100'][i]
 }
 function review(r,k){
