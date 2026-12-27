@@ -21,7 +21,7 @@
 
 <style>.locked body>:not(#entry),html:not(.locked) #entry,#entry [hidden]{display:none!important}</style>
 <link rel="stylesheet" href="css/sign-in.css">
-<script defer src="js/sign-in.js?v=11"></script>
+<script defer src="js/sign-in.js?v=12"></script>
 <link rel="stylesheet" href="css/teacher.css?v=3">
 <link rel="stylesheet" href="css/loading.css">
 <link rel="stylesheet" href="css/shell.css">
@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="css/cards.css">
 <link rel="stylesheet" href="css/play.css">
 <link rel="stylesheet" href="css/progress.css">
+<link rel="stylesheet" href="css/mobile.css">
 </head>
 <body>
 <div id="entry">
@@ -79,9 +80,9 @@
  <p data-copy="intro"></p>
  <form id="entryForm" hidden method="post">
  <label for="gateID" data-copy="user"></label>
- <input id="gateID" autocomplete="username" required autocapitalize="none" spellcheck="false">
+ <input id="gateID" enterkeyhint="next" autocomplete="username" required autocapitalize="none" spellcheck="false">
  <label for="gatePW" data-copy="password"></label>
- <div class="pwRow"><input id="gatePW" type="password" autocomplete="current-password" required><button id="showPW" type="button" data-copy="show"></button></div>
+ <div class="pwRow"><input id="gatePW" enterkeyhint="go" type="password" autocomplete="current-password" required><button id="showPW" type="button" data-copy="show"></button></div>
  <button id="gateGo" type="submit" data-copy="submit"></button>
  </form>
  <div id="gateStatus" data-loading="yes" role="status" aria-live="polite">Checking sign-in…</div>
@@ -101,6 +102,7 @@
   <dialog id="classDialog" aria-label="Dinuka Perera Mathematics"></dialog>
   <div id="dpRoute" aria-hidden="true"></div><div id="dpWait" role="status" hidden></div>
   <main></main>
+  <button type="button" hidden id="jumpTop" onclick="window.scrollTo(0,0);document.getElementById('menuToggle').focus({preventScroll:true})">↑</button>
   <footer>© Dinuka Perera Mathematics <span>B.Sc.Engineering(UG) - University of Moratuwa</span></footer>
 </body>
 </html>

@@ -117,6 +117,12 @@ x('si=true')
 x('go(6);begin(1);game.round.index=2;save();go(0)')
 assert.equal(x('recentRound().question'),3)
 assert.match(x('questionRail(1,[true,false],"jump")'),/aria-current="step"/)
+for(const i of [0,15,30]){
+ const dots=x('questionRail('+i+',Array(31).fill(false),"farm.jump")')
+ assert.equal(dots.match(/data-near="true"/g).length,5)
+ assert.match(dots,/data-near="true"[^>]*aria-current="step"/)
+ assert.match(dots,/aria-controls="roundNumbers"/)
+}
 assert.match(x('questionRail(1,[true,false],"jump")'),/max="2" value="1"/)
 x('continueJourney()')
 assert.equal(x('page'),6)

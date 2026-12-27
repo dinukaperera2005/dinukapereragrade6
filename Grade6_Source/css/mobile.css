@@ -1,0 +1,79 @@
+.miniPath,.allNumbers,#jumpTop{display:none}
+@media(max-width:900px){
+ html{scroll-padding-top:76px;scroll-padding-bottom:16px;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+ body :is(button,summary,a){touch-action:manipulation;-webkit-tap-highlight-color:#17a58930}
+ body :is(input,select,textarea){font-size:max(16px,1em);scroll-margin-block:20px}
+ .miniPath+.crumbs{display:none}
+ .miniPath{display:flex;align-items:flex-start;gap:9px;margin:12px auto;line-height:1.35}
+ .miniPath .upOne{background:var(--wash);color:var(--accent);width:44px;height:44px;padding:0;flex:none;font:900 24px Nunito,sans-serif}
+ .miniPath details{flex:1;min-width:0;border:1px solid var(--hair);border-radius:15px;background:var(--surface)}
+ .miniPath summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 14px;cursor:pointer;font-size:.96em;overflow-wrap:anywhere}
+ .miniPath summary::-webkit-details-marker{display:none}
+ .miniPath summary span{font:900 20px Nunito;color:var(--accent)}
+ .miniPath details[open] summary span{transform:rotate(180deg)}
+ .miniPath details button{display:block;text-align:left;width:100%;min-height:44px;border-top:1px solid var(--hair);color:var(--accent);border-radius:0;padding:10px 14px}
+ .questionDots:not(.expanded) button[data-near="false"]{display:none}
+ .playing .questionRail .allNumbers{display:block;margin:8px auto 0;padding:8px 16px;min-height:44px;color:var(--accent);background:var(--wash);font-size:.92em}
+ .playing .questionRail{margin:12px auto}
+ .playing .questionDots{gap:8px}
+ .playing .railLabels{font-size:.86em;gap:4px}
+ .playing .playActions button,.playing .leSteps button,.playing .leTickets button,.playing .pvKeys button{min-height:46px}
+ .playing .puzzle{width:100%;max-width:540px}
+ .playing .puzzle button{line-height:1}
+ .playing .choices button{padding:12px;line-height:1.45}
+ .playing .playPrompt{scroll-margin-top:15px}
+ #sideMenu{padding:0 16px max(20px,env(safe-area-inset-bottom))}
+ #sideMenu .drawerHead{position:sticky;top:0;z-index:2;background:var(--surface);padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--hair)}
+ #sideMenu nav{margin:0;padding:10px 0;border-top:none}
+ #sideMenu nav :is(button,summary),#sideMenu .switch button,#schoolBar button,.crumbs button,.footLinks a,.footLinks button,#classDialog button,.gateForm button,#teacherPage button,#teacherPage .accountAction button{min-height:44px}
+ #sideMenu .switch{margin:14px 0}
+ #menuToggle,#theme,#schoolBar summary,.footLinks a{min-width:44px;min-height:44px}
+ #schoolBar details>div{max-height:calc(100dvh - 82px);overflow:auto;overscroll-behavior:contain}
+ #jumpTop:not([hidden]){display:grid;place-items:center;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:46px;height:46px;padding:0;z-index:32;background:#105d55;color:white;font:900 24px Nunito,sans-serif;border:2px solid #fbdf97;box-shadow:0 5px 15px #13344733;border-radius:50%}
+ body:has(input:focus,select:focus,textarea:focus,.playing) #jumpTop:not([hidden]){display:none}
+ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+ #teacherPage #classContent form label,#teacherPage #classContent form input{min-width:0;max-width:100%}
+ #teacherPage .classGrid td:first-child>button{text-align:left;min-height:44px}
+ #teacherPage summary{min-height:24px;line-height:1.5}
+ #teacherPage .filters :is(input,select){min-height:46px}
+}
+@media(max-width:600px){
+ #entry .gateForm{padding:16px 18px 22px;min-width:0}
+ #entry .gateBrand{gap:6px}
+ #entry .gateLang{gap:8px}
+ #entry .pwRow button{white-space:nowrap}
+ #entry input{min-height:48px;font-size:17px}
+ #entry .gateArt svg{max-height:110px}
+ #entry .gateTitle{padding:10px 4px}
+ main .panel.playing{margin:10px auto}
+ .playing .pvKeys{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .playing .pvKeys button{max-width:none}
+ .playing .pvSlots button{padding:0;min-height:46px}
+ .playing .playToolbar{gap:4px}
+ .playing .playToolbar button{min-height:44px}
+ .le .leSteps button,.le .leMap button{min-height:44px}
+ .le .farmWorld{gap:10px;padding:10px}
+ .le .farmWorld .zone{padding:10px 5px;overflow-wrap:anywhere}
+ .le .leLedger,.le .receipt{padding:10px;font-size:.9em}
+ main .panel .clue{overflow-wrap:anywhere}
+ #teacherPage .filters :is(input,select){flex-basis:100%}
+ #teacherPage .teacherTabs button{min-height:46px}
+ #teacherPage .classGrid td:first-child{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+ #teacherPage .classGrid td:first-child small{order:3;width:100%}
+ #teacherPage .accountAction button{margin:0}
+}
+@media(max-width:360px){
+ .playing .questionDots{gap:5px}
+ .playing .playToolbar button{font-size:15px;padding:8px}
+ .playing .railLabels{font-size:15px}
+ .le .farmWorld{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:510px) and (orientation:landscape){
+ body>header{position:relative}
+ html{scroll-padding-top:10px}
+ #entry .gateArt{display:none}
+ #entry .gateBox{grid-template-columns:1fr;max-width:540px}
+ #entry .gateForm{padding:16px}
+ #entry .gateLang{margin-bottom:4px}
+}
+@media(hover:none){body button:hover{transform:none}}

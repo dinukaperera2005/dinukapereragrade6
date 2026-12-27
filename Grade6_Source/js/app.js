@@ -125,7 +125,9 @@ function trail(labels){
  const tree=syllabus(),path=coursePath()
  const items=[[0,labels[0]],...path.map(id=>[id,tree[id]?.[0]||({2:labels[2],18:t('About us','අප ගැන'),19:t('Class timetable','පන්ති කාලසටහන')})[id]])]
  if(page>=6&&page<=17)items.push([page,page===6?gameName():pv.names()[page-6][1]])
- return `<div class="crumbs" role="navigation" aria-label="${t('Page path','පිටු මාර්ගය')}">${items.map(([id,label],i)=>i===items.length-1?`<b aria-current="page">${label}</b>`:btn(label,'go('+id+')')).join('<span aria-hidden="true">›</span>')}</div>`
+ const name=t('Page path','පිටු මාර්ගය'),[back,parentName]=items.at(-2)
+ const narrow=items.length>2?`<div class="miniPath" role="navigation" aria-label="${name}"><button class="upOne" onclick="go(${back})" aria-label="${t('Back to ','ආපසු · ')}${parentName}">←</button><details><summary><b>${items.at(-1)[1]}</b> <span aria-hidden="true">⌄</span></summary><div>${items.slice(0,-1).map(([id,label])=>btn(label,'go('+id+')')).join('')}</div></details></div>`:''
+ return narrow+`<div class="crumbs" role="navigation" aria-label="${name}">${items.map(([id,label],i)=>i===items.length-1?`<b aria-current="page">${label}</b>`:btn(label,'go('+id+')')).join('<span aria-hidden="true">›</span>')}</div>`
 }
 function topMenu(labels,mobile=false){
  const tree=syllabus(),path=coursePath()
@@ -143,6 +145,7 @@ function drawerOpen(){
  if(!panel.open)panel.showModal()
 }
 function shell(labels){
+ $('#jumpTop').setAttribute('aria-label',t('Back to top','ඉහළට යන්න'))
  const panel=$('#sideMenu'),title=t('Menu','මෙනුව')
  if(panel.open)panel.close()
  $('#menuToggle').setAttribute('aria-label',title)
@@ -157,7 +160,28 @@ function shell(labels){
  const icons=contacts().map(([href,color,label,detail,icon])=>`<a href="${href}" ${href.startsWith('https')?'target="_blank" rel="noopener noreferrer"':''} aria-label="${label}" title="${label}" style="background:${color}"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true">${icon}</svg></a>`).join('')
  $('footer').innerHTML=`<div><b>© ${new Date().getFullYear()} Dinuka Perera Mathematics</b><small lang="si">ගණිතයේ නියත A</small></div><div class="footLinks">${btn(t('About us','අප ගැන'),'go(18)')}${btn(t('Contact','අප අමතන්න'),"go(18);document.getElementById('contact').scrollIntoView()")}${icons}</div>`
 }
-window.addEventListener('scroll',()=>{$('header').classList.toggle('raised',window.scrollY>8)},{passive:true})
+function toggleQuestions(button){
+ const dots=button.closest('.questionRail').querySelector('.questionDots')
+ const expanded=dots.classList.toggle('expanded')
+ button.setAttribute('aria-expanded',String(expanded))
+ button.textContent=expanded?t('Show fewer','අඩුවෙන් පෙන්වන්න'):t('Show all','සියල්ල පෙන්වන්න')
+}
+function topVisibility(){
+ const y=window.scrollY
+ $('header').classList.toggle('raised',y>8)
+ const up=$('#jumpTop')
+ if(up)up.hidden=y<Math.max(600,window.innerHeight)||y+window.innerHeight>=document.documentElement.scrollHeight-110||!!$('main').querySelector?.('.playing')
+}
+window.addEventListener('scroll',topVisibility,{passive:true})
+document.addEventListener('focusin',event=>{
+ const input=event.target
+ if(!input.matches('input,select,textarea')||!window.visualViewport)return
+ setTimeout(()=>{
+ if(input!==document.activeElement)return
+ const rect=input.getBoundingClientRect(),v=window.visualViewport
+ if(rect.bottom>v.offsetTop+v.height-12||rect.top<v.offsetTop+76)input.scrollIntoView({block:'center'})
+ },340)
+})
 window.addEventListener('resize',()=>{if(window.innerWidth>1060&&$('#sideMenu').open)$('#sideMenu').close()})
 const contacts=()=>[
  ['https://wa.me/94750305790','#08794b','WhatsApp','075 030 5790','<path fill="none" stroke="white" stroke-width="1.8" d="M4 17A9.5 9.5 0 1 1 7.3 20.3L2 22Z"/><path d="M8 6.8q-2 1-1 4 2 5 7 6 3 .7 3.4-2.6l-3.1-1.5-1.4 1.4Q10.5 13 9.6 11l1-1.4-1.2-2.8Z"/>'],
@@ -403,12 +427,13 @@ function playToolbar(){
  return `<div class="playToolbar"><button type="button" onclick="toggleSound()" aria-pressed="${soundOn}">${soundOn?t('🔊 Sound on','🔊 හඬ සක්‍රියයි'):t('🔇 Sound off','🔇 හඬ අක්‍රියයි')}</button><button class="focusToggle" type="button" onclick="togglePlayFocus()" aria-pressed="false">${t('⛶ Focus mode','⛶ අවධානය යොමු කරමු')}</button></div>`
 }
 function questionRail(index,flags,handler){
+ const first=Math.max(0,Math.min(index-2,flags.length-5))
  const count=flags.filter(Boolean).length
  const answered=t('Answered','පිළිතුරු දුන් ගණන')
  return `<div class="questionRail">
  <div class="railLabels"><b>${t('Question','ප්‍රශ්නය')} ${index+1} / ${flags.length}</b><span>${answered} · <b class="answeredNow">${count}</b></span></div>
  <progress aria-label="${answered}" max="${flags.length}" value="${count}"></progress>
- <div class="questionDots">${flags.map((yes,j)=>`<button type="button" onclick="${handler}(${j})" aria-label="${t('Question','ප්‍රශ්නය')} ${j+1}${yes?' ✓':''}" ${index===j?'aria-current="step"':''} class="${yes?'answered':''}">${j+1}</button>`).join('')}</div></div>`
+ <div class="questionDots" id="roundNumbers">${flags.map((yes,j)=>`<button type="button" onclick="${handler}(${j})" data-near="${j>=first&&j<first+5}" aria-label="${t('Question','ප්‍රශ්නය')} ${j+1}${yes?' ✓':''}" ${index===j?'aria-current="step"':''} class="${yes?'answered':''}">${j+1}</button>`).join('')}</div>${flags.length>5?`<button class="allNumbers" type="button" aria-controls="roundNumbers" aria-expanded="false" onclick="toggleQuestions(this)">${t('Show all','සියල්ල පෙන්වන්න')}</button>`:''}</div>`
 }
 function updateRail(index,flags){
  const rail=$('main').querySelector?.('.questionRail')
@@ -494,6 +519,7 @@ function render() {
   $('main').innerHTML = html + (page===0?'':page===18||page===19?aboutPage():page<2||page===3||page===4||page>=20?coursePage():catalog())
   school.bar()
   syncPlay()
+  if(typeof window.scrollY==='number')topVisibility()
   animateView()
 }
 restorePage()
