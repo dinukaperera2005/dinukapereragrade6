@@ -85,7 +85,26 @@ main #rr.railway{display:block;min-width:0;max-width:100%;padding:clamp(12px,2.5
 .railway .rrChoices button,.railway .rrTools button{white-space:normal}
 .railway .rrRoute small{display:block}
 .railway .rrPlay>button{margin:4px}
-[data-theme=dark] #rr .rrRoute button:not(.strong),[data-theme=dark] #rr button:not(.strong){background:#204758;color:#fff}
+[data-theme=dark] #rr .rrRoute button:not(.strong),[data-theme=dark] #rr.railway button:not(.strong){background:#204758;color:#fff}
 [data-theme=dark] #rr .rrScroll button{background:transparent;color:#12384b}
 @media(max-width:950px){#rr .rrRoute{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:610px){#rr .rrRoute{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#rr .rrGame{grid-template-columns:repeat(2,minmax(0,1fr))}#rr .rrGame b{grid-column:1/-1}#rr .rrGame button{white-space:normal}#rr .rrTitle h1{font-size:23px}#rr .rrRoute button{font-size:15px}#rr .rrTools progress{max-width:100%}}
+
+#rr.rrHub{display:block;min-width:0;scroll-margin-top:100px}
+#rr .leMap>div:first-child{flex:1 1 230px}
+#rr .leMap h2{color:white}
+#rr .leMap progress{width:min(100%,300px);margin:5px 0}
+#rr .leMap .rrScene{flex:1 1 300px;min-width:0;max-width:100%;margin:0}
+#rr .rrScene b svg{max-width:100%;height:58px}
+#rr.rrHub details{margin:16px 0}
+#rr.rrHub summary{cursor:pointer;font-weight:bold}
+#rr.rrHub .rrControls,#rr.rrHub .rrAnswer{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+#rr.rrHub input{max-width:100%;font:inherit;padding:12px;border:1px solid #7aa9a2;border-radius:12px}
+#rr.rrHub .rrSummary{display:grid;margin:15px auto;gap:10px}
+#rr.rrHub .rrSummary button{white-space:normal}
+#rr.rrHub .rrScroll{margin-block:18px}
+#rr.rrHub .rrSlider{display:flex}
+#rr.rrHub .rrSlider input{margin:0}
+#rr.rrHub .rrAnswer b{overflow-wrap:anywhere}
+#rr .rrScene b{max-width:90%}
+@media(max-width:600px){#rr .leMap{padding:16px}#rr .leMap .rrScene{height:122px}}
