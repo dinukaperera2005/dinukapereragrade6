@@ -134,7 +134,7 @@ function poster(){
 function retailUI(q,k){
  if(k===29)return `<div>${shops().map((s,i)=>button(s,`design('shop',${i})`,(round().shop||0)===i?'chosen':'')).join('')}</div>`+['🟢','🟣','🔵'].map((s,i)=>button(s,`design('tint',${i})`)).join('')+sign(round())
  if(q.notes)return `<h2>${t('Change','ඉතිරි මුදල')} · ${q.input||'—'}</h2>`+[100,50,20,10,5,2,1,0].map(n=>button(n?'+'+n:t('Clear','මකන්න'),`tender(${n})`)).join('')
- if(q.offers)return ['A','B'].map((s,j)=>button(s,`pickShop(${j})`,q.choice===j?'chosen':'')).join('')
+ if(q.offers)return ['A','B'].map((s,j)=>button(t('Shop '+s,s+' වෙළෙඳසල'),`pickShop(${j})`,q.choice===j?'chosen':'')).join('')
  return ''
 }
 function pickShop(j){current().input=String(current().offers[j]);choose(j)}
@@ -704,7 +704,7 @@ function finish(){
 function field(q){
  const {a,b,op,variant}=q
  return [
- t(`A farmer picked ${a} mangoes in the morning and ${b} more in the afternoon. How many mangoes did the farmer pick altogether?`,`ගොවියෙක් උදේ අඹ ගෙඩි ${a}ක් ද සවස තවත් අඹ ගෙඩි ${b}ක් ද කැඩුවා. ඔහු එදින අඹ ගෙඩි කීයක් කැඩුවාද?`),
+ t(`A farmer picked ${a} mangoes in the morning and ${b} mangoes in the afternoon. How many mangoes did the farmer pick altogether?`,`ගොවියෙක් උදේ අඹ ගෙඩි ${a}ක් ද සවස තවත් අඹ ගෙඩි ${b}ක් ද කැඩුවා. ඔහු එදින අඹ ගෙඩි කීයක් කැඩුවාද?`),
  t(`There were ${a} pumpkins in the store. The farmer sold ${b}. How many are left?`,`ගබඩාවේ වට්ටක්කා ගෙඩි ${a}ක් තිබුණා. ඉන් ගෙඩි ${b}ක් විකුණුවා. දැන් ඉතිරි ගෙඩි ගණන කීයද?`),
  t(`Each of ${b} trays holds ${a} seedlings. How many seedlings are there in all?`,`එක් තවාන් තැටියක පැළ ${a} බැගින් තැටි ${b}ක් තියෙනවා. මුළු පැළ ගණන කීයද?`),
  t(`Share ${a} oranges equally among ${b} children. How many oranges does each child get?`,`දොඩම් ගෙඩි ${a}ක් ළමයින් ${b} දෙනකු අතර සමානව බෙදුවා. එක් ළමයකුට ගෙඩි කීයක් ලැබුණාද?`),
@@ -762,7 +762,7 @@ function question(q,k){
  if(k>=27)return retailPrompt(q)
  if(k>=17)return factoryPrompt(q,k)
  if(k>=5)return story(q,k)
- return k===0?placeTask(q)[0]:k===2?field(q):k===3?equation(q,true):`${fmt(q.a)} ${ops[q.op]} ${fmt(q.b)} = □`
+ return k===0?placeTask(q)[0]:k===2?field(q):k===3?t('Which number goes in the box?','හිස් කොටුවට යෙදිය යුතු සංඛ්‍යාව කුමක් ද?')+'<br>'+equation(q,true):`${fmt(q.a)} ${ops[q.op]} ${fmt(q.b)} = □`
 }
 function help(q,k){
  if(k>=27)return t(...q.hintText)
@@ -801,7 +801,7 @@ function play(r){
  ${k===48?'<p class="leWeight">'+t('Question value','මෙම ප්‍රශ්නයට ලකුණු')+' · '+q.points+' / 100</p>':''}
  ${k===46?'<div class="leLock">🔐 '+qs.map((z,j)=>'<b class="'+(j===i?'active':'')+'">'+(esc(z.input)||'–')+'</b>').join('')+'</div>':''}
  <h3 class="playPrompt">${question(q,k)}</h3>
- ${k===2?'<p>'+t('Choose the operation and enter your answer.','ගණිත කර්මය තෝරා පිළිතුර ලියන්න.')+'</p>':''}
+ ${k===2?'<p>'+t('First tap +, −, × or ÷. Then type the number you get.','මුලින් +, −, × හෝ ÷ ලකුණ ඔබන්න. ඉන්පසු ගණනය කර ලැබෙන සංඛ්‍යාව ලියන්න.')+'</p>':''}
  <div class="choices">${choices.map((s,j)=>button(s,'choose('+j+')',q.choice===j?'chosen':'')).join('')}</div>
  ${extras(q,k)}
  ${k&&!q.tickets&&![7,10,11,30,31].includes(k)?`<label>${t('Answer','පිළිතුර')} ${q.unit?unitName(q):""} <input inputmode="numeric" maxlength="${k===46?1:9}" value="${esc(q.input)}" oninput="farm.type(this.value);this.value=this.value.replace(/[^0-9]/g,'')"></label>`:''}

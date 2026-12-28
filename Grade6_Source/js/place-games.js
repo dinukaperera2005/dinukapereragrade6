@@ -126,21 +126,21 @@ function story(q,i){
 function promptFor(q,k,i,playing=false){
  const {n,p}=q
  switch(k){
- case 1:return t(`Build the greatest number with ${q.cards[0]} in the ${place(q.cards.length-1-q.fixed)} place and ${q.cards[1]} in the ones place.`,` ${place(q.cards.length-1-q.fixed)} ස්ථානයේ ${q.cards[0]} ද, එකස් ස්ථානයේ ${q.cards[1]} ද ඇති විශාලතම සංඛ්‍යාව සාදන්න.`)
- case 2:return t('Deposit exactly ','හරියටම මේ මුදල තැන්පත් කරන්න — ')+t('Rs. ','රු. ')+fmt(q.right)
+ case 1:return t(`Use every card once. Build the greatest number with ${q.cards[0]} in the ${place(q.cards.length-1-q.fixed)} place and ${q.cards[1]} in the ones place.`,`සෑම කාඩ්පතක්ම එක් වරක් භාවිත කරන්න. ${q.cards.length-1-q.fixed===1?"දහයස්ථානයේ":q.cards.length-1-q.fixed===3?"දහස්ථානයේ":place(q.cards.length-1-q.fixed)+" ස්ථානයේ"} ${q.cards[0]} ද, එකස් ස්ථානයේ ${q.cards[1]} ද ඇති විශාලතම සංඛ්‍යාව සාදන්න.`)
+ case 2:return t('Use + to add a token and − to remove one. Make this total: ','+ ඔබා ටෝකනයක් එකතු කරන්න. − ඔබා එකක් ඉවත් කරන්න. මේ මුදල සාදන්න — ')+t('Rs. ','රු. ')+fmt(q.right)
  case 3:return t('What value will the yellow '+digit(n,p)+' represent one place '+(q.move>0?'to the left':'to the right')+'?', 'කහ පාට '+digit(n,p)+' ඉලක්කම එක් ස්ථානයක් '+(q.move>0?'වමට':'දකුණට')+' ගෙන ගිය විට එයින් නිරූපණය වන අගය කීය ද?')+(playing?'':'<br>'+marked(n,p))
  case 4:return marked(n,p)+'<br>'+t('A pupil says the highlighted digit represents ','සිසුවෙක් පාට කළ ඉලක්කමේ අගය ලෙස ලියා ඇත්තේ ')+fmt(q.claim)+t('. Is that correct?',' යි. එය නිවැරදිද?')
  case 5:{
  const a=q.right
  const clues=[t('First digit','පළමු ඉලක්කම')+' = '+a[0],t('Second = twice the first','දෙවැන්න = පළමුවැන්න × 2'),t('Third digit','තුන්වන ඉලක්කම')+' = '+a[2],t('Fourth = zero','සිව්වැන්න බිංදුවයි'),t('Fifth = third + 2','පස්වැන්න = තුන්වැන්න + 2'),t('Last digit','අවසාන ඉලක්කම')+' = '+a[5]]
- return '<div class="pvClues">'+q.order.map(j=>'<span>'+clues[j]+'</span>').join('')+'</div>'
+ return t('Use all six clues to enter one six-digit number, from left to right.','ඉඟි හයම යොදාගෙන ඉලක්කම් හයක සංඛ්‍යාව සොයන්න. වමේ සිට දකුණට ඉලක්කම් ඇතුළත් කරන්න.')+'<div class="pvClues">'+q.order.map(j=>'<span>'+clues[j]+'</span>').join('')+'</div>'
  }
  case 6:return t('Make the greatest and smallest numbers. Use each card once per number.','විශාලතම හා කුඩාම සංඛ්‍යා සාදන්න. එක් සංඛ්‍යාවකට සෑම ඉලක්කමක්ම වරක් පමණක් යොදන්න.')
- case 7:return marked(n,p,true)+'<br>'+t('Sum of all digits','සියලු ඉලක්කම්වල එකතුව')+' = '+sum([...String(n)].map(Number))
+ case 7:return t('Which digit replaces ? so that the digits add up to the total shown?','දී ඇති එකතුව ලැබීමට ප්‍රශ්නාර්ථ ලකුණ වෙනුවට යෙදිය යුතු ඉලක්කම කුමක් ද?')+'<br>'+marked(n,p,true)+'<br>'+t('Sum of all digits','සියලු ඉලක්කම්වල එකතුව')+' = '+sum([...String(n)].map(Number))
  case 8:return story(q,i)
  case 9:return [t('Expand','විහිදුවා ලියන්න'),t('Choose the correct number in words.','මෙම සංඛ්‍යාව වචනවලින් නිවැරදිව ලියා ඇති පිළිතුර තෝරන්න.'),t('Write in digits','ඉලක්කම්වලින් ලියන්න')][i%3]+'<br>'+(i%3===2?bigWords(n):fmt(n))
  case 10:return marked(n,p)+'<br>'+t('Value of the highlighted digit?','පාට කළ ඉලක්කමෙන් නිරූපිත අගය කීයද?')
- case 11:return [t('What is the gap between the smallest ','ඉලක්කම් ')+String(n).length+t('-digit number and the largest ','කින් යුත් කුඩාම සංඛ්‍යාව හා ඉලක්කම් ')+(String(n).length-1)+t('-digit number?','කින් යුත් විශාලතම සංඛ්‍යාව අතර වෙනස කීයද?'),t('Append one zero to the right of ','දකුණු කෙළවරට බිංදුවක් එක් කරන්න — ')+fmt(n),t('Move the 1 one place right in ','1 ඉලක්කම එක ස්ථානයක් දකුණට ගෙන යන්න — ')+fmt(n),t('Write a zero before ','වම් කෙළවරට බිංදුවක් එක් කරන්න — ')+fmt(n),t('Append two zeros to the right of ','දකුණු කෙළවරට බිංදු දෙකක් එක් කරන්න — ')+fmt(n)][i]
+ case 11:return [t('What is the gap between the smallest ','ඉලක්කම් ')+String(n).length+t('-digit number and the largest ','කින් යුත් කුඩාම සංඛ්‍යාව හා ඉලක්කම් ')+(String(n).length-1)+t('-digit number?','කින් යුත් විශාලතම සංඛ්‍යාව අතර වෙනස කීයද?'),t('Append one zero to the right of ','දකුණු කෙළවරට බිංදුවක් එක් කරන්න — ')+fmt(n),t('What value would the digit 1 represent one place to the right? ','1 ඉලක්කම එක් ස්ථානයක් දකුණට ගෙන ගිය විට එයින් නිරූපණය වන අගය කීය ද? ')+fmt(n),t('What is the value of this number after adding a zero before its first digit? ','පළමු ඉලක්කමට වම් පැත්තෙන් බින්දුවක් ලියූ විට සංඛ්‍යාවේ අගය කීය ද? ')+fmt(n),t('Append two zeros to the right of ','දකුණු කෙළවරට බිංදු දෙකක් එක් කරන්න — ')+fmt(n)][i]
  }
 }
 function selected(q,k){
@@ -165,7 +165,7 @@ function controls(q,k,i){
      (k===6?action(t('Greatest','විශාලතම'),"'input'",field==='input')+action(t('Smallest','කුඩාම'),"'extra'",field==='extra'):'')+
      '<div class="pvSlots">'+q.cards.map(v=>`<button draggable="true" ondragstart="pv.drag(${v})" onclick="pv.act(${v})" ${q[field].includes(v)?'disabled':''}>${v}</button>`).join('')+'</div>'
  }
- if(k===2)return q.bills.map((b,j)=>`<div class="pvBill"><b>${fmt(b)}</b>${action('−',-j-1)}<b>${q.cash[j]}</b>${action('+',j+1)}</div>`).join('')+'<p>'+t('Balance','ශේෂය')+' · '+fmt(selected(q,k)??0)+'</p>'
+ if(k===2)return q.bills.map((b,j)=>`<div class="pvBill"><b>${fmt(b)}</b>${action('−',-j-1)}<b>${q.cash[j]}</b>${action('+',j+1)}</div>`).join('')+'<p>'+t('Total so far','දැනට එකතුව')+' · '+fmt(selected(q,k)??0)+'</p>'
  if(k===5||k===7)return `<div class="pvCode">${q.input.padEnd(k===5?6:1,'_')}</div><div class="pvKeys">${range(10).map(j=>action(j,j)).join('')}${action('⌫',-1)}</div>`
  let before=''
  if(k===3){

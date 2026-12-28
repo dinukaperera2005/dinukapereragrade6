@@ -228,7 +228,7 @@ function questionText(q,m){
   if(!m)return t('Find ','සොයන්න — ')+fmt(q.answer)
   if(m===1)return q.options.includes(q.n)?t('Choose the number written in words. ','මේ සංඛ්‍යාව වචනවලින් ලියා ඇති පිළිතුර තෝරන්න. ')+fmt(q.n):
     t('Group the digits in threes from the right — ','දකුණේ සිට ඉලක්කම් තුන බැගින් වෙන් කරන්න — ')+q.n
-  if(m===2)return words(q.n)
+  if(m===2)return t('Choose the matching number in digits.','වචනවලින් දී ඇති සංඛ්‍යාව ඉලක්කම්වලින් නිවැරදිව දැක්වෙන පිළිතුර තෝරන්න.')+'<br>'+words(q.n)
   if(m===3){
     const s=fmt(q.n),i=s.length-1-q.power-Math.floor(q.power/3)
     return t('What value does the highlighted digit represent?','පාට කළ ඉලක්කමෙන් නිරූපිත අගය කීයද?')+
@@ -245,7 +245,7 @@ function grid(q,selected,start){
 }
 function play(r){
   const {index:i,m,answers:a}=r,q=r.questions[i]
-  const controls=m===0?'<p>'+t('Tap the first and last digits. Go right or down without crossing a dark square.','පළමු හා අවසාන ඉලක්කම් තෝරන්න. අඳුරු කොටු මඟහැර දකුණට හෝ පහළට යන්න.')+'</p>'+
+  const controls=m===0?'<p>'+t('Tap the first digit, then the last. Use one straight row to the right or one column down. Do not skip squares.','එකම පේළියක දකුණට හෝ එකම තීරුවක පහළට සොයන්න. කොටු මඟ නොහැර පළමු ඉලක්කමත් ඉන්පසු අවසාන ඉලක්කමත් ඔබන්න.')+'</p>'+
     grid(q,a[i],r.start)+'<b>'+t('Selection','තේරීම')+' · '+(a[i]===null?'…':fmt(a[i]))+'</b>':
     '<div class="choices">'+q.options.map((v,k)=>btn(showValue(v,m),'answer(game.round.questions['+i+'].options['+k+'])',v===a[i]?'chosen':'')).join('')+'</div>'
   return '<div class="panel case playing">'+playToolbar()+'<strong>'+titles()[m]+' · '+t('Attempt ','උත්සාහය ')+(game.history[m].length+1)+'</strong>'+

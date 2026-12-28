@@ -64,7 +64,7 @@ function question(game,i,seed){
  }
  function line(values,opts={}){Object.assign(q,{values},opts)}
  const more=t('Values increase to the right or upwards.','දකුණට හෝ ඉහළට යන විට අගය වැඩි වෙනවා.'),space=t('Equal gaps stand for equal changes in value.','සමාන පරතරවලදී අගය එකම ප්‍රමාණයකින් වෙනස් වෙනවා.')
- const order=up=>t('Tap in '+(up?'ascending':'descending')+' order.',(up?'ආරෝහණ':'අවරෝහණ')+' පිළිවෙළට තෝරන්න.')
+ const order=up=>t(up?'Choose from smallest to largest (ascending order).':'Choose from largest to smallest (descending order).',up?'කුඩාම අගයේ සිට විශාලම අගය දක්වා තෝරන්න (ආරෝහණ පිළිවෙළ).':'විශාලම අගයේ සිට කුඩාම අගය දක්වා තෝරන්න (අවරෝහණ පිළිවෙළ).')
  const unit=[1,2,5,10,50][j],a=rand(6)*unit,pos=1+rand(5),vals=seq(7,a,unit),target=vals[pos],y=rand(5)+1,x=j%2?-y:y
  const above=t('Above zero','බින්දුවට ඉහළින්'),below=t('Below zero','බින්දුවට පහළින්'),zero=t('At zero','බින්දුවේ')
  if(k===1){
@@ -98,7 +98,7 @@ function question(game,i,seed){
  if(j===2){q.unordered=true;return ask(t('Choose both days with equal quantities.','සමාන කිරි ප්‍රමාණ ලැබුණු දින දෙක තෝරන්න.'),days.filter((_,h)=>milk[h]===200),days,'200 L')}
  if(j===3)return ask(t('How many litres separate the highest and lowest amounts?','වැඩිම හා අඩුම කිරි ප්‍රමාණ අතර වෙනස ලීටර් කීය ද?'),250,null,'350 − 100 = 250 L')
  return ask(order(true)+' '+t('Use each different quantity only once.','එකම කිරි ප්‍රමාණය එක් වරක් පමණක් තෝරන්න.'),[100,150,200,250,300,350],milk,more)}
- if(k===9){line(vals,{hide:[1,2,4,5]});return ask(t('What is one gap worth?','එක් පරතරයක අගය කීය ද?'),unit,null,'('+vals[3]+' − '+a+') ÷ 3 = '+unit,t('Count gaps, not marks.','ලකුණු වෙනුවට පරතර ගණන් කරන්න.'))}
+ if(k===9){line(vals,{hide:[1,2,4,5]});return ask(t('How much does the number increase from one tick to the next on the right?','එක් පරතරයක අගය කීය ද?'),unit,null,'('+vals[3]+' − '+a+') ÷ 3 = '+unit,t('Count gaps, not marks.','ලකුණු වෙනුවට පරතර ගණන් කරන්න.'))}
  if(k===10){line(vals,{click:true,hide:modern?[1,2,3,4,5]:[pos,6-pos]});return ask(t('Stop the train at station ','දුම්රිය නැවැත්විය යුතු ස්ථානයේ අංකය ')+target,target,null,space)}
  if(k===12||k===13||k===14||k===15){
  const temp=[20,10,0,-5,-15][j],v=seq(9,-20,5)
@@ -118,7 +118,7 @@ function question(game,i,seed){
  line(v,{vertical:true,click:k>=19,marker:k>=19?null:n,water:k!==20})
  if(k===19)return ask(t('Dive to '+(-n)+' m below sea level.','මුහුදු මට්ටමට මීටර් '+(-n)+'ක් පහළට යන්න.'),n,null,n+' m. '+note)
  if(k===20)return ask(t('Go to floor ','සෝපානය ගෙන යා යුතු මහල ')+n,n,null,more)
- if(k===17){const h=50*(1+rand(3)),b=-50*(1+rand(4));q.ice=[h,b];q.marker=null;return ask(t('Enter the top and bottom readings in metres, in that order.','අයිස් කන්දේ මුදුන හා පතුල දැක්වෙන අගයන් පිළිවෙළින් මීටර්වලින් තෝරන්න.'),[h,b],[h,b,-h,-b,0],note,t('Start at sea level.','මුහුදු මට්ටමෙන් පටන් ගන්න.'))}
+ if(k===17){const h=50*(1+rand(3)),b=-50*(1+rand(4));q.ice=[h,b];q.marker=null;return ask(t('Choose the iceberg’s top reading first, then its bottom reading. Use metres relative to sea level.','අයිස් කන්දේ මුදුන හා පතුල දැක්වෙන අගයන් පිළිවෙළින් මීටර්වලින් තෝරන්න.'),[h,b],[h,b,-h,-b,0],note,t('Start at sea level.','මුහුදු මට්ටමෙන් පටන් ගන්න.'))}
  return ask(k===18?t('How many metres above (+) or below (−) normal is the water? Enter 0 for normal.','සාමාන්‍ය මට්ටමට සාපේක්ෂව ජල මට්ටම මීටර්වලින් ලියන්න. ඉහළ නම් ධන අගයක් ද පහළ නම් ඍණ අගයක් ද සමාන නම් 0 ද ලියන්න.'):t('What signed value in metres represents this point?','මේ ස්ථානය නිරූපණය කරන නිඛිලය මීටර්වලින් ලියන්න.'),n,null,n+' m. '+note)}
  if(k===21){const m=[-y,y,0,-y-5,y+5][j],l=t(['Negative integer','Zero','Positive integer'],['ඍණ නිඛිලයක්','බින්දුව','ධන නිඛිලයක්']);return ask(t('Classify ','වර්ග කරන්න. ')+m,l[Math.sign(m)+1],l,t('Zero is neither positive nor negative.','බින්දුව ධන හෝ ඍණ හෝ නොවන නිඛිලයකි.'))}
  if(k===22){const l=[-7,-y,0,y,8];q.train=true;return ask(order(j%2===0),j%2?l.reverse():l,l,more)}
@@ -295,6 +295,14 @@ function typed(field){
  if(!state.run||screen!=='play')return
  pick=[field.value.trim().replace(/−/g,'-')];remember(state.run);updateRail(state.run.index,flags(state.run))
 }
+function selectionGuide(q){
+ if(paired(q))return gapControls()
+ if(q.answers.length<2)return ''
+ let msg=t('Selected '+pick.length+' of '+q.answers.length+'. Tap a selected item again to remove it.','තෝරා ඇති ගණන '+pick.length+' / '+q.answers.length+'. තේරීමක් ඉවත් කිරීමට එය නැවත ඔබන්න.')
+ if(q.open)msg=t(['Choose the letter for zero.','Now choose the value at A.','Now choose the value at I.','Review A and I. Use Clear to start again.'],['බින්දුවට අදාළ අකුර තෝරන්න.','දැන් A හි අගය තෝරන්න.','දැන් I හි අගය තෝරන්න.','A හා I අගයන් බලන්න. නැවත ඇරඹීමට “මකන්න” ඔබන්න.'])[pick.length]
+ if(q.k===17&&pick.length<2)msg=pick.length?t('Next, choose the bottom reading.','දැන් පතුලේ අගය තෝරන්න.'):t('First, choose the top reading.','මුලින් මුදුනේ අගය තෝරන්න.')
+ return '<p class="gapHint" role="status">'+msg+'</p>'
+}
 function play(){
  const r=state.run
  if(r.lang!==si)restorePick(r)
@@ -309,7 +317,7 @@ function play(){
  else if(!q.click)controls='<input id="rrInput" type="text" maxlength="8" aria-label="'+t('Your answer','ඔබේ පිළිතුර')+'" value="'+esc(pick[0]||'')+'" oninput="railway.typed(this)" onkeydown="if(event.key===\'Enter\')railway.act(\'check\')">'+B('−','minus')
  }
  return '<div class="panel case playing">'+playToolbar()+'<strong>'+names()[r.k-1]+' · '+(r.practice?t('Practice','පුහුණුව'):t('Adventure','දුම්රිය චාරිකාව'))+'</strong>'+questionRail(i,flags(r),'railway.jump')+
- '<p>'+esc(q.info)+'</p><h3 class="playPrompt">'+esc(q.prompt)+'</h3><div class="railway">'+board(q)+'</div>'+(paired(q)?gapControls():'')+'<div class="'+(q.options?'choices':'rrControls')+'">'+controls+'</div><div class="rrAnswer">'+(!paired(q)&&(q.options||q.click||q.open)?pick.map(x=>'<b>'+(q.train?'🚃 ':'')+esc(describe(q,x))+'</b>').join(' '):'')+'</div>'+
+ '<p>'+esc(q.info)+'</p><h3 class="playPrompt">'+esc(q.prompt)+'</h3><div class="railway">'+board(q)+'</div>'+selectionGuide(q)+'<div class="'+(q.options?'choices':'rrControls')+'">'+controls+'</div><div class="rrAnswer">'+(!paired(q)&&(q.options||q.click||q.open)?pick.map((x,j)=>'<b>'+(q.open?['0 → ','A = ','I = '][j]:q.k===17?t(['Top ','Bottom '],['මුදුන ','පතුල '])[j]:'')+(q.train?'🚃 ':'')+esc(describe(q,x))+'</b>').join(' '):'')+'</div>'+
  B(t('Clear','මකන්න'),'clear')+(q.hint?B('💡 '+t('Hint','ඉඟිය'),'hint'):'')+'<p role="status" id="rrNote">'+(hint?esc(q.hint):'')+'</p><div class="playActions">'+(i?B('← '+t('Back','ආපසු'),'previous'):'')+B(r.editing||i+1===n?t('Review answers','පිළිතුරු නැවත බලන්න'):t('Next →','ඊළඟ →'),'check','go')+'</div></div>'
 }
 function report(events,teacher=false,single=false){
@@ -352,6 +360,7 @@ function choose(v){
  }
  pick[slot]=x;editingGap=-1
  }else if(current.answers.length===1)pick=[x]
+ else if(current.open&&pick.includes(x))pick=pick.slice(0,pick.indexOf(x))
  else if(pick.includes(x))pick=pick.filter(value=>value!==x)
  else if(pick.length<current.answers.length)pick.push(x)
 }
