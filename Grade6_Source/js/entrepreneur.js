@@ -847,7 +847,7 @@ function hub(p){
  const h=p?.history||[],done=h.filter(x=>x.length).length,active=round()&&!round().done
  return `<div class="leMap"><div><strong>${chapters()[chapter(Math.min(done,titles().length-1))]}</strong>
  <h2>${p?icons[p.icon]+' '+esc(p.land):t('Little Entrepreneur','පුංචි ව්‍යවසායකයා')}</h2>
- ${p?`<p>${esc(p.name)} · ${esc(p.business||p.land)} · ${done}/${titles().length}</p><b>${t('Business money · Rs. ','ව්‍යාපාරයේ මුදල් · රු. ')}${fmt(p.cash)}　🪙 ${p.coins}　⭐ ${p.xp} XP</b>`:''}
+ ${p?`<p>${esc(p.name)} · ${esc(p.business||p.land)} · ${done}/${titles().length}</p><b>${t('Business money · Rs. ','ව්‍යාපාරයේ මුදල් · රු. ')}${dpNumber(p.cash,'cash',fmt)}　🪙 ${dpNumber(p.coins,'coins')}　⭐ ${dpNumber(p.xp,'xp')} XP</b>`:''}
  </div><div class="leScene" aria-hidden="true"><svg viewBox="0 0 350 166" width="100%"><circle cx="281" cy="39" r="30" fill="#ffcb63"/><path fill="#75b693" d="M0 103Q100 0 198 72Q290 33 350 77V166H0Z"/><path fill="#b6d969" d="M0 114Q90 60 350 99V166H0Z"/><path fill="#f9e1a6" d="M108 90Q216 119 107 166H64Q205 116 108 90"/>
  <path fill="#fff2c6" d="M42 56H142V105H42Z"/><path fill="#b84328" d="M99 56H142V105H99Z"/><path fill="#f27545" d="M27 61L60 24H120L153 61Z"/><path fill="#ffeec5" d="M30 61L70 24L106 61Z"/><path fill="#184b50" d="M59 105V68H82V105M110 70H132V87H110Z"/>
  ${range(5).map(j=>`<g transform="translate(${192+29*j},${123+6*(j%2)})"><ellipse rx="13" ry="6" fill="#94502f"/><path fill="#167355" d="M0 0Q-20-10-11-17Q0-17 0 0Q0-19 12-18Q17-7 0 0"/>${j<done?'<circle cy="-20" r="9" fill="#ff922d"/><circle cy="-20" r="4" fill="#fff09a"/>':''}</g>`).join('')}</svg></div></div>

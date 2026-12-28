@@ -1,3 +1,78 @@
+// UI 10. Isometric scenery uses one scalable illustration per island half.
+const dpIsland=(()=>{
+ const list=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join('')
+ const group=(x,y,scale,body)=>'<g transform="translate('+x+' '+y+') scale('+scale+')">'+body+'</g>'
+ const path=(d,fill,extra='')=>'<path d="'+d+'" fill="'+fill+'" '+extra+'/>'
+ const oval=(x,y,r,h,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+h+'" fill="'+c+'"/>'
+ const rock=(x,y,s)=>group(x,y,s,'<path fill="#748891" d="M-13 0l5-10 11-4 11 8 1 8-16 5Z"/><path fill="#b8c3bb" d="M-13 0l5-10 11-4 6 6-7 9Z"/>')
+ const pine=(x,y,s)=>group(x,y,s,oval(5,0,15,6,'#30533342')+'<path stroke="#815136" stroke-width="5" d="M0 1v-15"/>'+list(3,i=>group(0,-i*10,1-i*.17,'<path fill="#13705c" d="M-16-11L0-41l16 30Q1 1-16-11"/><path fill="#4cb45a" d="M-16-11L0-41v35Z"/><path fill="#9bdb57" d="M-16-11L0-41l-7 29Z"/>')))
+ const tree=(x,y,s)=>group(x,y,s,oval(6,0,19,7,'#43603244')+'<path stroke="#815136" stroke-width="5" d="M0 1v-24"/>'+oval(0,-24,19,18,'#197254')+oval(-4,-29,16,16,'#57af41')+oval(-9,-35,9,7,'#addc4a'))
+ const villa=(roof,side)=>'<path fill="#ffefbd" d="M-38-16v-35l32-24 41 21v37L0 0Z"/><path fill="#d59966" d="M0 0v-39l35-15v37Z"/><path fill="'+side+'" d="M-48-49l24-34 49 19L2-29Z"/><path fill="'+roof+'" d="M-24-83l34-14 43 33-30 13Z"/><path fill="#93442b" d="M2-29l21-35 30 0-31 15Z"/><path fill="#fff2d2" d="M1-35l23-28 17 13Z"/><path fill="#28627a" d="M-29-16v-25l14 6v25M8-19v-13l9-4v13m6-3v-13l9-4v13"/><path fill="none" stroke="#ffdc93" stroke-width="3" d="M-48-49L2-29l21-35 30 0"/>'
+ const art=[
+ '<path fill="#3a7e9f" d="M-42-46h84v26a42 17 0 0 1-84 0Z"/>'+oval(0,-46,42,17,'#b3eafa')+'<path fill="#f6e7c5" d="M-38-46a38 40 0 0 1 76 0q-34 22-76 0"/><path fill="#447899" d="M-7-85l15 1 9 50-16 1Z"/><g transform="translate(9 -58) rotate(-32)"><rect width="51" height="19" rx="4" y="-10" fill="#19415b"/><rect width="16" height="25" x="35" y="-13" rx="4" fill="#ffba34"/>'+oval(51,0,6,12,'#5bdcec')+'</g><path fill="#173a55" d="M-9-3v-19q9-12 18 0v19"/>',
+ villa('#385870','#dc5839')+'<path stroke="#ffc853" stroke-width="4" d="M-55-10l43 19m-50-14 43 19m-50-14 43 19"/>'+tree(45,-25,.74),
+ '<path fill="#754332" d="M-66-20L6 12l64-28L-5-47Z"/><path fill="#ecad5f" d="M-66-25L6 7l64-28L-5-52Z"/><path stroke="#233447" stroke-width="3" d="M-63-16L7 15M-57-20l70 31"/><path fill="#ffc750" d="M-44-34v-27l77 26v32Z"/><path fill="#cf5831" d="M33-3v-33l19-10v28Z"/><path fill="#21556a" d="M-50-62l25-12 81 27-23 13Z"/>'+list(4,i=>group(-38+i*17,-52+i*6,1,'<path fill="#1e4559" d="M0 0l11 4v11L0 11Z"/>'+oval(5,26,6,7,'#253542'))),
+ villa('#f79538','#e86436')+'<path stroke="#835c32" stroke-width="5" d="M-49-21v-69h78M-48-88l15-12 30 10"/><path stroke="#dd9926" stroke-width="3" d="M-42-19v-67l-9 11 9 11-9 11 9 11-9 11M-63-86h94M16-86v20"/>',
+ '<path fill="#ffdf97" d="M-22-10v-70h44v70L0 0Z"/><path fill="#c48552" d="M0 0v-70l22-10v70Z"/><path fill="#234861" d="M-31-77L0-119l30 42L0-65Z"/><path fill="#2ba390" d="M-31-77L0-119v54Z"/>'+oval(-10,-53,10,12,'#fff')+'<path fill="none" stroke="#173d58" stroke-width="2.5" d="M-10-61v9l6 2"/><path fill="#5b4337" d="M-15-7v-23l10 4v23Z"/>',
+ '<path fill="#864332" d="M-45-11v-47h6v47M40-11v-47h6v47"/><path fill="#dea248" d="M-51-25H50v21H-51Z"/>'+list(9,i=>oval(-42+i*10,-27,7,7,['#eb4927','#87ce42','#ffab21'][i%3]))+list(7,i=>group(i*16-56,-49,1,path('M0 0l15-30h16L16 0v4q-8 12-16 0Z',i%2?'#ffefba':'#e9473f'))),
+ '<path fill="#b58046" d="M-47-10h94V0h-94Z"/>'+list(4,i=>group(i*24-36,-10,1,'<rect width="14" height="42" x="-7" y="-42" fill="#fff0c9"/><path stroke="#daae74" stroke-width="4" d="M6 0v-42M-10-2h20M-10-40h20"/>'))+'<path fill="#284566" d="M-53-50v-10L0-91l53 31v10Z"/><path fill="#efaf39" d="M-43-62L0-85l43 23Z"/>'+oval(0,-71,7,7,'#fff5b5'),
+ '<path fill="#dc502c" d="M-10-46Q-37-37-34 0L0-22 34 0Q36-39 10-46"/><path fill="#e9f6ff" d="M-15-13Q-32-75 0-112Q32-75 15-13Z"/><path fill="#adc6d9" d="M0-112Q32-75 15-13H2Q20-84 0-112"/><path fill="#ed5933" d="M-16-83Q-10-102 0-112Q12-99 16-83Z"/>'+oval(0,-59,13,13,'#22405c')+oval(-2,-61,8,8,'#60d7dc')+'<path fill="#ffc84b" d="M-9-12L0 9l9-21Z"/>'
+ ]
+ function shore(side){
+ const coast=side?'M30 155Q-3 87 97 70Q145 20 243 53Q370 10 413 89Q504 108 466 206Q515 274 452 311Q398 400 308 365Q203 409 138 359Q34 365 28 305Q-10 251 41 210Z':'M29 159Q4 93 100 80Q124 17 224 44Q335 12 412 70Q506 89 464 174Q514 253 459 297Q450 372 357 358Q254 415 171 362Q49 381 46 317Q-14 265 32 201Z'
+ const layer=(dy,color,edge,width)=>path(coast,color,'transform="translate(0 '+dy+')" stroke="'+edge+'" stroke-width="'+width+'"')
+ return '<svg class="islandLand" viewBox="0 0 500 425" aria-hidden="true">'+
+ layer(23,'#2488a8','#60e3dc',28)+layer(16,'#d08e48','#e3ffff',10)+layer(9,'#f3ca73','#f8db94',9)+layer(-4,'#498a48','#ffeaac',8)+layer(-14,'url(#hill'+side+')','#8bbe4b',3)+
+ '<defs><linearGradient id="hill'+side+'" x2=".36" y2="1"><stop stop-color="#d6ec80"/><stop offset="1" stop-color="#77c862"/></linearGradient></defs>'+
+ list(70,i=>oval(66+(i*71)%365,84+(i*37)%234,2+i%6,1+i%3,i%2?'#568f382e':'#fcffb452'))+
+ '<path d="M0 222Q70 228 110 176Q175 98 231 148T392 155Q449 196 368 258T199 283Q114 230 110 180M225 278Q306 212 500 222" fill="none" stroke="#cfac53" stroke-width="24"/><path d="M0 220Q70 226 110 174Q175 96 231 146T392 153Q449 194 368 256T199 281Q114 228 110 178M225 276Q306 210 500 220" fill="none" stroke="#ffe6a4" stroke-width="19"/>'+
+ list(4,i=>group(i%2?360:140,i>1?294:121,1,oval(5,6,75,26,'#34703948')+oval(0,0,71,25,'#95a75c')+oval(0,-5,71,24,'#f9dd98')+oval(0,-8,65,22,'#ffeeb8')))+
+ tree(48,148,.85)+tree(67,135,.58)+pine(212,100,1.15)+pine(236,93,.8)+pine(270,99,1.5)+rock(235,113,1.2)+tree(441,130,1)+pine(454,286,.8)+pine(65,281,1.05)+tree(231,325,.93)+tree(255,334,.7)+rock(280,335,1)+rock(98,367,1.2)+rock(120,375,.75)+pine(420,331,.74)+
+ '<path d="M16 64q8-8 15 0 5-10 14-8M420 36q9-6 14 2 7-6 14-2" fill="none" stroke="#166481" stroke-width="3" stroke-linecap="round"/>'+
+ group(side?12:488,220,1,'<path d="M-20 0H20" stroke="#693d25" stroke-width="25"/>'+list(5,i=>'<path stroke="#e7a45d" stroke-width="6" d="M'+(i*8-16)+'-15v26"/>'))+'</svg>'
+ }
+ function scene(slots,plant,built,buddy){
+  const labels=t(['Lab','Farm','Station','Studio','Clock','Market','Museum','Spaceport'],['විද්‍යාගාරය','ගොවිපොළ','දුම්රියපොළ','නිර්මාණ ශාලාව','ඔරලෝසුව','වෙළෙඳපොළ','කෞතුකාගාරය','අභ්‍යවකාශය'])
+  return '<div class="archipelago">'+list(2,j=>'<div class="islandHalf">'+shore(j)+slots.slice(j*4,j*4+4).map(({id,n,total,name},i)=>
+   '<button type="button" class="sitePlot '+(n?'built':'')+'" style="left:'+(i%2?72:28)+'%;top:'+(i>1?69:28)+'%" onclick="go('+id+')" title="'+name+'" aria-label="'+name+' · '+n+'/'+total+'"><svg viewBox="-75 -125 150 147" aria-hidden="true">'+oval(12,-7,45,12,'#61472042')+art[j*4+i]+'</svg><span>'+labels[j*4+i]+' <b>'+n+'/'+total+'</b></span></button>').join('')+
+   (j?'':'<span class="mapBuddy" aria-hidden="true">'+buddy+'</span>')+
+   list(1+Math.floor(built/3),i=>'<span class="mapPlant" aria-hidden="true" style="left:'+[[84,17,55],[17,84,49]][j][i]+'%;top:'+ [46,45,88][i]+'%">'+plant+'</span>')+'</div>')+'</div>'
+ }
+ return scene
+})()
+
+// Count Up style easing, limited to display values.
+function dpNumber(n,key='',format=String){
+ const value=format(n)
+ if(!Number.isFinite(n)||matchMedia('(prefers-reduced-motion: reduce)').matches)return value
+ return '<span class="dpCounter" data-key="'+key+'" data-end="'+n+'" role="img" aria-label="'+value+'"><span aria-hidden="true" class="endNumber">'+value+'</span><span aria-hidden="true" class="rolling">'+value+'</span></span>'
+}
+;(()=>{
+ const last=new Map()
+ function roll(el){
+  if(el.dataset.started)return
+  el.dataset.started='1'
+  const {key,end}=el.dataset,to=Number(end),from=last.get(key)??0
+  if(key)last.set(key,to)
+  if(from===to)return
+  const out=el.lastElementChild,final=out.textContent,start=performance.now()
+  function tick(now){
+   if(!el.isConnected)return
+   const p=Math.min(1,Math.max(0,(now-start)/650))
+   const n=Math.round(from+(to-from)*(1-(1-p)**3))
+   out.textContent=p===1?final:key==='cash'?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '):String(n)
+   if(p<1)requestAnimationFrame(tick)
+  }
+  tick(start)
+ }
+ new MutationObserver(records=>{
+  for(const record of records)for(const node of record.addedNodes){
+   if(node.nodeType!==1)continue
+   if(node.matches('.dpCounter'))roll(node)
+   node.querySelectorAll('.dpCounter').forEach(roll)
+  }
+ }).observe(document.body,{childList:true,subtree:true})
+})()
 let si = school.me?.medium==='si', page = 0
 const $ = selector => document.querySelector(selector)
 const t = (en, sinhala) => si ? sinhala : en
@@ -101,7 +176,7 @@ function coursePage(){
  return `<button class="pickCard coursePick tone${i}" onclick="go(${id})">
  <span class="cover">${moduleIllustration(i,id)}<b class="pickIndex">0${i+1}</b></span>
  <span class="pickBody"><b class="pickName">${title}</b>
- ${size?`<span class="courseCount">${done} / ${size} ${t('games','ක්‍රීඩා')} <b>${pct}%</b></span><span class="track"><i style="width:${pct}%"></i></span>`:`<span class="state ${id>=22?'fresh':'soon'}">${id>=22?'🎮 '+fieldTrips.practice():t('Coming soon','ළඟදීම')}</span>`}
+ ${size?`<span class="courseCount">${done} / ${size} ${t('games','ක්‍රීඩා')} <b>${dpNumber(pct)}%</b></span><span class="track"><i style="width:${pct}%"></i></span>`:`<span class="state ${id>=22?'fresh':'soon'}">${id>=22?'🎮 '+fieldTrips.practice():t('Coming soon','ළඟදීම')}</span>`}
  <span class="pickFoot"><span>${tree[id][1]?.length?tree[id][1].length+' '+(page===1?t('modules','මොඩියුල'):t('topics','පාඩම්')):''}</span><b>${t('Open','විවෘත කරන්න')} →</b></span></span></button>`
  }).join('')}</div>`
 }
@@ -278,7 +353,7 @@ function journeyAction(){
 function termStats(){
  const [done,count]=Object.values(availableGames()).reduce(([d,c],[a,b])=>[d+a,c+b],[0,0])
  const pct=Math.round(100*done/count)
- return `<span class="termStats"><span><b>★ ${done}/${count}</b> ${t('games','ක්‍රීඩා')} <b>${pct}%</b></span><progress aria-label="${t('First term progress','පළමු වාරයේ ප්‍රගතිය')}" max="${count}" value="${done}"></progress></span>`
+ return `<span class="termStats"><span><b>★ ${done}/${count}</b> ${t('games','ක්‍රීඩා')} <b>${dpNumber(pct)}%</b></span><progress aria-label="${t('First term progress','පළමු වාරයේ ප්‍රගතිය')}" max="${count}" value="${done}"></progress></span>`
 }
 function refreshJourney(){
  if(page!==0)return
@@ -687,7 +762,7 @@ const fieldTrips=(()=>{
  const id=page, [icon,en,sl,land,goal,aim]=trips[id-25],s=states[id]??=fresh(),deck=deckFor(id,s),total=deck.length,i=s.rescue?0:s.index,q=deck[i]
  const pct=Math.max(0,(i+Number(s.locked))/total),done=i===total
  const action=(title,op,disabled=false)=>`<button onclick="fieldTrips.act('${op}')" ${disabled?'disabled':''}>${title}</button>`
- const head=`<div class="ftSky" style="--sky:${['#bee7ff','#ffdb9d','#98ece0','#ffe89c','#9edff6','#c9bdff'][id-25]}"><small>${practice()} · ${i<0?total+' '+t('missions','මෙහෙයුම්'):Math.min(i+1,total)+' / '+total+'　⭐ '+s.stars}</small><h2>${t(en,sl)}</h2><button type="button" class="focusToggle" onclick="togglePlayFocus()">${t('⛶ Focus mode','⛶ අවධානය යොමු කරමු')}</button><div class="ftRoad" aria-hidden="true">${[...land].filter(x=>x!=='️').map((x,j)=>`<span class="${pct>=(j+1)/4?'built':''}" style="left:${18+j*21}%">${x}</span>`).join('')}<b style="left:${5+pct*90}%">${icon}</b></div><progress max="1" value="${pct}"></progress></div>`
+ const head=`<div class="ftSky" style="--sky:${['#bee7ff','#ffdb9d','#98ece0','#ffe89c','#9edff6','#c9bdff'][id-25]}"><small>${practice()} · ${i<0?total+' '+t('missions','මෙහෙයුම්'):Math.min(i+1,total)+' / '+total+'　⭐ '+dpNumber(s.stars,'trip'+id)}</small><h2>${t(en,sl)}</h2><button type="button" class="focusToggle" onclick="togglePlayFocus()">${t('⛶ Focus mode','⛶ අවධානය යොමු කරමු')}</button><div class="ftRoad" aria-hidden="true">${[...land].filter(x=>x!=='️').map((x,j)=>`<span class="${pct>=(j+1)/4?'built':''}" style="left:${18+j*21}%">${x}</span>`).join('')}<b style="left:${5+pct*90}%">${icon}</b></div><progress max="1" value="${pct}"></progress></div>`
  let body=''
  if(!q){
  body=`<h3>${done?'🏆 '+t('Journey complete!','ගමන අවසන්!')+' '+s.stars+' / '+total+' ⭐':t(goal,aim)}</h3><p>${t('Play at your own pace. Round stars reset on reload. Island rewards stay on this device. Practice does not affect your report.','ඔබට පහසු වේගයෙන් ක්‍රීඩා කරන්න. පිටුව නැවත පූරණය කළ විට වටයේ තරු මැකේ. දූපතේ ත්‍යාග මේ උපාංගයේ රැඳේ. ඒවා ප්‍රගති වාර්තාවට එක් නොවේ.')}</p><div class="ftActions">${action(done?t('Play again','නැවත ක්‍රීඩා කරමු'):t('Start','අරඹමු')+' →','start')}${done?btn(t('Back to module','මොඩියුලයට යමු'),'go('+coursePath().at(-2)+')'):''}</div>`
@@ -808,18 +883,11 @@ const island=(()=>{
  #isle button:focus-visible{outline:3px solid #e89920;outline-offset:2px}
  #isle .ibody{padding:clamp(12px,3vw,24px)}
  #isle h2,#isle h3,#isle p{margin:6px 0 12px;line-height:1.55;text-align:left}
- #isle .imap{position:relative;border-radius:20px;overflow:hidden;isolation:isolate;background:linear-gradient(#acf0ff,#65cfdf);min-height:248px}
- #isle .imap svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
- #isle .ilots{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;padding:30px 6%}
- #isle .ilots button{display:grid;justify-items:center;background:none;border:none;font-size:clamp(25px,4vw,43px);padding:0;min-width:0}
- #isle .ilots small{font-size:12px;color:#163a37;background:#ffffffe6;padding:1px 6px;border-radius:10px}
- #isle .ilots .empty{filter:grayscale(1);opacity:.64}
  #isle .iline{border-bottom:1px solid #91afa755;padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
  #isle .inote{background:#fff0cb;color:#56370b;border-radius:12px;padding:14px;overflow-wrap:anywhere}
  #isle .ipicks button{font-size:22px;min-width:45px}
  #isle summary{cursor:pointer;padding:10px 0}
  #isle .iforest{padding:16px;border-radius:20px;background:linear-gradient(#c2edff 65%,#b2dd95 65%);font-size:clamp(22px,4vw,38px);text-align:center}
- @media(prefers-reduced-motion:no-preference){#isle .ilots button:hover span{transform:translateY(-6px)}#isle .ilots span{transition:transform .2s}}
  </style>`
  function button(label,action,extra=''){return `<button type="button" onclick="${action}" ${extra}>${label}</button>`}
  function map(){
@@ -832,18 +900,25 @@ const island=(()=>{
  const built=slots.filter(s=>s.n).length,due=Object.values(data.review).filter(r=>r.day<=challengeDay()).length
  const tabs=[t('🏝️ My island','🏝️ මගේ දූපත'),t('🧩 Rescue','🧩 නැවත පුහුණුව')+(due?' · '+due:''),t('🎓 Little Teacher','🎓 පුංචි ගුරුතුමා'),t('🏅 Badges','🏅 පදක්කම්')]
  const menu=tabs.map((x,j)=>button(x,'island.choose('+j+')','aria-pressed="'+(tab===j)+'"')).join('')
- const picks=(list,k)=>list.map((v,j)=>button(v,"island.pick('"+k+"',"+j+")",'aria-pressed="'+(data[k]===j)+'"')).join('')
+ const labels={buddy:t(['Elephant','Parrot','Turtle','Panda','Fox','Robot','No friend'],['අලියා','ගිරවා','කැස්බෑවා','පැන්ඩා','නරියා','රොබෝ','මිතුරකු නැත']),plant:t(['Palm','Pink blossom','Cactus'],['පොල් පැළය','රෝස පාට මල','පතොක් පැළය'])}
+ function picker(list,k){
+ const picks=list.map((v,j)=>button(v,"island.pick('"+k+"',"+j+")",'data-choice="'+k+j+'" aria-label="'+labels[k][j]+'" title="'+labels[k][j]+'" aria-pressed="'+(data[k]===j)+'"')).join('')
+ return '<div class="ipicks">'+picks+'</div><span class="selectionText">'+t('Your choice · ','ඔබේ තේරීම · ')+labels[k][data[k]]+'</span>'
+ }
  const c=school.me?.community
  const forest=Number.isFinite(c?.trees)&&c.trees>=0?`<h3>${t('Our class forest','අපේ පන්තියේ වනය')} · ${c.trees} 🌱</h3><div class="iforest">${'🌳'.repeat(Math.min(8,Math.floor(c.trees/5)))||'🌱'}${c.trees>=20?'🌷':''}${c.trees>=50?'🌲':''}${c.trees>=100?'🦋':''}${c.trees>=200?'🏞️':''}</div><p>${t('Each distinct report activity completed by a classmate adds a seedling.','පන්තියේ එක් එක් සිසුවා වාර්තාවට අදාළ ක්‍රියාකාරකමක් මුල් වරට අවසන් කළ විට පැළයක් එකතු වේ.')} 20 🌷 · 50 🌲 · 100 🦋 · 200 🏞️</p>`:''
  let body=''
- if(tab===0)body=`<h3>${buddy()} ${t('Your island','ඔබේ දූපත')} · ${built}/8</h3><p>${t('Tap a plot to play. Finish a report activity or solve a practice mission to bring its building to life.','ක්‍රීඩා කිරීමට බිම් කොටසක් තෝරන්න. වාර්තාවට අදාළ ක්‍රියාකාරකමක් අවසන් කර හෝ පුහුණු ගැටලුවක් විසඳා එහි ගොඩනැඟිල්ලට වර්ණ එක් කරන්න.')}</p>
- <div class="imap"><svg viewBox="0 0 640 260" preserveAspectRatio="none" aria-hidden="true">
- <path d="M12 112Q22 3 209 13T408 10Q620 5 625 120T496 246Q282 259 120 241T12 112" fill="#298da0"/>
- <path d="M20 112Q25 2 209 16T408 14Q610 2 618 118T492 234Q282 245 120 228T20 112" stroke="#ffe1a0" stroke-width="14" fill="#acd978"/>
- <path d="M61 76Q162 128 320 84T574 81Q624 162 490 181T91 176" fill="none" stroke="#fff2bc" stroke-width="15" stroke-linecap="round"/></svg>
- <div class="ilots">${slots.map(({id,n,total,icon,name})=>button('<span class="'+(n?'':'empty')+'">'+icon+'</span><small>'+n+'/'+total+'</small>','go('+id+')','aria-label="'+name+' '+n+'/'+total+'" title="'+name+'"')).join('')}</div>
- <div style="position:absolute;bottom:2px;left:42%;font-size:24px">${(plants[data.plant]||'🌴').repeat(1+Math.floor(built/3))}</div></div>
- <details id="custom"><summary>${t('Choose a companion and plants','මිතුරකු හා පැළ තෝරන්න')}</summary><div class="ipicks">${picks(buddies,'buddy')}</div><hr><div class="ipicks">${picks(plants,'plant')}</div></details>${forest}`
+ if(tab===0)body=`<h3>${t('Your island','ඔබේ දූපත')} · ${built}/8</h3>
+ <p>${t('Choose a building to play. Finish one activity there to see it in colour. The numbers show how many you have finished. For example, 2/5 means you have finished 2 of the 5 activities.','ක්‍රීඩා කිරීමට ගොඩනැඟිල්ලක් තෝරන්න. එහි එක් ක්‍රියාකාරකමක් අවසන් කළ විට ගොඩනැඟිල්ල වර්ණවත් වෙනවා. ගොඩනැඟිල්ල යට 2/5 ලෙස දැක්වෙන්නේ ඔබ ක්‍රියාකාරකම් 5න් 2ක් අවසන් කර ඇති බවයි.')}</p>
+ ${dpIsland(slots,plants[data.plant]||'🌴',built,buddy())}
+ <details id="custom" open><summary>${t('Decorate your island','ඔබේ දූපත සරසමු')}</summary>
+ <div class="customGrid"><div><h3>${t('1. Choose a friend','1. ඔබේ මිතුරා තෝරන්න')}</h3>
+ <p>${t('Your friend appears on the map and beside messages about your answers in the six practice adventures. Choose – to hide your friend.','ඔබ තෝරන මිතුරා සිතියමේ පෙනෙනවා. පුහුණු චාරිකා හයේදී ඔබේ පිළිතුර ගැන ලැබෙන පණිවිඩය ළඟත් මිතුරා පෙනෙනවා. මිතුරා ඉවත් කිරීමට – ලකුණ තෝරන්න.')}</p>
+ ${picker(buddies,'buddy')}</div>
+ <div><h3>${t('2. Choose a plant','2. පැළ වර්ගයක් තෝරන්න')}</h3>
+ <p>${t('Watch both islands change as soon as you choose. When 3 buildings are in colour, each island gets another plant. At 6, each gets one more.','ඔබ තෝරන පැළය ඒ මොහොතේම දූපත් දෙකේම පෙනෙනවා. ගොඩනැඟිලි 3ක් වර්ණවත් වූ විට එක් එක් දූපතට තවත් පැළයක් ලැබෙනවා. ගොඩනැඟිලි 6ක් වර්ණවත් වූ විට නැවතත් පැළය බැගින් ලැබෙනවා.')}</p>
+ ${picker(plants,'plant')}</div></div>
+ <small>${t('These choices are optional. Change them any time. They do not affect your marks.','මේවා තෝරා ගැනීම අනිවාර්ය නැහැ. ඕනෑම වෙලාවක වෙනස් කරන්න පුළුවන්. ඒ නිසා ඔබේ ලකුණු වෙනස් වෙන්නේ නැහැ.')}</small></details>${forest}`
  if(tab===1){
  const entries=Object.entries(data.review).sort((a,b)=>a[1].day-b[1].day)
  body='<h3>'+t('Mistake Rescue Centre','වරදුණු තැන් හදාගමු')+'</h3><p>'+t('Try a similar mission now or come back when it is due. Reviews are spaced 1, 3, 7 and 14 days apart.','දැන්ම හෝ නියමිත දින නැවත පුහුණු වන්න. පුහුණු වාර අතර පරතරය දින 1, 3, 7 හා 14 යි.')+'</p>'
@@ -870,7 +945,7 @@ const island=(()=>{
  function paint(){const el=$('#isle');if(el)el.outerHTML=map()}
  function choose(j){tab=j;paint();$('#isle .imenu button[aria-pressed=true]')?.focus({preventScroll:true})}
  function explain(j){if(j===3)task=null;else if(j===task.slot){task.step=2;data.teaching=true;save()}else task.step=1;paint()}
- function pick(k,j){data[k]=j;save();paint();$('#custom').open=true}
+ function pick(k,j){data[k]=j;save();paint();$('#custom').open=true;$('#custom [data-choice="'+k+j+'"]')?.focus({preventScroll:true})}
  return {map,mark,buddy,choose,pick,explain}
 })()
 
