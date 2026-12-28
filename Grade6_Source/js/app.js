@@ -938,9 +938,9 @@ const island=(()=>{
  }
  const {n,guess,right,slot,step}=task
  const labels=[t('Use the units digit','එකස්ථානයේ ඉලක්කම බලමු'),t('Always round up','හැම විටම ඉහළ අගයට වටයමු')]
- labels.splice(slot,0,t('Use the tens digit','දසස්ථානයේ ඉලක්කම බලමු'))
+ labels.splice(slot,0,t('Use the tens digit','දහයස්ථානයේ ඉලක්කම බලමු'))
  return '<h3>'+t('Help Kavindu round to the nearest 100','ආසන්න 100ට වටයන්න කවිඳුට උදවු කරමු')+'</h3><p>👦 '+t('I used the units digit.','මම බැලුවේ එකස්ථානයේ ඉලක්කම.')+' '+n+' ≈ '+guess+'</p>'+
- (step===2?'<p>⭐ '+t('The tens digit is ','දසස්ථානයේ ඉලක්කම ')+String(n)[1]+'. '+n+' ≈ '+right+'</p>'+button(t('Another example','තවත් උදාහරණයක්'),'island.explain(3)'):t('What advice would you give?','ඔබ දෙන උපදෙස කුමක් ද?')+'<div class="imenu">'+labels.map((x,j)=>button(x,'island.explain('+j+')')).join('')+'</div>'+(step?t('Which digit is just to the right of hundreds?','සියස්ථානයට දකුණු පසින් ඊළඟට ඇත්තේ කුමන ස්ථානය ද?'):''))+'<br>'
+ (step===2?'<p>⭐ '+t('The tens digit is ','දහයස්ථානයේ ඉලක්කම ')+String(n)[1]+'. '+n+' ≈ '+right+'</p>'+button(t('Another example','තවත් උදාහරණයක්'),'island.explain(3)'):t('What advice would you give?','ඔබ දෙන උපදෙස කුමක් ද?')+'<div class="imenu">'+labels.map((x,j)=>button(x,'island.explain('+j+')')).join('')+'</div>'+(step?t('Which digit is just to the right of hundreds?','සියස්ථානයට දකුණු පසින් ඊළඟට ඇත්තේ කුමන ස්ථානය ද?'):''))+'<br>'
  }
  function paint(){const el=$('#isle');if(el)el.outerHTML=map()}
  function choose(j){tab=j;paint();$('#isle .imenu button[aria-pressed=true]')?.focus({preventScroll:true})}
