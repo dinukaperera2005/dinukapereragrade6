@@ -66,3 +66,26 @@
 .railway .rrSlider input{width:min(100%,310px);padding:0;accent-color:var(--train)}
 .railway .rrFeedback strong{display:block;margin:.5em;font-size:1.3em}
 .railway .rrReview .rrAxis{font-family:system-ui}
+
+main #rr.railway{display:block;min-width:0;max-width:100%;padding:clamp(12px,2.5vw,28px);text-align:left}
+#rr .rrRoute{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#rr .rrRoute button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;white-space:normal;text-align:left;min-width:0;line-height:1.5}
+#rr .rrGame{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
+#rr .rrTitle{overflow:hidden}
+#rr .rrTools,#rr .rrGame,#rr .rrPlay{max-width:100%;min-width:0}
+#rr .rrPlay h2{font-size:clamp(18px,2.3vw,25px);text-align:center}
+#rr .rrSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin:16px 0}
+#rr .rrSummary button{text-align:left;white-space:normal}
+.railway .rrGauge{display:block;width:min(230px,90%);margin:auto;text-anchor:middle;fill:currentColor;font:bold 16px system-ui}
+.railway .rrAxis:not(.vert){width:100%;min-width:max-content}
+.railway .rrAxis:not(.vert) .rrTick{flex:1 0 50px;min-width:50px}
+.railway .rrAxis.vert .rrTick{flex:none;height:44px}
+.railway .rrTick em{font-style:normal}
+.railway .rrScroll{max-width:100%;overflow-x:auto}
+.railway .rrChoices button,.railway .rrTools button{white-space:normal}
+.railway .rrRoute small{display:block}
+.railway .rrPlay>button{margin:4px}
+[data-theme=dark] #rr .rrRoute button:not(.strong),[data-theme=dark] #rr button:not(.strong){background:#204758;color:#fff}
+[data-theme=dark] #rr .rrScroll button{background:transparent;color:#12384b}
+@media(max-width:950px){#rr .rrRoute{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:610px){#rr .rrRoute{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#rr .rrGame{grid-template-columns:repeat(2,minmax(0,1fr))}#rr .rrGame b{grid-column:1/-1}#rr .rrGame button{white-space:normal}#rr .rrTitle h1{font-size:23px}#rr .rrRoute button{font-size:15px}#rr .rrTools progress{max-width:100%}}

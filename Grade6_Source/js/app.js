@@ -766,8 +766,12 @@ const fieldTrips=(()=>{
  const action=(title,op,disabled=false)=>`<button onclick="fieldTrips.act('${op}')" ${disabled?'disabled':''}>${title}</button>`
  const head=`<div class="ftSky" style="--sky:${['#bee7ff','#ffdb9d','#98ece0','#ffe89c','#9edff6','#c9bdff'][id-25]}"><small>${practice()} · ${i<0?total+' '+t('missions','මෙහෙයුම්'):Math.min(i+1,total)+' / '+total+'　⭐ '+dpNumber(s.stars,'trip'+id)}</small><h2>${t(en,sl)}</h2><button type="button" class="focusToggle" onclick="togglePlayFocus()">${t('⛶ Focus mode','⛶ අවධානය යොමු කරමු')}</button><div class="ftRoad" aria-hidden="true">${[...land].filter(x=>x!=='️').map((x,j)=>`<span class="${pct>=(j+1)/4?'built':''}" style="left:${18+j*21}%">${x}</span>`).join('')}<b style="left:${5+pct*90}%">${icon}</b></div><progress max="1" value="${pct}"></progress></div>`
  let body=''
- if(!q){
+ if(s.summary){
+ body='<h3 tabindex="-1">'+t('Review your answers','ඔබේ පිළිතුරු නැවත බලන්න')+'</h3><div class="ftGrid">'+deck.map((v,n)=>action((n+1)+'. '+s.responses[n].map(x=>safe(v.list[x])).join(' · '),'edit'+n)).join('')+'</div><div class="ftActions">'+action(t('Submit all answers','සියලු පිළිතුරු යවන්න'),'submit')+'</div>'
+ }else if(!q){
  body=`<h3>${done?'🏆 '+t('Journey complete!','ගමන අවසන්!')+' '+s.stars+' / '+total+' ⭐':t(goal,aim)}</h3><p>${t('Play at your own pace. Round stars reset on reload. Island rewards stay on this device. Practice does not affect your report.','ඔබට පහසු වේගයෙන් ක්‍රීඩා කරන්න. පිටුව නැවත පූරණය කළ විට වටයේ තරු මැකේ. දූපතේ ත්‍යාග මේ උපාංගයේ රැඳේ. ඒවා ප්‍රගති වාර්තාවට එක් නොවේ.')}</p><div class="ftActions">${action(done?t('Play again','නැවත ක්‍රීඩා කරමු'):t('Start','අරඹමු')+' →','start')}${done?btn(t('Back to module','මොඩියුලයට යමු'),'go('+coursePath().at(-2)+')'):''}</div>`
+ if(done&&s.results&&!s.bonus&&s.results.slice(-3).every(Boolean))body+=action(t('Bonus mission','අමතර මෙහෙයුම'),'extra')
+ if(done&&s.results)body+=deck.map((v,j)=>'<div class="ftReview '+(s.results[j]?'':'again')+'"><b>'+(s.results[j]?'✓ ':'○ ')+(j+1)+'. '+v.q+'</b><br>'+t('Your answer','ඔබේ පිළිතුර')+' · '+s.responses[j].map(x=>safe(v.list[x])).join(' · ')+'<br>'+t('Correct answer','නිවැරදි පිළිතුර')+' · '+v.answer.map(safe).join(' · ')+'<br>'+v.why+'</div>').join('')
  }else{
  const dial=q.mode==='dial',pos=s.chosen[0]??(id===26?1:0)
  const chosen=s.chosen.map(j=>q.list[j]),order=q.mode==='order',rail=q.mode==='rail'
@@ -782,7 +786,7 @@ const fieldTrips=(()=>{
  ${order&&!s.locked?`<strong aria-live="polite">${show(chosen)||'…'}</strong>`:''}
  ${s.locked?`<div role="status" tabindex="-1" class="ftReview ${s.correct?'':'again'}"><strong>${island.buddy()} ${s.correct?(s.tries>1?t('⭐ You found and fixed it!','⭐ ඔබ වරද හඳුනාගෙන නිවැරදි කළා!'):t('⭐ Correct!','⭐ නිවැරදියි!')):t('Let’s check together','අපි එකට බලමු')}</strong><br>${!s.correct?t('You chose ','ඔබ තේරුවේ ')+show(chosen)+'<br>':''}${t('Answer','පිළිතුර')} · <b>${show(q.answer)}</b><br>${q.why}</div>`:''}
  ${!s.locked&&chosen.length&&(order||q.mode==='multi')?`<div class="ftLoot" aria-hidden="true">${chosen.map((v,n)=>'<span>'+({25:'🚃',27:'🎫',29:i===0?'🗝️':i===1?'🪨':'🪙',30:'🌟'}[id]||'⭐')+'</span>').join('')}</div>`:''}
- <div class="ftActions">${s.rescue?action(t('Return to island','දූපතට යමු'),'island'):''}${s.locked?s.rescue?'':action((i+1===total&&!s.bonus&&s.streak>=3?t('Bonus','අමතර අභියෝගය'):i+1===total?t('See results','ප්‍රතිඵල බලමු'):t('Next','ඊළඟට'))+' →','next'):(order||q.mode==='multi'?action(t('Clear','මකන්න'),'clear',!chosen.length):'')+action(t('Check','පරීක්ෂා කරන්න'),'check',!chosen.length||order&&chosen.length!==q.answer.length)}</div>`
+ <div class="ftActions">${s.rescue?action(t('Return to island','දූපතට යමු'),'island'):''}${s.locked?s.rescue?'':action((i+1===total&&!s.bonus&&s.streak>=3?t('Bonus','අමතර අභියෝගය'):i+1===total?t('See results','ප්‍රතිඵල බලමු'):t('Next','ඊළඟට'))+' →','next'):(order||q.mode==='multi'?action(t('Clear','මකන්න'),'clear',!chosen.length):'')+action(s.rescue||s.bonus?t('Submit','යවන්න'):s.editing||i===total-1?t('Review answers','පිළිතුරු නැවත බලන්න'):t('Next →','ඊළඟ →'),'check',!chosen.length||order&&chosen.length!==q.answer.length)}</div>`
  }
  return style+'<div class="ft">'+head+'<div class="ftBody">'+body+'</div></div>'
  }
@@ -795,7 +799,23 @@ const fieldTrips=(()=>{
  if(s.rescue){states[page]=paused[page];delete paused[page]}
  go(32);return
  }
- if(op==='start'){if(s.index!==-1&&q)return;Object.assign(s,fresh(),{index:0})}
+ if(op==='start'){if(s.index!==-1&&q)return;Object.assign(s,fresh(),{index:0,responses:[],summary:false,editing:false,results:null,bonus:false})}
+ else if(op==='extra'&&s.results&&!s.bonus){s.bonus=true;s.chosen=[]}
+ else if(s.summary&&/^edit[0-9]+$/.test(op)){
+ s.index=Number(op.slice(4));s.chosen=s.responses[s.index].slice();s.summary=false;s.editing=true
+ }
+ else if(s.summary&&op==='submit'){
+ s.summary=false;s.stars=0
+ s.results=deck.map((item,n)=>{
+ const values=s.responses[n].map(j=>item.list[j])
+ const ok=values.length===item.answer.length&&values.every((v,i)=>item.mode==='order'?v===item.answer[i]:item.answer.includes(v))
+ if(ok)s.stars++
+ island.mark(page,n,ok,false)
+ return ok
+ })
+ s.index=deck.length
+ if(s.stars)window.dispatchEvent(new Event('trail-win'))
+ }
  else if(!q)return
  else if(op==='next'&&s.locked){
  if(s.rescue)return
@@ -806,13 +826,20 @@ const fieldTrips=(()=>{
  else if(op==='clear')s.chosen=[]
  else if(op==='check'&&s.chosen.length){
  if(q.mode==='order'&&s.chosen.length!==q.answer.length)return
+ if(s.bonus){s.responses.push(s.chosen.slice());const ok=q.answer.includes(q.list[s.chosen[0]]);s.results.push(ok);if(ok)s.stars++;s.index++}
+ else if(!s.rescue){
+ s.responses[s.index]=s.chosen.slice()
+ if(s.editing||s.index===deck.length-1){s.summary=true;s.editing=false}
+ else{s.index++;s.chosen=[]}
+ }else{
  const values=s.chosen.map(j=>q.list[j])
  s.correct=values.length===q.answer.length&&values.every((v,i)=>q.mode==='order'?v===q.answer[i]:q.answer.includes(v))
  s.tries++
- s.locked=s.correct||s.tries>=2
- if(!s.bonus||s.index<deck.length-1)island.mark(page,s.index,s.correct,s.tries>1)
+ s.locked=true
+ if(!s.bonus||s.index<deck.length-1)island.mark(page,s.index,s.correct,true)
  if(s.correct){window.dispatchEvent(new Event("trail-win"));s.stars++;s.streak=s.tries===1?s.streak+1:0}
  else{s.streak=0;if(!s.locked)s.chosen=[]}
+ }
  }else if(Number.isInteger(op)&&q.list[op]!==undefined){
  if(['multi','order'].includes(q.mode)){
  if(s.chosen.includes(op))s.chosen=s.chosen.filter(x=>x!==op)
