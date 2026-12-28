@@ -14,13 +14,24 @@ function paint(){
  root.lang=sinhala?'si':'en'
  const label=k=>copy[k][+sinhala]
  document.querySelectorAll('#entry [data-copy]').forEach(e=>e.textContent=label(e.dataset.copy))
+ $id('introLang').textContent=sinhala?'English':'සිංහල'
+ $id('introBack').textContent=sinhala?'← මුල් පිටුව':'← Home'
  $id('gateLang').textContent=sinhala?'English':'සිංහල'
  $id('gateStatus').dataset.loading=state==='checking'?'yes':'no'
  $id('gateStatus').textContent=state?label(state):''
  $id('gateRetry').hidden=state!=='offline'
  $id('gateGo').disabled=busy
 }
-$id('gateLang').onclick=()=>{sinhala=!sinhala;paint()}
+const welcome=$id('welcome'),box=document.querySelector('.gateBox')
+function showGate(on){
+ welcome.hidden=on;box.hidden=!on
+ window.scrollTo(0,0)
+ if(on)(form.hidden?$id('introBack'):$id('gateID')).focus()
+ else welcome.querySelector('[data-enter]').focus()
+}
+welcome.querySelectorAll('[data-enter]').forEach(button=>button.onclick=()=>showGate(true))
+$id('introBack').onclick=()=>{pw.value='';showGate(false)}
+$id('introLang').onclick=$id('gateLang').onclick=()=>{sinhala=!sinhala;paint()}
 $id('gateTheme').onclick=()=>{
  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'
  try{localStorage.setItem('dp.maths.theme',root.dataset.theme)}catch{}
@@ -50,7 +61,7 @@ async function start(){
  paint()
  try{
  if(!school.enabled)throw Error('config')
- if(!await school.verify()){state='';form.hidden=false;paint();return}
+ if(!await school.verify()){state='';form.hidden=false;paint();if(location.hash==='#signin')showGate(true);return}
  for(const name of ['activities','place-games','entrepreneur','railway','app'])await load(name)
  if(!document.querySelector('main').childElementCount)throw Error('load')
  root.classList.remove('locked')
