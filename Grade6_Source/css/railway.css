@@ -1,0 +1,68 @@
+.railway{--rr:#14645d;text-align:left;scroll-margin-top:110px;overflow:hidden}
+.railway .rrTitle{padding:22px 22px 0;border-radius:24px;background:linear-gradient(120deg,#0b3446,#11695f);color:#fff}
+.railway .rrTitle :is(h1,p,small){color:white;margin:6px 0 14px;line-height:1.5}
+.railway .rrTitle small{color:#ffe397;font-weight:bold;letter-spacing:1px}
+.rrScene{height:156px;position:relative;isolation:isolate;border-radius:20px;overflow:hidden;background:linear-gradient(#75d4ed,#d5f7ef 66%,#7bb94c 66%);margin:12px 0}
+.rrScene:before,.rrScene:after{content:"";position:absolute;left:-4%;bottom:10%;width:68%;height:60%;border-radius:65% 80% 0 0/100% 100% 0 0;background:#4da88d;z-index:-1}
+.rrScene:after{left:49%;height:80%;background:#24797a;z-index:-2}
+.rrScene.rr3{background:linear-gradient(#98c3ee,#fff)}.rrScene.rr4{background:linear-gradient(#7feafa,#1562a6)}
+.rrScene.rr3:before,.rrScene.rr3:after{background:#effaff}.rrScene.rr4:before{background:#186994}
+.rrScene div{position:absolute;right:6%;font-size:46px;bottom:43px;white-space:nowrap}
+.rrScene b{font:42px/1.1 sans-serif;position:absolute;bottom:23px;right:12%;filter:drop-shadow(0 3px 1px #19354255);white-space:nowrap}
+.rrScene{border-bottom:9px solid var(--train)}
+.rrScene div:after{content:"";position:absolute;top:calc(100% + 19px);right:-15vw;width:150vw;height:12px;background:repeating-linear-gradient(90deg,#774221 0 9px,#e5c073 9px 21px);border-block:4px solid #334251}
+.railway button{font:inherit;font-weight:750;min-height:44px;border:1px solid #95c8ba;background:#e9f7f2;color:#123a42;padding:9px 15px;border-radius:14px;cursor:pointer}
+.railway button:hover,.railway button:focus-visible{outline:3px solid #f7b84b;outline-offset:1px}
+.railway button.strong,.railway .sel button{background:var(--train,#115958);color:white}
+.railway :is(.rrTools,.rrChoices,.rrGame,.rrAnswer){display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:14px 0}
+.railway .rrGame{border-bottom:1px solid #aacbc666;padding:8px 0}
+.railway .rrGame b{flex:1 1 230px}
+.railway details{border:1px solid #8bb8ad66;border-radius:14px;margin:10px 0;padding:12px}
+.railway summary{font-weight:bold;cursor:pointer}
+.railway .rrRoute{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;margin:18px 0}
+.railway .rrRoute button{display:grid;text-align:left;background-image:radial-gradient(circle at 90% 10%,#ffc24640,transparent 55%);box-shadow:0 4px #236d7625}
+.railway .rrRoute big{font-size:32px}.railway .rrRoute small{color:inherit}
+.railway .rrPlay{text-align:center;padding:clamp(6px,2vw,24px);background:#65bda211;border-radius:24px}
+.railway .rrChoices,.railway .rrAnswer{justify-content:center}
+.rrPlay h2{white-space:pre-wrap;line-height:1.6}
+.railway input{max-width:100%;padding:12px;border:2px solid #8fc3b8;border-radius:14px;font:inherit}
+.rrAnswer b{background:#ffe5a4;color:#432c19;border-radius:12px;padding:8px}
+.rrScroll{overflow:auto;padding:12px 8px 22px;background:#f5fcff;color:#113743;border-radius:16px;margin:12px auto}
+.rrAxis{display:flex;position:relative;align-items:center;width:100%;text-align:center;min-width:max-content;padding:0 18px 0 0}
+.rrAxis:after{content:"▶";position:absolute;right:4px;top:28px;line-height:16px}
+.rrTick{flex:1;min-width:48px;position:relative;height:80px;background:linear-gradient(transparent 34px,#194a61 34px 37px,transparent 37px)}
+.rrTick:before{content:"";position:absolute;left:50%;top:28px;width:2px;height:16px;background:#194a61}
+.railway .rrTick :is(button,span){position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100%;width:100%;font:700 17px/24px system-ui;color:inherit;background:transparent;border:0;padding:2px}
+.rrTick em{font:20px/24px system-ui;color:#c34616}
+.rrTick.sel,.rrTick.marked{background-color:#ffdc79a8}
+.rrAxis.vert{flex-direction:column;width:180px;margin:auto;padding:15px 0 0}
+.rrAxis.vert:after{content:"▲";top:0;left:0;right:0}
+.vert .rrTick{width:100%;min-height:44px;background:linear-gradient(90deg,transparent 48%,#275674 48% 52%,transparent 52%)}
+.vert .rrTick.heat{background:linear-gradient(90deg,transparent 48%,#dc3741 48% 52%,transparent 52%)}
+.vert .rrTick.wet{background-color:#8bdafa80}
+.vert .rrTick:before{top:50%;left:43%;height:2px;width:14%}
+.railway .vert .rrTick :is(button,span){flex-direction:row;padding:0 18px}
+.rrAxis.bridge .rrTick.sel{background-color:#ffc96e;border:2px solid #925621}
+.rrFeedback,.rrReview{padding:16px;border-radius:16px;background:#7ebd981c;margin:10px auto;overflow-wrap:anywhere}
+.rrDual{display:grid;grid-template-columns:65px 15px 65px;gap:0;justify-content:center;line-height:34px}
+.rrDual b+b{grid-column:3}.rrDual i{background:#b0c9cd;border-top:2px solid #314b5d}.rrDual i.rrRed{background:#e43937}
+.rrCert{margin:20px auto;border:8px double #daa642;text-align:center;padding:8%;background:#fff9ec;color:#183647}
+@media(prefers-reduced-motion:no-preference){.rrScene b{animation:rrRide 12s ease-in-out infinite alternate}@keyframes rrRide{to{right:63%}}.rrAnswer b,.rrFeedback{animation:rrIn .28s ease-out}@keyframes rrIn{from{transform:translateY(7px);opacity:.3}}}
+@media(max-width:550px){.railway .rrRoute{grid-template-columns:1fr 1fr}.railway button{padding:8px}.rrScene div{font-size:32px}.rrScene b{font-size:34px}.rrAxis{padding-bottom:6px}}
+@media print{body:has(.rrCert) *{visibility:hidden}body:has(.rrCert) .rrCert,body:has(.rrCert) .rrCert *{visibility:visible}.rrCert{position:fixed;inset:8%}}
+
+.rrScene b svg{display:block;height:66px;width:auto;max-width:68vw}
+.rrMini .rrScene{height:92px;margin:0 0 12px}.rrMini .rrScene div{font-size:28px;bottom:32px}.rrMini .rrScene div:after{top:calc(100% + 7px)}
+.rrMini b svg{height:46px}
+.railway .rrTick button:focus-visible{outline-offset:-3px}
+.rrScroll{scrollbar-width:thin}
+.railway .rrGame b{overflow-wrap:anywhere}
+.railway .rrGame button{flex-shrink:0}
+.rrPlay .rrChoices button{max-width:100%;white-space:normal}
+.railway .rrRoute button{overflow-wrap:anywhere;min-width:0}
+@media(max-width:480px){.rrScene b svg{height:48px}.railway .rrTitle{padding:14px 12px 0}.rrMini .rrScene{height:80px}}
+
+.rrSlider{display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap;margin:8px}
+.railway .rrSlider input{width:min(100%,310px);padding:0;accent-color:var(--train)}
+.railway .rrFeedback strong{display:block;margin:.5em;font-size:1.3em}
+.railway .rrReview .rrAxis{font-family:system-ui}

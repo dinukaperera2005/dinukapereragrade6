@@ -42,7 +42,7 @@ form.onsubmit=async e=>{
 function load(name){
  return new Promise((resolve,reject)=>{
  const script=document.createElement('script')
- script.src='js/'+name+'.js?v=signin19';script.onload=resolve;script.onerror=reject
+ script.src='js/'+name+'.js?v=signin20';script.onload=resolve;script.onerror=reject
  document.head.appendChild(script)
  })
 }
@@ -51,7 +51,7 @@ async function start(){
  try{
  if(!school.enabled)throw Error('config')
  if(!await school.verify()){state='';form.hidden=false;paint();return}
- for(const name of ['activities','place-games','entrepreneur','app'])await load(name)
+ for(const name of ['activities','place-games','entrepreneur','railway','app'])await load(name)
  if(!document.querySelector('main').childElementCount)throw Error('load')
  root.classList.remove('locked')
  let validating=false

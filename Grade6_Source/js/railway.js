@@ -1,0 +1,286 @@
+// Railway adventure. All game numbers in this file are one-based.
+const railway=(()=>{
+const route=[
+[1,'🏡','Railway Workshop','දුම්රිය වැඩපොළ'],[5,'🐄','Milk Valley','කිරි ගම්මානය'],[8,'🛤️','Missing Stations','අතුරුදන් වූ දුම්රිය ස්ථාන'],[12,'❄️','Frozen Mountain','හිම කඳුකරය'],[16,'🐬','Ocean Tunnel','මුහුද යට උමඟ'],[20,'🏙️','Integer City','නිඛිල නගරය'],[24,'🐊','Comparison Jungle','සංසන්දන වනාන්තරය'],[28,'🌏','Weather Express','කාලගුණ චාරිකාව'],[31,'🌉','Mystery Bridge','අබිරහස් පාලම'],[35,'🏆','Grand Central','ප්‍රධාන දුම්රිය ස්ථානය']]
+const titles=`Tool detective|මිනුම් උපකරණ සොයමු
+Railway builder|රේල් පීලි සවි කරමු
+Station numbers|දුම්රිය ස්ථාන අංක කරමු
+Track inspector|මාර්ගය පරීක්ෂා කරමු
+Milk collector|කිරි එකතු කරමු
+Loading platform|කිරි බඳුන් පටවමු
+Weekly report|සතියේ වාර්තාව
+Track repairs|මාර්ගය අලුත්වැඩියා කරමු
+Scale master|පරතරයේ අගය සොයමු
+Train driver|දුම්රිය පදවමු
+Signal engineer|වැරදි පුවරුව සොයමු
+Temperature reader|උෂ්ණත්වය කියවමු
+Weather match|කාලගුණය ගළපමු
+Below zero|බින්දුවට පහළින්
+Set the thermometer|උෂ්ණත්වය සලකුණු කරමු
+Sea level|මුහුදු මට්ටම
+Iceberg expedition|අයිස් කන්ද ගවේෂණය කරමු
+Reservoir gauge|ජල මට්ටම කියවමු
+Submarine mission|සබ්මැරීනය පදවමු
+Smart lift|විදුලි සෝපානය
+Integer sorting|නිඛිල වර්ග කරමු
+Couple the carriages|මැදිරි අමුණමු
+Find your seat|අසුන සොයමු
+Hungry crocodile|බඩගිනි කිඹුලා
+Compare integers|නිඛිල සසඳමු
+Read the signs|සංකේත වචනයෙන් කියමු
+Signal check|හරි ද වැරදි ද
+World temperatures|ලෝකයේ උෂ්ණත්ව
+Weather reporter|කාලගුණ වාර්තාකරු
+Two scales|පරිමාණ දෙකක්
+Bridge builder|පාලම හදමු
+Secret positions|සැඟවුණු අගයන්
+Passenger files|මගී තොරතුරු
+Secret code|රහස් අංකය
+Control room|පාලක මැදිරිය
+Railway Master|අවසන් අභියෝගය`.split('\n').map(x=>x.split('|'))
+const names=()=>titles.map(x=>t(...x)),seq=(n,a=0,d=1)=>Array.from({length:n},(_,i)=>a+i*d)
+const station=k=>route.reduce((r,x,i)=>k>=x[0]?i:r,0),games=i=>seq((route[i+1]?.[0]||37)-route[i][0],route[i][0])
+const key='dp.rail.1.'+school.me.id,colors=['#c93645','#146a92','#137653','#7e42aa']
+let state={events:[],train:'',color:0,sound:false},online=false,saving=false,failed=false,section=0,screen='map',current=null,pick=[],hint=false,review=null,attempt=null,drag=null
+try{const d=JSON.parse(localStorage.getItem(key));if(Array.isArray(d?.events))Object.assign(state,d)}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(state));failed=false}catch{failed=true}}
+const histories=()=>seq(36,1).map(k=>state.events.filter(e=>e.k===k&&!e.practice).map(e=>e.score))
+const best=k=>Math.max(-1,...histories()[k-1])
+const ticket=s=>s<0?'○':s===100?'👑':s>=90?'💎':s>=75?'🥇':s>=60?'🥈':s>=40?'🥉':'🎫'
+const count=()=>histories().filter(h=>h.length).length
+const badge=()=>histories().every(h=>h.includes(100))?'👑':histories().every(h=>h.some(x=>x>=90))?'💎':['🚂','🚃','🎨','🛤️','🚉','🌉','🚄','🏔️','🏆'][[3,5,10,15,20,25,30,36].filter(x=>count()>=x).length]
+function question(game,i,seed){
+ const final=[2,8,9,3,10,23,14,21,22,22,24,25,26,31,32,34,7,17,29,33]
+ let k=game===36?final[i]:game===35?[6,18,29,33,27][i]:game,j=game===36?i%5:i
+ let r=(seed+game*479+i*157)|0
+ const rand=n=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return Math.floor(r/4294967296*n)}
+ const mix=arr=>{let a=[...arr];for(let h=a.length-1;h>0;h--){let b=rand(h+1);[a[h],a[b]]=[a[b],a[h]]}return a}
+ const q={k,unit:'',info:'',hint:'',why:'',scene:station(k)}
+ function ask(prompt,answer,choices,why='',tip=''){
+ q.prompt=prompt;q.answers=[answer].flat().map(String);q.why=why;q.hint=tip
+ if(choices)q.options=mix([...new Set(choices.map(String))])
+ return q
+ }
+ function line(values,opts={}){Object.assign(q,{values},opts)}
+ const more=t('Values increase to the right or upwards.','දකුණට හෝ ඉහළට යන විට අගය වැඩි වෙනවා.'),space=t('Equal gaps stand for equal changes in value.','සමාන පරතරවලින් දැක්වෙන්නේ අගයේ සමාන වෙනස්වීම්.')
+ const order=up=>t('Tap in '+(up?'ascending':'descending')+' order.',(up?'ආරෝහණ':'අවරෝහණ')+' පිළිවෙළට තෝරන්න.')
+ const unit=[1,2,5,10,50][j],a=rand(6)*unit,pos=1+rand(5),vals=seq(7,a,unit),target=vals[pos],y=rand(5)+1,x=j%2?-y:y
+ const above=t('Above zero','බින්දුවට ඉහළින්'),below=t('Below zero','බින්දුවට පහළින්'),zero=t('At zero','බින්දුවේ')
+ if(k===1){
+ q.info=['📏','📐','🧵 📏','🛤️','📏'][j];line(vals)
+ const qs=[
+ [t('What is equal along the ruler?','කෝදුව දිගේ සමාන වන්නේ කුමක් ද?'),t('Gaps between successive unit marks','යාබද ඒකක ලකුණු අතර පරතර'),t('All the numbers','සියලුම සංඛ්‍යා')],
+ [t('What happens to the numbers towards the right?','දකුණට යන විට සංඛ්‍යාවල අගයට කුමක් සිදු වේ ද?'),t('They increase','වැඩි වේ'),t('They decrease','අඩු වේ')],
+ [t('Which tool can measure a curved edge?','වක්‍ර දාරයක් මැනීමට සුදුසු උපකරණය කුමක් ද?'),t('Flexible measuring tape','නැමිය හැකි මිනුම් පටිය'),t('Straight wooden ruler','ලී කෝදුව')],
+ [t('Must the first visible mark be zero?','පෙනෙන මුල් ලකුණ බින්දුව විය යුතුම ද?'),t('No','නැහැ'),t('Yes','ඔව්')],
+ [t('What does the arrow mean?','ඊ හිසෙන් දැක්වෙන්නේ කුමක් ද?'),t('The line continues','රේඛාව තවදුරටත් දිවෙයි'),t('The line ends','රේඛාව අවසන් වේ')]]
+ const [p,b,c]=qs[j];return ask(p,b,[b,c],j===2?b:space+' '+more)}
+ if(k===2){line(vals,{missing:pos,click:true,build:true});return ask(t('Tap the empty place where the missing sleeper belongs.','අඩු සිල්පර කොටය සවි කළ යුතු තැන තෝරන්න.'),target,null,space)}
+ if(k===3||k===8){line(vals,{hide:[pos,pos+1]});return ask(t('Fill both gaps from left to right.','වමේ සිට දකුණට හිස්තැන් දෙක පුරවන්න.'),[target,target+unit],[target,target+unit,target-unit,target+unit*2],t('Step size ','පරතරයේ අගය ')+unit,unit>=10?space:'')}
+ if(k===4||k===11){const wrong=vals[6]+unit+1;line(vals,{wrong:pos,label:wrong,click:true});return ask(t('Tap the wrong number board.','වැරදි අංක පුවරුව තෝරන්න.'),wrong,null,t('That board should show ','එහි දැක්විය යුතු අංකය ')+target+'. '+space)}
+ if(k>=5&&k<=7){
+ const days=t(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],['සඳුදා','අඟහරුවාදා','බදාදා','බ්‍රහස්පතින්දා','සිකුරාදා','සෙනසුරාදා','ඉරිදා'])
+ const milk=mix([2,3,4,5,6,7,4]).map(n=>n*50)
+ if(k===5){line(seq(9,0,50),{marker:milk[j],hide:[milk[j]/50]});return ask(t('How many litres does the milk can mark?','කිරි බඳුනෙන් දැක්වෙන ලීටර් ගණන කීය ද?'),milk[j],null,'1 '+t('gap','පරතරය')+' = 50 L')}
+ if(k===6){line(seq(9,0,50),{click:true});return ask(t('Load the milk at the correct mark.','නිවැරදි ලකුණ ළඟ කිරි බඳුන තබන්න.')+' '+milk[j]+' L',milk[j],null,space)}
+ q.info=days.map((d,h)=>d+' '+milk[h]+' L').join(' · ')
+ if(j<2)return ask(t('Which day received the '+(j?'least':'most')+' milk?',(j?'අඩුම':'වැඩිම')+' කිරි ප්‍රමාණය ලැබුණු දිනය කුමක් ද?'),days[milk.indexOf(j?100:350)],days,(j?100:350)+' L')
+ if(j===2){q.unordered=true;return ask(t('Choose both days with equal quantities.','සමාන කිරි ප්‍රමාණ ලැබුණු දින දෙක තෝරන්න.'),days.filter((_,h)=>milk[h]===200),days,'200 L')}
+ if(j===3)return ask(t('How many litres separate the highest and lowest amounts?','වැඩිම හා අඩුම කිරි ප්‍රමාණ අතර වෙනස ලීටර් කීය ද?'),250,null,'350 − 100 = 250 L')
+ return ask(order(true),[100,150,200,250,300,350],milk,more)}
+ if(k===9){line(vals,{hide:[1,2,4,5]});return ask(t('What is one gap worth?','එක් පරතරයක අගය කීය ද?'),unit,null,'('+vals[3]+' − '+a+') ÷ 3 = '+unit,t('Count gaps, not marks.','ලකුණු වෙනුවට පරතර ගණන් කරන්න.'))}
+ if(k===10){line(vals,{click:true,hide:[pos,6-pos]});return ask(t('Stop at station ','දුම්රිය නවත්වන්න. ස්ථාන අංකය ')+target,target,null,space)}
+ if(k===12||k===13||k===14||k===15){
+ const temp=[20,10,0,-5,-15][j],v=seq(9,-20,5)
+ line(v,{vertical:true,thermo:true,marker:k===15?null:temp,click:k===15,hide:k===12?[v.indexOf(temp)]:[]})
+ if(k===12)return ask(t('Read the temperature in °C.','උෂ්ණත්වය °C වලින් ලියන්න.'),temp,null,t('One gap is 5 °C.','එක් පරතරයක අගය 5 °C යි.'))
+ if(k===13){const weather=t(['☀️ Warm afternoon','🌧 Cool rainy morning','🧊 Water starts freezing','❄️ Snowy road','🏔 Icy peak'],['☀️ උණුසුම් දහවල','🌧 සිසිල් වැසි උදෑසන','🧊 ජලය මිදීම ඇරඹේ','❄️ හිම පාර','🏔 අයිස් කඳු මුදුන']);q.info=weather[j];return ask(t('Which weather report matches the thermometer?','උෂ්ණත්වමානයට ගැළපෙන වාර්තාව තෝරන්න.'),temp+' °C',[temp,temp+5,temp-5].map(n=>n+' °C'),more)}
+ if(k===14)return ask(t('Where is this reading relative to zero?','මෙම අගය බින්දුවට සාපේක්ෂව පිහිටන්නේ කොතැන ද?'),temp>0?above:temp<0?below:zero,[above,zero,below],more)
+ return ask(t('Set the thermometer to ','උෂ්ණත්වමානයේ සලකුණු කරන්න. ')+temp+' °C',temp,null,more)}
+ if(k>=16&&k<=20){
+ const d=k===17?50:k===19?10:1,v=seq(9,-4*d,d),n=(k===19?-(1+rand(4)):[0,2,-3,3,-4][j])*d
+ const note=t('Zero marks the reference level. Below it, values are negative.','බින්දුවෙන් යොමු මට්ටම දැක්වෙනවා. ඊට පහළින් ඇත්තේ ඍණ අගයන්.')
+ q.info=k===20?'🛗 0 = '+t('ground floor','බිම් මහල'):k===18?'💧 0 = '+t('normal water level','සාමාන්‍ය ජල මට්ටම'):'🌊 0 = '+t('sea level','මුහුදු මට්ටම')
+ line(v,{vertical:true,click:k>=19,marker:k>=19?null:n,water:k!==20})
+ if(k===19)return ask(t('Dive to '+(-n)+' m below sea level.','මුහුදු මට්ටමට මීටර් '+(-n)+'ක් පහළට යන්න.'),n,null,n+' m. '+note)
+ if(k===20)return ask(t('Go to floor ','යන්න ඕනෑ මහල ')+n,n,null,more)
+ if(k===17){const h=50*(1+rand(3)),b=-50*(1+rand(4));q.ice=[h,b];q.marker=null;return ask(t('Enter the top and bottom readings in metres, in that order.','අයිස් කන්දේ මුදුන හා පතුල දැක්වෙන අගයන් පිළිවෙළින් මීටර්වලින් තෝරන්න.'),[h,b],[h,b,-h,-b,0],note,t('Start at sea level.','මුහුදු මට්ටමෙන් පටන් ගන්න.'))}
+ return ask(k===18?t('Read the water level in metres.','ජල මට්ටම මීටර්වලින් ලියන්න.'):t('What signed value in metres represents this point?','මේ ස්ථානය නිරූපණය කරන නිඛිලය මීටර්වලින් ලියන්න.'),n,null,n+' m. '+note)}
+ if(k===21){const m=[-y,y,0,-y-5,y+5][j],l=t(['Negative integer','Zero','Positive integer'],['ඍණ නිඛිලයක්','බින්දුව','ධන නිඛිලයක්']);return ask(t('Classify ','වර්ග කරන්න. ')+m,l[Math.sign(m)+1],l,t('Zero is neither positive nor negative.','බින්දුව ධන හෝ ඍණ හෝ නොවන නිඛිලයකි.'))}
+ if(k===22){const l=[-7,-y,0,y,8];q.train=true;return ask(order(j%2===0),j%2?l.reverse():l,l,more)}
+ if(k===23){line(seq(11,-5),{click:true,vertical:j%2===1,hide:[5-y,5+y]});return ask(t('Mark the integer ','සලකුණු කරන්න. ')+x,x,null,more)}
+ if(k>=24&&k<=27){
+ const b=[y+2,-y,-y,0,-y-2][j],c=[y+4,-y-3,-y,-y,2][j],l=['<','=','>'],s=l[Math.sign(b-c)+1]
+ const reason=b+' '+s+' '+c+'. '+(b===c?t('Both are at the same point.','දෙකම එකම ලක්ෂ්‍යයේ පිහිටයි.'):more)
+ if(k===26){const words=t(['is less than','is equal to','is greater than'],['ට වඩා කුඩාය','ට සමානය','ට වඩා විශාලය']).map(v=>t(b+' '+v+' '+c,b+' යනු '+c+v));return ask(b+' '+s+' '+c,words[l.indexOf(s)],words,reason)}
+ if(k===27){const yes=t('True','හරි'),no=t('False','වැරදියි'),op=j%2?l[(l.indexOf(s)+1)%3]:s;return ask(b+' '+op+' '+c,op===s?yes:no,[yes,no],reason)}
+ if(k===24)line(seq(Math.max(b,c)-Math.min(b,c)+3,Math.min(b,c)-1),{markPair:[b,c]})
+ return ask((k===24?'🐊 ':'')+b+'   □   '+c,s,l,reason,b<0&&c<0?more:'')}
+ if(k===28||k===29){
+ const cities=t(['Moscow','London','Tokyo','Jaffna'],['මොස්කව්','ලන්ඩන්','ටෝකියෝ','යාපනය']),v=[-15,-5,5,30]
+ q.info=cities.map((n,h)=>n+' '+v[h]+' °C').join(' · ')
+ if(k===28){line(seq(10,-15,5),{click:true,hide:j===4?[0,1,2]:[]});return ask(t('Mark the temperature of ','උෂ්ණත්වය සලකුණු කරන්න. ')+cities[j%4],v[j%4],null,more)}
+ if(j<2)return ask(t(j?'Warmest city?':'Coldest city?',j?'වැඩිම උෂ්ණත්වය ඇති නගරය කුමක් ද?':'අඩුම උෂ්ණත්වය ඇති නගරය කුමක් ද?'),cities[j?3:0],cities,more)
+ if(j===2)return ask(order(false),[...v].reverse(),v,more)
+ const h=j===3?1:0,z=j===3?2:3
+ line(seq(10,-15,5),{markPair:[v[h],v[z]]})
+ return ask(t('Temperature difference in °C','උෂ්ණත්ව වෙනස °C වලින් ලියන්න.')+' · '+cities[h]+' / '+cities[z],v[z]-v[h],null,(v[z]-v[h])/5+' × 5 = '+(v[z]-v[h]),t('Count the gaps across zero.','බින්දුව හරහා පරතර ගණන් කරන්න.'))}
+ if(k===30){
+ q.dual=true
+ return ask(t(['Read the red level in °C.','Read the same level in °F.','Highest marked °C reading?','At 0 °C what does the °F scale show?','Can this scale show 100 °C?'],['රතු තීරුවේ අගය °C වලින් ලියන්න.','එම අගය °F වලින් කියවන්න.','සලකුණු කළ වැඩිම °C අගය කීය ද?','0 °C හි °F අගය කීය ද?','මෙහි 100 °C මැනිය හැකි ද?'])[j],[20,68,50,32,t('No','නැහැ')][j],j===4?[t('Yes','ඔව්'),t('No','නැහැ')]:null,t('Read across the same horizontal level. The Celsius scale ends at 50 °C.','එකම තිරස් මට්ටම දෙපස බලන්න. සෙල්සියස් පරිමාණය 50 °C දී අවසන් වෙනවා.'))}
+ if(k===31){const l=-y,h=l+j+2;line(seq(h-l+1,l),{click:true,bridge:true});return ask(t('Choose every integer strictly between the ends, smallest first.','දෙකෙළවර අතර පිහිටි සියලු නිඛිල කුඩාම අගයේ සිට තෝරන්න.'),seq(h-l-1,l+1),null,order(true),t('Leave out both ends.','දෙකෙළවර අගයන් දෙක අත්හරින්න.'))}
+ if(k===32){
+ line(seq(9),{letters:true})
+ if(j===0){q.open=true;return ask(t('Choose any point B–H for zero. Each gap is one unit. Then label A and I in order.','එක් පරතරයක අගය 1 යි. බින්දුව සඳහා B සිට H දක්වා ඕනෑම ලක්ෂ්‍යයක් තෝරන්න. ඉන්පසු A හා I අගයන් පිළිවෙළින් දෙන්න.'),['B','-1','7'],null,more,space)}
+ return ask(t('If '+String.fromCharCode(65+pos)+' is zero, what is A? ',String.fromCharCode(65+pos)+' හි අගය බින්දුව නම් A හි අගය කීය ද? ')+t('One unit per gap.','පරතරයක අගය 1 යි.'),-pos,null,more,space)}
+ if(k===33){
+ const v=[2,3,-1,-3,6,8,-3,1];q.info=t('Differences from a reference mark','යොමු ලකුණකට සාපේක්ෂ වෙනස්කම්')+' · '+v.map((n,h)=>String.fromCharCode(65+h)+' '+(n>0?'+':'')+n).join(' · ')
+ line(seq(12,-3),{markPair:v})
+ return ask(t(['Largest value?','Smallest value?','How many are below zero?','How many values are strictly between 5 and 10?','Which value occurs twice?'],['විශාලතම අගය කීය ද?','කුඩාම අගය කීය ද?','බින්දුවට අඩු අගයන් කීයක් තිබේ ද?','5 හා 10 අතර අගයන් කීයක් තිබේ ද?','දෙවරක් සඳහන් අගය කුමක් ද?'])[j],[8,-3,3,2,-3][j],null,more)}
+ line(seq(13,-6))
+ return ask(t('The only integer between the two ends is '+x+'. Select the smaller end first.', 'දෙකෙළවර අතර ඇති එකම නිඛිලය '+x+' යි. කුඩා කෙළවර මුලින් තෝරන්න.'),[x-1,x+1],[x-1,x,x+1,x+2],more,t('Find its two neighbours.','යාබද නිඛිල දෙක සොයන්න.'))
+}
+const B=(label,action,cls='')=>'<button type="button" class="'+cls+'" onclick="railway.act(\''+action+'\')">'+label+'</button>'
+function locomotive(){
+ const n=count(),luxury=badge(),gold=luxury==='👑',engine=gold?'#efb728':luxury==='💎'?'#44bfd9':colors[state.color]
+ const wheels=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#183342" stroke="#081d2a" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="'+r*.56+'" fill="#e7af4e"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="#71482c"/>'
+ const cars=seq([3,10,20,30].filter(a=>n>=a).length).map(i=>'<g transform="translate('+(126+i*88)+' 18)"><rect x="-10" y="35" width="18" height="6" fill="#243847"/><rect width="80" height="38" rx="7" fill="'+engine+'"/><rect x="-2" y="-4" width="84" height="8" rx="4" fill="#183343"/>'+seq(4).map(j=>'<rect x="'+(6+j*18)+'" y="7" width="14" height="16" rx="3" fill="#fff6ca"/>').join('')+wheels(15,42,8)+wheels(65,42,8)+'</g>').join('')
+ return '<svg viewBox="0 0 '+(130+88*[3,10,20,30].filter(a=>n>=a).length)+' 74" aria-hidden="true">'+cars+'<path d="M16 44L2 63H110V44" fill="#183342"/><rect x="17" y="22" width="86" height="30" rx="11" fill="'+engine+'"/><rect x="70" y="8" width="44" height="44" rx="6" fill="'+engine+'"/><path fill="#173346" d="M26 22V9H22V3H44V9H40V22ZM65 12V5Q89 -2 119 5V12Z"/><rect x="77" y="16" width="29" height="18" rx="3" fill="#ecfcff"/><path stroke="#fbd389" stroke-width="4" d="M51 22V50M15 49H115"/><circle cx="17" cy="32" r="6" fill="#ffde64"/>'+wheels(26,61,9)+wheels(51,61,9)+wheels(87,56,15)+'<path stroke="#f6f4df" stroke-width="3" d="M26 61L87 56"/></svg>'
+}
+const scenery=i=>'<div class="rrScene rr'+i+'" aria-hidden="true"><div>☁️　　 '+['🏡 🌳','🐄 🌾','🚦 🌲','🏔️ ⛄','🐟 🐋','🏬 🏢','🌴 🐊','🌤️ 🌍','🌉 🌲','🏰 🏆'][i]+'　　 ☁️</div><b>'+locomotive()+'</b></div>'
+function board(q,readonly=false){
+ if(q.dual)return '<div class="rrDual"><b>°C</b><b>°F</b>'+seq(8,50,-10).map(n=>'<span>'+n+'</span><i class="'+(n<=20?'rrRed':'')+'"></i><span>'+(n*1.8+32)+'</span>').join('')+'</div>'
+ if(!q.values)return ''
+ const vertical=q.vertical,tiles=q.values.map((v,i)=>{
+ const label=q.letters?String.fromCharCode(65+i):q.wrong===i?q.label:v
+ const on=!readonly&&pick.includes(String(label)),hidden=q.hide?.includes(i)||q.missing===i
+ const mark=q.marker===v||q.markPair?.includes(v)||q.ice?.includes(v)
+ const icon=on?(q.k===10?'🚂':q.k===19?'🤿':q.k===20?'🛗':'●'):mark?(q.k===5?'🥛':'◆'):''
+ const text=q.build?(q.missing===i&&!on&&!readonly&&!review?'＋':'▰'):hidden&&!review&&!readonly?'?':label
+ return '<div class="rrTick '+(mark?'marked ':'')+(on?'sel ':'')+(q.thermo&&v<=Number(pick[0]??q.marker??-99)&&(!q.click||pick.length)?'heat ':'')+(q.water&&v<=(q.k===18?q.marker:0)?'wet':'')+'">'+(q.click&&!review&&!readonly?B('<em>'+icon+'</em>'+text,'line'+i):'<span><em>'+icon+'</em>'+text+'</span>')+'</div>'
+ })
+ const slider=q.click&&!readonly&&!review&&[10,15,19,20].includes(q.k)?'<label class="rrSlider">'+t('Slide to a mark, or tap it.','ලකුණක් තෝරන්න හෝ දර්ශකය ගෙන යන්න.')+'<input type="range" min="0" max="'+(q.values.length-1)+'" value="'+Math.max(0,q.values.indexOf(Number(pick[0])))+'" oninput="railway.slide(this.value)" onchange="railway.act(\'line\'+this.value)"></label>':''
+ return slider+'<div class="rrScroll"><div class="rrAxis '+(vertical?'vert':'')+' '+(q.bridge?'bridge':'')+'">'+(vertical?tiles.reverse():tiles).join('')+'</div></div>'
+}
+function map(){
+ const n=count(),next=histories().findIndex(h=>!h.length)+1,idx=section
+ return '<div class="rrTitle"><small>'+t('NUMBER LINE','සංඛ්‍යා රේඛාව')+' · '+n+'/36 '+badge()+'</small><h1>'+t('The Great Railway Adventure','අපූරු දුම්රිය චාරිකාව')+'</h1><p>'+t('Repair the railway from Milk Valley to the mountains and under the sea. Each game restores a part of your route.','කිරි ගම්මානයේ සිට හිම කඳු හරහා මුහුද යටින් දිවෙන දුම්රිය මාර්ගය අලුත්වැඩියා කරමු. සෑම ක්‍රීඩාවකින්ම මාර්ගයේ කොටසක් යළි සකස් වෙනවා.')+'</p>'+scenery(idx)+'</div><div class="rrTools">'+B(state.run?t('Resume','නැවත අරඹමු'):next?t('Continue →','ඉදිරියට →'):t('Certificate','සහතිකය'),state.run?'resume':next?'game'+next:'cert','strong')+B(t('My results','මගේ ප්‍රතිඵල'),'report')+B(t('My island','මගේ දූපත'),'island')+'</div><details><summary>🚂 '+esc(state.train||t('Name your train','දුම්රියට නමක් දෙන්න'))+' · '+island.buddy()+'</summary><input id="rrName" maxlength="22" value="'+esc(state.train)+'">'+B(t('Save','සුරකින්න'),'name')+colors.map((c,i)=>B('<span style="color:'+c+'">●</span>'+(state.color===i?' ✓':''),'color'+i)).join('')+B(state.sound?'🔔':'🔕','sound')+B(t('Choose companion','මිතුරා තෝරන්න'),'friend')+'</details><div class="rrRoute">'+route.map(([k,icon,en,sl],i)=>B('<big>'+icon+'</big> '+(i+1)+'. '+t(en,sl)+'<small>'+games(i).filter(x=>best(x)>=0).length+'/'+games(i).length+'</small>','stop'+i,i===idx?'strong':'')).join('')+'</div><h2>'+route[idx][1]+' '+t(...route[idx].slice(2))+'</h2><p>'+t('Practice first? Practice has no marks. Journey tickets use your best score.','මුලින් පුහුණු වෙමු ද? පුහුණුවට ලකුණු නැහැ. චාරිකාවේ ප්‍රවේශ පත්‍රය ලැබෙන්නේ ඔබේ හොඳම ලකුණ අනුවයි.')+'</p>'+games(idx).map(k=>'<div class="rrGame"><b>'+ticket(best(k))+' '+k+'. '+names()[k-1]+(best(k)>=0?' · '+best(k)+'%':'')+'</b>'+B(t('Practice','පුහුණුව'),'try'+k)+B(t('Play →','ක්‍රීඩා කරමු →'),'game'+k,'strong')+'</div>').join('')+'<details><summary>🎟️ '+t('Train upgrades and tickets','දුම්රියේ දියුණුව හා ප්‍රවේශ පත්‍ර')+'</summary><p>🎫 0–39% · 🥉 40–59% · 🥈 60–74% · 🥇 75–89% · 💎 90–99% · 👑 100%</p><p>'+t('New carriages at 3, 10, 20 and 30 completed games. Earn the Diamond Express with at least 90% in every game, or the Royal Express with 100% in all 36.','ක්‍රීඩා 3ක්, 10ක්, 20ක් හා 30ක් අවසන් කරන විට අලුත් මැදිරි ලැබෙනවා. සෑම ක්‍රීඩාවකින්ම අවම වශයෙන් 90%ක් ලබාගත් විට දියමන්ති දුම්රියත් සියල්ලෙන්ම 100%ක් ලබාගත් විට රාජකීය දුම්රියත් ලැබෙනවා.')+'</p></details><p>'+status()+'</p>'
+}
+function status(){return failed?t('Device storage unavailable','උපාංගයේ සුරැකිය නොහැක'):saving?t('Saving…','සුරකිමින්…'):online&&!state.events.some(x=>x.pending)?t('Railway synced','ප්‍රතිඵල ගිණුමේ සුරැකුණා'):t('Railway progress saved on this device','චාරිකාවේ ප්‍රගතිය මේ උපාංගයේ සුරැකුණා')}
+function play(){
+ const r=state.run,i=r.rows.length,q=current=question(r.k,i,r.seed),n=r.k===36?20:5
+ if(review){pick=review.given;q.answers=review.answer}
+ if(q.open){const z=pick[0]?.charCodeAt(0)-65;if(z>0&&z<8)q.answers=[pick[0],String(-z),String(8-z)]}
+ let controls=''
+ if(!review){
+ if(q.open)controls=!pick.length?'BCDEFGH'.split('').map((x,j)=>B(x,'origin'+j)).join(''):seq(17,-8).map((v,j)=>B(v,'num'+j)).join('')
+ else if(q.options)controls=q.options.map((v,j)=>B(esc(v),'opt'+j,pick.includes(v)?'strong':'')).join('')
+ else if(!q.click)controls='<input id="rrInput" type="text" maxlength="8" aria-label="'+t('Your answer','ඔබේ පිළිතුර')+'" value="'+esc(pick[0]||'')+'" onkeydown="if(event.key===\'Enter\')railway.act(\'check\')">'+B('−','minus')
+ }
+ return '<div class="rrMini">'+scenery(q.scene)+'</div><div class="rrTools">'+B('← '+t('Route','මාර්ගය'),'back')+'<b>'+esc(state.train||'🚂')+' · '+(r.practice?t('Practice','පුහුණුව'):ticket(best(r.k)))+' '+(i+1)+' / '+n+'</b><progress value="'+i+'" max="'+n+'"></progress></div><h3>'+names()[r.k-1]+'</h3><div class="rrPlay"><p>'+esc(q.info)+'</p><h2>'+esc(q.prompt)+'</h2>'+board(q)+'<div class="rrChoices">'+controls+'</div><div class="rrAnswer">'+(q.options||q.click||q.open?pick.map(x=>'<b>'+(q.train?'🚃 ':'')+esc(x)+'</b>').join(' '):'')+'</div>'+
+ (review?'<div role="status" class="rrFeedback">'+island.buddy()+' '+(review.ok?t('Correct!','නිවැරදියි!'):t('Let’s check it together.','එකට පරීක්ෂා කරමු.'))+' <strong>'+q.answers.map(esc).join(' · ')+'</strong><p>'+esc(q.why)+'</p>'+B(i+1===n?t('Results','ප්‍රතිඵල'):t('Next →','ඊළඟ →'),'next','strong')+'</div>':B(t('Clear','මකන්න'),'clear')+(q.hint?B('💡 '+t('Hint','ඉඟිය'),'hint'):'')+B(t('Check','පරීක්ෂා කරන්න'),'check','strong')+'<p role="status" id="rrNote">'+(hint?esc(q.hint):'')+'</p>')+'</div>'
+}
+function report(events,teacher=false){
+ events=events.filter(e=>e&&Number.isInteger(e.k)&&e.k>=1&&e.k<=36&&Array.isArray(e.rows)&&e.rows.every(x=>Array.isArray(x?.given)&&Array.isArray(x?.answer)))
+ const scored=events.filter(e=>!e.practice)
+ const results=seq(36,1).map(k=>scored.filter(e=>e.k===k).sort((a,b)=>a.at-b.at).map(e=>e.score))
+ const rows=route.map(([k,icon,en,sl],i)=>{
+ const list=games(i).map(n=>Math.max(-1,...scored.filter(e=>e.k===n).map(e=>e.score))).filter(s=>s>=0)
+ return '<div class="rrGame"><b>'+icon+' '+t(en,sl)+'</b>'+list.length+'/'+games(i).length+' · '+(list.length?Math.round(list.reduce((a,b)=>a+b,0)/list.length)+'%':'—')+'</div>'
+ }).join('')
+ return '<h3>'+t('Number Line · best score averages','සංඛ්‍යා රේඛාව · හොඳම ලකුණුවල සාමාන්‍යය')+'</h3>'+rows+'<details><summary>'+t('First → best · attempts','පළමු ලකුණ → හොඳම ලකුණ · උත්සාහ ගණන')+'</summary>'+results.map((h,i)=>h.length?'<p>'+esc(names()[i])+' · '+h[0]+'% → '+Math.max(...h)+'% · '+h.length+'</p>':'').join('')+'</details>'+events.slice().sort((a,b)=>b.at-a.at).map(e=>'<details><summary>'+ticket(e.score)+' '+esc(names()[e.k-1])+' · '+(e.practice?t('Practice','පුහුණුව'):e.score+'%')+' · '+new Date(e.at).toLocaleString('en-GB',{timeZone:'Asia/Colombo'})+'</summary><p>💡 '+e.rows.filter(x=>x.hint).length+' · '+Math.round(e.seconds)+' s</p>'+e.rows.map((x,i)=>{
+ const q=question(e.k,i,e.seed)
+ return '<div class="rrReview">'+(x.ok?'✅':'○')+' '+(i+1)+'. '+esc(q.info)+' '+esc(q.prompt)+board(q,true)+'<p>'+t('Your answer','ඔබේ පිළිතුර')+' · '+esc(x.given.join(', '))+(x.hint?' 💡':'')+'<br>'+t('Correct answer','නිවැරදි පිළිතුර')+' · '+esc(x.answer.join(', '))+'</p>'+esc(q.why)+'</div>'
+ }).join('')+'</details>').join('')
+}
+function view(){
+ let body=screen==='play'&&state.run?play():screen==='map'?map():B('← '+t('Route','මාර්ගය'),'back')
+ if(screen==='report')body+=report(state.events)
+ if(screen==='result')body+='<h2>'+ticket(attempt.score)+' '+(attempt.practice?t('Practice complete','පුහුණුව අවසන්'):attempt.score+'%')+'</h2>'+scenery(section)+B(t('Retry','නැවත උත්සාහ කරන්න'),(attempt.practice?'try':'game')+attempt.k)+(attempt.k<36?B(t('Next game →','ඊළඟ ක්‍රීඩාව →'),'game'+(attempt.k+1),'strong'):'')+(count()===36?B(t('Certificate','සහතිකය'),'cert'):'')+report([attempt])
+ if(screen==='cert')body+='<div class="rrCert"><h1>🏆 '+t('Railway Master','දුම්රිය චාරිකාවේ ශූරයා')+'</h1><h2>'+esc(school.me.name)+'</h2>'+t('Completed all 36 Number Line games','සංඛ්‍යා රේඛාවේ ක්‍රීඩා 36 ම අවසන් කළා')+'<h3>Dinuka Perera · Mathematics</h3></div>'+B(t('Print / Save PDF','මුද්‍රණය / PDF'),'print')
+ return '<section class="panel railway" id="rr" style="--train:'+colors[state.color]+'">'+body+'</section>'
+}
+function draw(top=false){
+ const el=document.getElementById('rr')
+ if(el){el.outerHTML=view();if(top)document.getElementById('rr').scrollIntoView({block:'start'})}
+}
+function chime(){
+ if(!state.sound)return
+ try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.frequency.value=760;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.32);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.33);o.onended=()=>c.close()}catch{}
+}
+function choose(v){pick=current.answers.length===1?[String(v)]:pick.length<current.answers.length?[...pick,String(v)]:pick}
+function act(action){
+ const n=Number(action.replace(/^\D+/,'')),op=action.replace(/\d+$/,''),r=state.run,q=current,field=document.getElementById('rrInput')
+ if(field)pick=[field.value.trim().replace(/−/g,'-')]
+ if(op==='island'||op==='friend'){go(32);island.choose(0);if(op==='friend')island.world.select(1);return}
+ if(op==='print'){window.print();return}
+ if(op==='name')state.train=document.getElementById('rrName').value.trim().slice(0,22)
+ if(op==='color')state.color=n
+ if(op==='sound'){state.sound=!state.sound;chime()}
+ if(op==='stop')section=n
+ if(op==='back'){screen='map';current=null;pick=[];hint=false;review=null}
+ if(op==='report')screen='report'
+ if(op==='cert'&&count()===36)screen='cert'
+ if(op==='game'||op==='try'||op==='resume'){
+ if(op!=='resume'&&r&&(r.k!==n||r.practice!==(op==='try'))&&!confirm(t('Start another game? This replaces the unfinished round.','වෙනත් ක්‍රීඩාවක් ඇරඹුවොත් දැනට අවසන් නොකළ වටය ඉවත් වෙනවා. ඉදිරියට යමු ද?')))return
+ if(op!=='resume'&&(!r||r.k!==n||r.practice!==(op==='try')))state.run={k:n,seed:Math.floor(Math.random()*10000000),practice:op==='try',rows:[],seconds:0}
+ section=station(state.run.k);screen='play';review=state.run.review||null;pick=review?.given||[];hint=!!state.run.hint
+ }
+ if(op==='clear')pick=[]
+ if(op==='hint'){hint=true;r.hint=true}
+ if(op==='minus'){field.value=field.value.startsWith('-')?field.value.slice(1):'-'+field.value;field.focus();return}
+ if(op==='origin')choose(String.fromCharCode(66+n))
+ if(op==='num')choose(n-8)
+ if(op==='opt')choose(q.options[n])
+ if(op==='line')choose(q.wrong===n?q.label:q.values[n])
+ if(op==='check'&&!review){
+ if(pick.length!==q.answers.length||field&&!/^[+-]?\d+$/.test(pick[0])){document.getElementById('rrNote').textContent=t('Complete your answer first.','පළමුව පිළිතුර සම්පූර්ණ කරන්න.');return}
+ if(field)pick=[String(Number(pick[0]))]
+ const ok=q.unordered?[...pick].sort().join('|')===[...q.answers].sort().join('|'):pick.every((v,i)=>v===q.answers[i])
+ review=r.review={given:pick,answer:q.answers,ok,hint}
+ if(ok)chime()
+ }
+ if(op==='next'&&review){
+ r.rows.push(review);delete r.review;delete r.hint;pick=[];review=null;hint=false
+ if(r.rows.length===(r.k===36?20:5)){
+ const score=r.rows.filter(x=>x.ok).length*100/r.rows.length
+ attempt={...r,score,at:Date.now(),id:crypto.randomUUID(),pending:school.student}
+ state.events.push(attempt);delete state.run;screen='result';save()
+ island.world.result('rail',r.k-1,score,r.practice,r.rows.map(x=>[0,0,0,0,x.ok]))
+ sync()
+ }
+ }
+ save();draw(['back','next','resume','game','try','report','cert'].includes(op))
+ if(op==='stop')document.querySelector('#rr .rrGame')?.scrollIntoView({block:'center'})
+}
+setInterval(()=>{if(screen==='play'&&state.run&&document.getElementById('rr')&&!document.hidden&&document.hasFocus())state.run.seconds++},1000)
+async function sync(initial=false){
+ if(!school.student||saving)return
+ saving=true
+ try{
+ const pending=state.events.filter(e=>e.pending)
+ if(initial){
+ const old=await school.railRPC({}),ids=new Set(state.events.map(e=>e.id))
+ for(const e of old)if(!ids.has(e.id))state.events.push({...e,pending:false})
+ }
+ for(const e of pending){await school.railRPC({payload:e});e.pending=false}
+ online=true;save()
+ }catch{online=false}finally{saving=false;if(screen==='map'&&document.activeElement?.id!=='rrName')draw();if(online&&state.events.some(e=>e.pending))sync()}
+}
+async function teacher(id){
+ const el=document.getElementById('rrTeacher')
+ if(!el)return
+ try{const events=await school.railRPC({pupil:id});el.innerHTML=report(events,true)}
+ catch{el.textContent=t('Railway results unavailable. Check the Railway SQL setup.','දුම්රිය චාරිකාවේ ප්‍රතිඵල ලබාගත නොහැක. SQL සැකසුම පරීක්ෂා කරන්න.')}
+}
+function slide(index){
+ if(!current?.click||review)return
+ pick=[String(current.values[Number(index)])]
+ const box=document.querySelector('#rr .rrAxis')
+ if(!box)return
+ const wrap=document.createElement('div');wrap.innerHTML=board(current)
+ box.innerHTML=wrap.querySelector('.rrAxis').innerHTML
+ document.querySelector('#rr .rrAnswer').textContent=pick[0]
+}
+return {view,act,histories,slide,names,badge,teacher,sync,progress:()=>[count(),36]}
+})()

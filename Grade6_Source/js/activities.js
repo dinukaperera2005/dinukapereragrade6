@@ -288,7 +288,7 @@ function dashboard(){
 }
 function availableGames(){
  const practice=pv.progress(),academy=farm.progress()
- return {5:[practice.done+Number(completed()===total),practice.size+1],24:[academy.done,academy.size]}
+ return {25:railway.progress(),5:[practice.done+Number(completed()===total),practice.size+1],24:[academy.done,academy.size]}
 }
 function starCount(score){return score>=90?3:score>=75?2:score>=50?1:0}
 function scoreLabel(score,timed=false){
@@ -307,6 +307,7 @@ function progressData(){
  add('detective',labels.detective,game.history)
  add('place',labels.place,pv.histories())
  add('farm',labels.farm,farm.histories())
+ add('rail',railway.names(),railway.histories())
  const modules=tree[3][1].map(id=>{
   const ids=tree[id][1]
   const [done,size]=ids.reduce(([d,s],n)=>[d+(topics[n]?.[0]||0),s+(topics[n]?.[1]||0)],[0,0])

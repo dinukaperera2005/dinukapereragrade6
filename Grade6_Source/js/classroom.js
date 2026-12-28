@@ -281,7 +281,7 @@ async function teacherPage(id,notice=''){
  events.push(...batch.items)
  if(batch.items.length<250)break
  }
- selected=r;detail(r,usage);message(notice)
+ selected=r;detail(r,usage);railway.teacher(r.id);message(notice)
  }catch{if(current())message(t('Could not load records. Check your connection and refresh.','දත්ත ලබාගත නොහැක. සම්බන්ධතාව පරීක්ෂා කර යළි උත්සාහ කරන්න.'))}finally{done()}
 }
 function detail(r,usage){
@@ -290,6 +290,7 @@ function detail(r,usage){
  ${cards([[t('Completed','අවසන් කළ'),r.completed+'/67'],[t('Average','සාමාන්‍යය'),avg(r)],[t('Attempts','උත්සාහ'),r.attempts],[t('Practice','පුහුණුව'),r.practice_count],[t('Active min ≈','මිනිත්තු ≈'),mins(r.active_seconds)]])}
  <p>${t('Last active','අවසන් වරට භාවිත කළේ')} · ${stamp(r.last_seen)} · ${r.hints} ${t('hints','ඉඟි')}</p>
  <div class="tools">${button('↓ CSV · '+t('Attempts','උත්සාහ'),'export')}</div>
+ <details><summary>🚂 ${t("Number Line · separate report","සංඛ්‍යා රේඛාව · වෙනම වාර්තාව")}</summary><div id="rrTeacher" class="railway">${t("Loading…","ලබා ගනිමින්…")}</div></details>
  ${me.notes&&r.enabled?`<details><summary>💌 ${t('Encourage this student','දිරිගැන්වීමේ පණිවිඩයක්')}</summary><p>${t('Replaces the previous note. Visible on the student’s island after reload.','පෙර පණිවිඩය වෙනුවට මෙය දිස් වේ. පිටුව නැවත පූරණය කළ විට සිසුවාගේ දූපතේ පෙන්වයි.')}</p><form data-action="encourage"><label>${t('Message','පණිවිඩය')}<textarea name="note" maxlength="300" required rows="3" style="width:100%;font:inherit"></textarea></label><button>${t('Send','යවන්න')}</button></form><button data-do="eraseNote">${t('Clear note','පණිවිඩය ඉවත් කරන්න')}</button></details>`:''}
  <details><summary>${t('Manage student','ශිෂ්‍ය ගිණුම කළමනාකරණය')}</summary>
  ${me.management?`<form data-action="edit"><label>${t('Name','නම')}<input name="name" required maxlength="60" value="${field(r.name)}"></label><label>${t('Class','පන්තිය')}<input name="class_name" required maxlength="60" value="${field(r.class_name)}"></label><label>${t('Medium','මාධ්‍යය')}<select name="medium"><option value="si">සිංහල</option><option value="en" ${r.medium==='en'?'selected':''}>English</option></select></label>${save}</form>`:t('Update the classroom Edge Function to edit or permanently delete accounts.','ගිණුම් සංස්කරණයට හෝ ස්ථිරව මකා දැමීමට classroom Edge Function යාවත්කාලීන කරන්න.')}
@@ -416,5 +417,6 @@ if(enabled){
  dialog().addEventListener('close',()=>{dialog().innerHTML='';rows=[];selected=null})
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 }
-return {syncIsland,bar,record,recent:()=>recent().reverse(),loading,teacherPage,read,write,verify,login,enabled,get me(){return me},get student(){return student}}
+async function railRPC(body){await refreshSession();return request("/rest/v1/rpc/rail_results",body,auth.access_token)}
+return {railRPC,syncIsland,bar,record,recent:()=>recent().reverse(),loading,teacherPage,read,write,verify,login,enabled,get me(){return me},get student(){return student}}
 })()

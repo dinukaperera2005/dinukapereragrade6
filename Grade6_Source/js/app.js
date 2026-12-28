@@ -155,6 +155,7 @@ function moduleIllustration(i,id){
 function coursePage(){
  const tree=syllabus(),[name,children]=tree[page||1]
  if(page===24)return farm.view()
+ if(page===25)return railway.view()
  if(page>=26&&page<=30)return fieldTrips.view()
  if(!children?.length){
    const index=tree[coursePath().at(-2)][1].indexOf(page)
@@ -865,7 +866,8 @@ function createWorld(data,save,paint){
  for(let i=1;i<names.length;i++)add(0,'place'+i,names[i][1],ph[i],i===10)
  const fh=farm.histories()
  farm.names().forEach((title,i)=>add(1,'farm'+i,title,fh[i]))
- ids.slice(2).forEach((id,i)=>{for(let j=0;j<sizes[i+2];j++){
+ const railHistory=railway.histories();railway.names().forEach((name,i)=>add(2,"rail"+i,name,railHistory[i]))
+ ids.slice(2).forEach((id,i)=>{if(id===25)return;for(let j=0;j<sizes[i+2];j++){
  const key=id+'.'+j,done=!!data.won[key]
  sets[i+2].push({key,title:t('Mission ','මෙහෙයුම ')+(j+1),done,score:null,top:0,clean:data.clean?.[key]})
  }})
@@ -889,7 +891,7 @@ function createWorld(data,save,paint){
  ['🌳',n>=2,t('2 activities','ක්‍රියාකාරකම් 2ක්')],
  ['🏡',n>=5,t('5 activities','ක්‍රියාකාරකම් 5ක්')],
  ['🏪',find('farm7')&&find('farm11'),t('Addition Factory + Change Counter','එකතු කිරීමේ වැඩපොළ හා ඉතිරි මුදල් දෙමු')],
- ['🚂',sets[2].every(x=>x.done),t('Finish Number Line','සංඛ්‍යා රේඛාව අවසන් කරන්න')],
+ ['🚂',sets[2].every(x=>x.done)||Object.keys(data.won).filter(k=>k.startsWith('25.')).length===5,t('Finish Number Line','සංඛ්‍යා රේඛාව අවසන් කරන්න')],
  ['⛲',sets[3].some(x=>x.done)&&sets[4].some(x=>x.done),t('One each in Angles and Time','කෝණ හා කාලය යන පාඩම් දෙකෙන් එක බැගින්')],
  ['🎡',sets.slice(5).every(g=>g.some(x=>x.done)),t('Try all three Numbers II topics','සංඛ්‍යා II පාඩම් තුනෙන් එක බැගින්')],
  ['🦌',best>=75,t('Score 75%','75%ක් ලබාගන්න')],['🦩',high>=3,t('90% in 3 games','ක්‍රීඩා 3කින් 90% බැගින්')],
@@ -930,7 +932,7 @@ function createWorld(data,save,paint){
  const key=area+i,row=catalogue().flat().find(x=>x.key===key)
  if(!row)return
  const right=questions?.filter(q=>q[4]===true).length??0
- const h=area==='farm'?farm.histories()[i]:area==='place'?pv.histories()[i]:game.history[i]
+ const h=area==='rail'?railway.histories()[i]:area==='farm'?farm.histories()[i]:area==='place'?pv.histories()[i]:game.history[i]
  const prev=(h||[]).slice(0,-1)
  if(!practice&&!row.timed&&score===100)day().better=1
  const better=!practice&&(prev.length?score>Math.max(...prev):false)
@@ -952,7 +954,7 @@ function createWorld(data,save,paint){
  const k=i+j*6,item=data.layout?.[k]
  if(chosen===null&&(!item||!allowed.includes(item)))return ''
  return '<button class="wSpot '+(chosen===null?'filled':'')+'" type="button" style="left:'+x+'%;top:'+y+'%" onclick="island.world.place('+k+')" aria-label="'+t('Decoration spot ','සැරසිලි තැබිය හැකි තැන ')+(k+1)+'">'+(item&&allowed.includes(item)?item:chosen!==null?'＋':'·')+'</button>'
- }).join('')+'<i class="wCloud">☁️</i><i class="wBoat">⛵</i><i class="wFly">'+(j?'🕊️':'🦋')+'</i>'+(j?'':'<i class="wTrain">🚂</i>')+'<i class="wFalls"></i>'
+ }).join('')+'<i class="wCloud">☁️</i><i class="wBoat">⛵</i><i class="wFly">'+(j?'🕊️':'🦋')+'</i>'+(j?'':'<i class="wTrain">'+railway.badge()+'🚂'+'🚃'.repeat(Math.floor(railway.progress()[0]/10))+'</i>')+'<i class="wFalls"></i>'
  }
  let allowed=[],growth=0
  function show(){
@@ -1137,7 +1139,7 @@ const island=(()=>{
  }).join('')||t('No reviews yet. Missed practice missions will appear here.','දැනට නැවත පුහුණු වීමට ගැටලු නැත.')
  }
  if(tab===2)body=teach()
- if(tab===3)body=[['🌱',built>0,t('First building','පළමු ගොඩනැඟිල්ල')],['💪',data.fixes>0,t('Correct a mistake on retry','නැවත උත්සාහ කර වරදක් නිවැරදි කරන්න')],['🎓',data.teaching,t('Explain a rounding error','වටයීමේ වරදක් පැහැදිලි කරන්න')],['⭐',wins.length>=10,t('Solve 10 different missions','වෙනස් මෙහෙයුම් 10ක් විසඳන්න')],['🌏',built===8,t('Build all eight landmarks','ස්ථාන අටම ගොඩනඟන්න')],['🏆',wins.length===41,t('Solve all 41 practice missions','පුහුණු මෙහෙයුම් 41ම විසඳන්න')]].map(([icon,on,label])=>'<div class="iline">'+icon+' '+label+'<b>'+(on?'✓ '+t('Earned','ලැබුණා'):'○')+'</b></div>').join('')
+ if(tab===3)body=[['🌱',built>0,t('First building','පළමු ගොඩනැඟිල්ල')],['💪',data.fixes>0,t('Correct a mistake on retry','නැවත උත්සාහ කර වරදක් නිවැරදි කරන්න')],['🎓',data.teaching,t('Explain a rounding error','වටයීමේ වරදක් පැහැදිලි කරන්න')],['⭐',wins.length>=10,t('Solve 10 different missions','වෙනස් මෙහෙයුම් 10ක් විසඳන්න')],['🌏',built===8||built===7&&!counts[25][0]&&wins.some(k=>k.startsWith('25.')),t('Build all eight landmarks','ස්ථාන අටම ගොඩනඟන්න')],['🏆',wins.filter(k=>!k.startsWith('25.')).length===36,t('Solve all 36 practice missions','පුහුණු මෙහෙයුම් 36ම විසඳන්න')]].map(([icon,on,label])=>'<div class="iline">'+icon+' '+label+'<b>'+(on?'✓ '+t('Earned','ලැබුණා'):'○')+'</b></div>').join('')
  return css+'<div id="isle"><div class="imenu">'+menu+'</div><div class="ibody" aria-live="polite">'+(c?.note?'<p class="inote">💌 <b>'+t('From your teacher','ගුරුවරයාගෙන්')+'</b><br>'+esc(c.note)+'</p>':'')+body+'<small id="worldStatus">'+status()+'</small></div></div>'
  }
  function teach(){
@@ -1159,6 +1161,7 @@ const island=(()=>{
 
 restorePage()
 island.connect()
+railway.sync(true)
 // Optional enhancement. Keep ordinary navigation usable even if the bundle fails.
 const trailScript=document.createElement('script')
 trailScript.src='js/trail-ui.js?v=3'
