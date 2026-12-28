@@ -3,7 +3,7 @@ const names=()=>[
  ['🔎',gameName(),t('Follow seven number missions.','මෙහෙයුම් හතකින් සංඛ්‍යා හඳුනාගන්න.')],
  ['🏗️',t('Number Builder','සංඛ්‍යා ගොඩනඟමු'),t('Arrange cards under two rules.','කොන්දේසි දෙකට ගැළපෙන ලෙස ඉලක්කම් සකසන්න.')],
  ['🏦',t('Millionaire Bank','මිලියන බැංකුව'),t('Deposit the exact amount.','අවශ්‍ය මුදල හරියටම තැන්පත් කරන්න.')],
- ['🔬',t('Place Value Scanner','ස්ථානීය අගය විමසමු'),t('Inspect a digit and move it.','ඉලක්කමක් තෝරා එහි ස්ථානය වෙනස් කරන්න.')],
+ ['🔬',t('Place Value Scanner','ස්ථානීය අගය විමසමු'),t('Move the yellow digit one place.','කහ පාට ඉලක්කම එක් ස්ථානයක් ගෙන යන්න.')],
  ['📝',t('Find the Mistake · Be the Teacher','ගුරුවරයා වී වැරැද්ද සොයමු'),t('Mark and correct a pupil’s answer.','පිළිතුර පරීක්ෂා කර වැරදි නිවැරදි කරන්න.')],
  ['🔐',t('Crack the Vault','රහස් සේප්පුව'),t('Use clues to unlock a six-digit code.','ඉඟිවලින් රහස් අංකය සොයන්න.')],
  ['🏆',t('Biggest Number Battle','සංඛ්‍යා සටන'),t('Build both extremes with the same cards.','එකම ඉලක්කම්වලින් ලොකුම හා කුඩාම සංඛ්‍යා සාදන්න.')],
@@ -123,12 +123,12 @@ function story(q,i){
  t(`A reservoir holds ${amount} litres of water. Which number shows how many litres of water it holds?`,`ජලාශයක ඇති ජල ප්‍රමාණය ලීටර් ${count}. එම ලීටර් ගණන ඉලක්කම්වලින් ලියා ඇති පිළිතුර තෝරන්න.`)
  ][i]
 }
-function promptFor(q,k,i){
+function promptFor(q,k,i,playing=false){
  const {n,p}=q
  switch(k){
  case 1:return t(`Build the greatest number with ${q.cards[0]} in the ${place(q.cards.length-1-q.fixed)} place and ${q.cards[1]} in the ones place.`,` ${place(q.cards.length-1-q.fixed)} ස්ථානයේ ${q.cards[0]} ද, එකස් ස්ථානයේ ${q.cards[1]} ද ඇති විශාලතම සංඛ්‍යාව සාදන්න.`)
  case 2:return t('Deposit exactly ','හරියටම මේ මුදල තැන්පත් කරන්න — ')+t('Rs. ','රු. ')+fmt(q.right)
- case 3:return t('Move the highlighted digit one place ','පාට කළ ඉලක්කම එක් ස්ථානයක් ')+(q.move>0?t('left','වමට'):t('right','දකුණට'))+t('. What value will it represent?',' ගෙන ගිය විට එයින් නිරූපිත අගය කීයද?')+'<br>'+marked(n,p)
+ case 3:return t('What value will the yellow '+digit(n,p)+' represent one place '+(q.move>0?'to the left':'to the right')+'?', 'කහ පාට '+digit(n,p)+' ඉලක්කම එක් ස්ථානයක් '+(q.move>0?'වමට':'දකුණට')+' ගෙන ගිය විට එයින් නිරූපණය වන අගය කීය ද?')+(playing?'':'<br>'+marked(n,p))
  case 4:return marked(n,p)+'<br>'+t('A pupil says the highlighted digit represents ','සිසුවෙක් පාට කළ ඉලක්කමේ අගය ලෙස ලියා ඇත්තේ ')+fmt(q.claim)+t('. Is that correct?',' යි. එය නිවැරදිද?')
  case 5:{
  const a=q.right
@@ -169,9 +169,14 @@ function controls(q,k,i){
  if(k===5||k===7)return `<div class="pvCode">${q.input.padEnd(k===5?6:1,'_')}</div><div class="pvKeys">${range(10).map(j=>action(j,j)).join('')}${action('⌫',-1)}</div>`
  let before=''
  if(k===3){
- const j=q.scan, picked=q.picked??q.p, v=digit(q.n,picked)
- before='<p>'+t('Tap a digit, then move it with the arrows.','ඉලක්කමක් තෝරා ඊතලවලින් එහි ස්ථානය වෙනස් කරන්න.')+'</p>'+'<div class="pvSlots">'+[...String(q.n)].map((v,x)=>action(v,100+6-x,6-x===picked)).join('')+'</div>'+
- '<div class="pvSlots">'+range(7).map(x=>'<span>'+(6-x===j?v:'·')+'</span>').join('')+'</div>'+action('←',-1)+' '+place(j)+' · '+v+' × '+fmt(10**j)+' = '+fmt(v*10**j)+' '+action('→',-2)
+ const left=q.move>0,moved=q.scan===q.p+q.move&&q.picked==null
+ const pos=moved?q.p+q.move:q.p,v=digit(q.n,q.p)
+ const label=left?t('← Move one place left','← එකක් වමට'):t('Move one place right →','එකක් දකුණට →')
+ const rule=left?t('One place left multiplies the value by 10.','එක් ස්ථානයක් වමට යන විට අගය 10න් ගුණ වේ.'):t('One place right divides the value by 10.','එක් ස්ථානයක් දකුණට යන විට අගය 10න් බෙදේ.')
+ before='<div class="digitMove"><div class="digitTrack">'+[...String(q.n)].map((d,x)=>'<span class="'+(6-x===pos?'lit':moved&&6-x===q.p?'origin':'')+'">'+(6-x===pos?v:moved?'·':d)+'</span>').join('')+'</div>'+
+ '<p role="status">'+(moved?t('Only the yellow digit is shown. Choose its new value below.','දැන් පෙන්වන්නේ කහ පාට ඉලක්කම පමණයි. එහි නව අගය පහතින් තෝරන්න.'):t('Press the arrow to see where the yellow digit goes.','කහ පාට ඉලක්කම යන තැන බලන්න ඊතලය ඔබන්න.'))+'</p>'+
+ btn(moved?t('↶ Show original number','↶ මුල් සංඛ්‍යාව බලන්න'):label,'pv.act('+(moved?-2:-1)+')','go')+
+ '<p>'+rule+'</p></div>'
  }
  if(k===4)before=action(t('Correct','නිවැරදියි'),'true',q.verdict===true)+action(t('Incorrect','වැරදියි'),'false',q.verdict===false)+'<p>'+t('Select the actual value.','නිවැරදි අගය තෝරන්න.')+'</p>'
  return before+'<div class="choices">'+q.opts.map((v,j)=>action(k===9?form(v,i+1):fmt(v),j,q.choice===v)).join('')+'</div>'
@@ -223,9 +228,9 @@ function act(v){
    q.touched=true;q.cash[j]=Math.max(0,Math.min(9,q.cash[j]+Math.sign(v)))
  }else if(k===5||k===7){
    q.input=v<0?q.input.slice(0,-1):k===7?String(v):(q.input+v).slice(0,6)
- }else if(k===3&&(v>=100||v<0)){
-   if(v>=100)q.picked=v-100
-   q.scan=Math.max(0,Math.min(6,v>=100?v-100:q.scan+(v===-1?1:-1)))
+ }else if(k===3&&v<0){
+   delete q.picked
+   q.scan=q.p+(v===-1?q.move:0)
  }else if(k===4&&typeof v==='boolean')q.verdict=v
  else{
    q.choice=q.opts[v]
@@ -285,7 +290,7 @@ function view(){
  const steps=k===10?`<div class="pvClock">⏱ <b id="pvTime">${Math.max(0,Math.ceil((r.end-Date.now())/1000))}</b> ${t('sec','තත්පර')} · ${t('Answered','පිළිතුරු දුන් ගණන')} ${i}</div>`:
  questionRail(i,r.qs.map(x=>selected(x,k)!==null),'pv.jump')
  const next=i<4?i+1:missing
- return head.replace('case pv','case pv playing')+playToolbar()+steps+'<h3 class="playPrompt">'+promptFor(q,k,i)+'</h3>'+controls(q,k,i)+
+ return head.replace('case pv','case pv playing')+playToolbar()+steps+'<h3 class="playPrompt">'+promptFor(q,k,i,true)+'</h3>'+controls(q,k,i)+
  (k===10?'':`<div class="playActions">${i?btn('← '+t('Back','ආපසු'),'pv.jump('+(i-1)+')'):''}
  ${next>=0&&next!==i?btn(t('Next →','ඊළඟ →'),'pv.jump('+next+')','go'):''}
  ${missing<0?btn(t('Submit all five','පිළිතුරු පහම යවන්න'),'pv.finish('+k+')','go'):i===4&&missing===i?'<p>'+t('Complete your answer to submit.','යැවීමට පිළිතුර සම්පූර්ණ කරන්න.')+'</p>':''}</div>`)+'</div>'

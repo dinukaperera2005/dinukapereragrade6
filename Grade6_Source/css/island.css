@@ -144,3 +144,11 @@ body.worldFull:has(#isle.wBig){overflow:hidden}
 #rr .railway:has(+ .gapPick) .rrAxis:not(.vert) .rrTick{min-width:0;flex:1 1 0;font-size:clamp(13px,3.6vw,18px)}
 #rr .gapPick~.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #rr .gapPick~.choices button{width:100%;min-width:0}
+
+.digitMove{margin:16px auto;max-width:640px;text-align:center}
+.digitTrack{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,1vw,8px);max-width:440px;margin:auto}
+.digitTrack span{background:var(--wash);border:1px solid #88aaa780;border-radius:10px;font:bold clamp(20px,4vw,28px)/2 system-ui}
+.digitTrack .lit{background:#ffda72;color:#482900;border-color:#c38912}
+.digitTrack .origin{border:2px dashed #bc8c24}
+.digitMove p{line-height:1.65;margin:12px auto}
+.digitMove button.go{max-width:100%;white-space:normal;line-height:1.6}
