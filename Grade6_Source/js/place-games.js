@@ -184,6 +184,7 @@ function controls(q,k,i){
 let dragged=null
 function start(){
  const k=id(),old=current()
+ if(howToPlay.open('pv',k,()=>start()))return
  state[k]={index:0,qs:range(k===10?1:5).map(i=>make(k,i)),scores:old?.scores||[],end:k===10?Date.now()+60000:0}
  refresh()
 }
@@ -290,7 +291,7 @@ function view(){
  const steps=k===10?`<div class="pvClock">⏱ <b id="pvTime">${Math.max(0,Math.ceil((r.end-Date.now())/1000))}</b> ${t('sec','තත්පර')} · ${t('Answered','පිළිතුරු දුන් ගණන')} ${i}</div>`:
  questionRail(i,r.qs.map(x=>selected(x,k)!==null),'pv.jump')
  const next=i<4?i+1:missing
- return head.replace('case pv','case pv playing')+playToolbar()+steps+'<h3 class="playPrompt">'+promptFor(q,k,i,true)+'</h3>'+controls(q,k,i)+
+ return head.replace('case pv','case pv playing')+playToolbar('pv',k)+steps+'<h3 class="playPrompt">'+promptFor(q,k,i,true)+'</h3>'+controls(q,k,i)+
  (k===10?'':`<div class="playActions">${i?btn('← '+t('Back','ආපසු'),'pv.jump('+(i-1)+')'):''}
  ${next>=0&&next!==i?btn(t('Next →','ඊළඟ →'),'pv.jump('+next+')','go'):''}
  ${missing<0?btn(t('Submit all five','පිළිතුරු පහම යවන්න'),'pv.finish('+k+')','go'):i===4&&missing===i?'<p>'+t('Complete your answer to submit.','යැවීමට පිළිතුර සම්පූර්ණ කරන්න.')+'</p>':''}</div>`)+'</div>'

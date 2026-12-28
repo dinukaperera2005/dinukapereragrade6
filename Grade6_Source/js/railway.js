@@ -316,7 +316,7 @@ function play(){
  else if(q.options)controls=q.options.map((v,j)=>B(esc(v),'opt'+j,pick.includes(v)?'chosen':'')).join('')
  else if(!q.click)controls='<input id="rrInput" type="text" maxlength="8" aria-label="'+t('Your answer','ඔබේ පිළිතුර')+'" value="'+esc(pick[0]||'')+'" oninput="railway.typed(this)" onkeydown="if(event.key===\'Enter\')railway.act(\'check\')">'+B('−','minus')
  }
- return '<div class="panel case playing">'+playToolbar()+'<strong>'+names()[r.k-1]+' · '+(r.practice?t('Practice','පුහුණුව'):t('Adventure','දුම්රිය චාරිකාව'))+'</strong>'+questionRail(i,flags(r),'railway.jump')+
+ return '<div class="panel case playing">'+playToolbar('rail',r.k)+'<strong>'+names()[r.k-1]+' · '+(r.practice?t('Practice','පුහුණුව'):t('Adventure','දුම්රිය චාරිකාව'))+'</strong>'+questionRail(i,flags(r),'railway.jump')+
  '<p>'+esc(q.info)+'</p><h3 class="playPrompt">'+esc(q.prompt)+'</h3><div class="railway">'+board(q)+'</div>'+selectionGuide(q)+'<div class="'+(q.options?'choices':'rrControls')+'">'+controls+'</div><div class="rrAnswer">'+(!paired(q)&&(q.options||q.click||q.open)?pick.map((x,j)=>'<b>'+(q.open?['0 → ','A = ','I = '][j]:q.k===17?t(['Top ','Bottom '],['මුදුන ','පතුල '])[j]:'')+(q.train?'🚃 ':'')+esc(describe(q,x))+'</b>').join(' '):'')+'</div>'+
  B(t('Clear','මකන්න'),'clear')+(q.hint?B('💡 '+t('Hint','ඉඟිය'),'hint'):'')+'<p role="status" id="rrNote">'+(hint?esc(q.hint):'')+'</p><div class="playActions">'+(i?B('← '+t('Back','ආපසු'),'previous'):'')+B(r.editing||i+1===n?t('Review answers','පිළිතුරු නැවත බලන්න'):t('Next →','ඊළඟ →'),'check','go')+'</div></div>'
 }
@@ -364,7 +364,7 @@ function choose(v){
  else if(pick.includes(x))pick=pick.filter(value=>value!==x)
  else if(pick.length<current.answers.length)pick.push(x)
 }
-function act(action){
+function act(action,confirmed=false){
  const n=Number(action.replace(/^\D+/,'')),op=action.replace(/\d+$/,''),r=state.run,q=current,field=document.getElementById('rrInput')
  if(field)pick=[field.value.trim().replace(/−/g,'-')]
 
@@ -377,7 +377,8 @@ function act(action){
  if(op==='report')screen='report'
  if(op==='cert'&&count()===36)screen='cert'
  if(op==='game'||op==='try'||op==='resume'){
- if(op!=='resume'&&r&&(r.k!==n||r.practice!==(op==='try'))&&!confirm(t('Start another game? This replaces the unfinished round.','වෙනත් ක්‍රීඩාවක් ඇරඹුවොත් දැනට අවසන් නොකළ වටය ඉවත් වෙනවා. ඉදිරියට යමු ද?')))return
+ if(op!=='resume'&&r&&(r.k!==n||r.practice!==(op==='try'))&&!confirmed&&!confirm(t('Start another game? This replaces the unfinished round.','වෙනත් ක්‍රීඩාවක් ඇරඹුවොත් දැනට අවසන් නොකළ වටය ඉවත් වෙනවා. ඉදිරියට යමු ද?')))return
+ if(op!=='resume'&&(!r||r.k!==n||r.practice!==(op==='try'))&&howToPlay.open('rail',n,()=>act(action,true)))return
  if(op!=='resume'&&(!r||r.k!==n||r.practice!==(op==='try')))state.run={k:n,seed:20000000+Math.floor(Math.random()*10000000),practice:op==='try',rows:[],seconds:0}
  practiceMode=state.run.practice;section=station(state.run.k);screen='play';restorePick(state.run)
  }

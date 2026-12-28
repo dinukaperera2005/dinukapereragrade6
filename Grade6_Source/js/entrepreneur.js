@@ -651,6 +651,7 @@ function task(k,i){
 function start(k){
  const p=player()
  if(mode==='adventure'&&(!p||k>0&&!p.history[k-1].length||p.round&&!p.round.done))return
+ if(howToPlay.open('farm',k,()=>start(k)))return
  const r={k,i:0,qs:(k>=5?Array.from:shuffle)(range(count(k)).map(i=>task(k,i))),started:Date.now(),done:false}
  if(mode==='adventure')p.round=r
  else demo=practices()[k]=r
@@ -794,7 +795,7 @@ function play(r){
  const {k,i,qs}=r,q=current()
  if(r.done)return review(r)
  const choices=k===0?(placeTask(q)[2]||spots().map(x=>x.join(' '))):k===2?labels().map((x,j)=>ops[j]+' '+x):[]
- return `<div class="panel case playing">${playToolbar()}<strong>${titles()[k]}</strong>
+ return `<div class="panel case playing">${playToolbar('farm',k)}<strong>${titles()[k]}</strong>
  ${questionRail(i,qs.map(z=>ready(z,k)),"farm.jump")}
  ${k===4?'<p>'+t('Your time includes breaks. Aim for accuracy first.','ගතවන කාලයට විවේක කාලයත් ඇතුළත්. මුලින්ම නිවැරදිව පිළිතුරු දෙන්න.')+'</p>':''}
  ${k===8&&i===4&&mode==='adventure'&&!player().investment?'<p>'+t('Your first garden costs the total on this final bill. It will be paid once from your farm balance, regardless of your answers.','ඔබේ පළමු වගාවට වැය වන්නේ මේ අවසන් බිලේ එකතුවයි. පිළිතුරු කුමක් වුවත් ඒ මුදල ගොවිපොළේ ශේෂයෙන් එක් වරක් පමණක් ගෙවනවා.')+'</p>':''}

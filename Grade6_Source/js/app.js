@@ -496,8 +496,67 @@ function animateView(){
   [{opacity:0,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],
   {duration:320,delay:Math.min(i,6)*48,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'}))
 }
-function playToolbar(){
- return `<div class="playToolbar"><button type="button" onclick="toggleSound()" aria-pressed="${soundOn}">${soundOn?t('🔊 Sound on','🔊 හඬ සක්‍රියයි'):t('🔇 Sound off','🔇 හඬ අක්‍රියයි')}</button><button class="focusToggle" type="button" onclick="togglePlayFocus()" aria-pressed="false">${t('⛶ Focus mode','⛶ අවධානය යොමු කරමු')}</button></div>`
+// Practice examples are independent of saved answers and scores.
+const howToPlay=(()=>{
+ const seen=new Set()
+ function kind(area,k){
+  if(area==='grid')return k===0?'grid':''
+  if(area==='pv')return ({1:'cards',2:'money',3:'move',4:'check',6:'cards'})[k]
+  if(area==='farm')return ({2:'operation',7:'add',10:'subtract',11:'money',30:'money'})[k]
+  if([3,8].includes(k))return 'gaps'
+  if([6,10,15,19,20,23,28].includes(k))return 'mark'
+  return ({17:'ice',22:'order',31:'between',32:'zero',34:'ends'})[k]
+ }
+ function example(id){
+  const tap=t('Tap','ඔබන්න')
+  const line='0 ─ 2 ─ 4 ─ 6'
+  switch(id){
+   case 'grid':return ['3   7   2   9',[3,7,2,9],[3,2],[t('Find 372. Tap its first digit.','372 සොයන්න. පළමු ඉලක්කම ඔබන්න.'),t('Tap the last digit. The middle digit is included.','අවසන් ඉලක්කම ඔබන්න. මැද ඉලක්කමත් ඇතුළත් වෙනවා.')]]
+   case 'cards':return ['8  3  5',[3,5,8],[8,5,3],[t('Make the greatest number. Choose the largest card first.','විශාලතම සංඛ්‍යාව සාදන්න. මුලින් විශාලම කාඩ්පත ඔබන්න.'),t('Choose the larger remaining digit.','ඉතිරි ඉලක්කම් දෙකෙන් විශාල එක ඔබන්න.'),t('Use the last card.','අවසන් කාඩ්පත ඔබන්න.')]]
+   case 'move':return ['4  [3]  0',['←','→',3,30],[ '→',3],[t('Move 3 one place right.','3 එක් ස්ථානයක් දකුණට ගෙන යන්න.'),t('It is now in the ones place. Choose its value.','දැන් 3 එකස් ස්ථානයේ. එහි අගය තෝරන්න.')]]
+   case 'money':return [t('Make Rs. 11','රු. 11ක් සාදන්න'),['+ 1','+ 10'],['+ 10','+ 1'],[t('Add ten rupees first.','මුලින් රුපියල් දහයක් එකතු කරන්න.'),t('Add one more rupee.','තවත් රුපියලක් එකතු කරන්න.')]]
+   case 'check':return ['[2] 7   →   20',[t('Correct','නිවැරදියි'),t('Incorrect','වැරදියි'),2,20],[t('Correct','නිවැරදියි'),20],[t('Does the 2 in 27 represent 20?','27 හි 2 න් නිරූපණය වන්නේ 20 ද?'),t('Now choose its value too.','දැන් එහි අගයත් තෝරන්න.')]]
+   case 'operation':return ['6  □  2  =  8',['+','−',8,4],['+',8],[t('Choose the operation.','ගණිත කර්මය තෝරන්න.'),t('Tap the answer here. In the game, type it.','මෙහි පිළිතුර ඔබන්න. ක්‍රීඩාවේදී එය ලියන්න.')]]
+   case 'add':case 'subtract':return [id==='add'?'31 + 12':'55 − 12',[3,4],[3,4],[t('The answer is 43. Enter the ones first.','පිළිතුර 43 යි. මුලින් එකස් ස්ථානයේ ඉලක්කම ඔබන්න.'),t('Now enter the tens digit.','දැන් දහයස්ථානයේ ඉලක්කම ඔබන්න.')]]
+   case 'gaps':return ['2 ─ 4 ─ A ─ B',[8,6,10],[6,8],[t('Count in twos. Choose A first.','දෙකෙන් දෙක ගණන් කරන්න. මුලින් A තෝරන්න.'),t('Choose B next.','දැන් B තෝරන්න.')]]
+   case 'mark':return [line,[0,2,4,6],[4],[t('Each gap is 2. Tap the second mark after zero.','පරතරයක අගය 2 යි. බින්දුවට පසු දෙවැනි ලකුණ ඔබන්න.')]]
+   case 'ice':return ['▲ +10 m   ·   0 m   ·   ▼ −20 m',[-20,0,10],[10,-20],[t('Choose the top above sea level.','මුහුදු මට්ටමට ඉහළින් ඇති මුදුන තෝරන්න.'),t('Choose the bottom below sea level.','මුහුදු මට්ටමට පහළින් ඇති පතුල තෝරන්න.')]]
+   case 'zero':return ['A ─ B ─ C ─ D ─ E',['B','C',-2,2],['C',-2,2],[t('Set C to zero. Each gap is one.','C බින්දුව ලෙස තෝරන්න. පරතරයක අගය 1 යි.'),t('Choose A, two steps left.','පියවර දෙකක් වමට ගොස් A හි අගය තෝරන්න.'),t('Choose E, two steps right of zero.','බින්දුවේ සිට පියවර දෙකක් දකුණට ගොස් E හි අගය තෝරන්න.')]]
+   case 'ends':return ['□ ─ 3 ─ □',[2,3,4],[2,4],[t('Choose the neighbour just before 3.','3 ට පෙර ඇති යාබද නිඛිලය තෝරන්න.'),t('Now choose the next integer after 3.','දැන් 3 ට පසු ඇති යාබද නිඛිලය තෝරන්න.')]]
+   case 'between':return ['1 ─ 2 ─ 3 ─ 4',[1,2,3,4],[2,3],[t('Skip the endpoints. Start just after 1.','දෙකෙළවර අත්හරින්න. 1 ට පසු ලකුණෙන් අරඹන්න.'),t('Stop just before 4.','4 ට පෙර ලකුණෙන් නවතින්න.')]]
+   case 'order':return ['−2   0   3',[3,-2,0],[-2,0,3],[t('Choose the smallest first.','කුඩාම අගය මුලින් තෝරන්න.'),t('Choose the next larger number.','ඊළඟට වැඩි අගය තෝරන්න.'),t('Finish with the largest.','අවසන් වශයෙන් විශාලම අගය තෝරන්න.')]]
+  }
+ }
+ function open(area,k,start){
+  const id=kind(area,k)
+  if(!id||start&&seen.has(id))return false
+  const [title,choices,steps,tips]=example(id)
+  const box=document.createElement('dialog')
+  box.className='exampleBox';box.setAttribute('aria-labelledby','exTitle')
+  document.body.append(box)
+  const picked=[]
+  function paint(){
+   const done=picked.length===steps.length
+   const value=['add','subtract'].includes(id)?picked.slice().reverse().join(''):id==='money'?'Rs. '+picked.reduce((n,x)=>n+Number(x.slice(2)),0):id==='cards'?picked.join(''):id==='grid'&&done?'372':picked.join(' → ')
+   box.innerHTML='<h2 id="exTitle">'+t('Try an example','උදාහරණයක් කර බලමු')+'</h2><small>'+t('Practice only · No marks','පුහුණුවට පමණයි · ලකුණු නැහැ')+'</small><div class="exVisual">'+title+'</div><p aria-live="polite">'+(done?t('Well done! You can try the activity now.','හරි! දැන් ක්‍රියාකාරකම කර බලමු.'):(picked.length+1)+' / '+steps.length+' · '+tips[picked.length])+'</p><div class="exButtons"></div><p role="status">'+value+'</p>'
+   if(!done)choices.forEach(x=>{
+    const b=document.createElement('button');b.textContent=x;b.disabled=picked.includes(x)
+    b.onclick=()=>{if(x!==steps[picked.length]){box.querySelector('[role=status]').textContent=t('Try again. Tap ','නැවත උත්සාහ කරන්න. මෙය ඔබන්න — ')+steps[picked.length];return}picked.push(x);paint()}
+    box.querySelector('.exButtons').append(b)
+   })
+   const next=document.createElement('button');next.className='exContinue'
+   next.textContent=start?(done?t('Start activity','ක්‍රියාකාරකම අරඹමු'):t('Skip example','උදාහරණය මඟ හරින්න')):t('Back to question','ප්‍රශ්නයට යමු')
+   next.onclick=()=>{seen.add(id);box.close();if(start)start()}
+   box.append(next)
+   if(box.open)(box.querySelector('button:not(:disabled)')||next).focus()
+  }
+  box.onclose=()=>box.remove()
+  paint();box.showModal();return true
+ }
+ return {open,link:(area,k)=>kind(area,k)?`<button type="button" class="exampleLink" onclick="howToPlay.open('${area}',${k})">▶ ${t('Show example','උදාහරණය බලන්න')}</button>`:''}
+})()
+function playToolbar(area,k){
+ return `<div class="playToolbar"><button type="button" onclick="toggleSound()" aria-pressed="${soundOn}">${soundOn?t('🔊 Sound on','🔊 හඬ සක්‍රියයි'):t('🔇 Sound off','🔇 හඬ අක්‍රියයි')}</button><button class="focusToggle" type="button" onclick="togglePlayFocus()" aria-pressed="false">${t('⛶ Focus mode','⛶ අවධානය යොමු කරමු')}</button></div>${howToPlay.link(area,k)}`
 }
 function questionRail(index,flags,handler){
  const first=Math.max(0,Math.min(index-2,flags.length-5))

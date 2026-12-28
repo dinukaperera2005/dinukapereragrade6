@@ -148,6 +148,7 @@ function save(){
 function update(){save();render()}
 function begin(m){
   if((m!==completed()&&!(school.student&&m<completed())&&m!==game.round?.m)||m>=total||game.round&&!game.round.done)return
+ if(howToPlay.open('grid',m,()=>begin(m)))return
   const previous=game.round
   let questions=generate(m)
   if(previous?.m===m){
@@ -248,7 +249,7 @@ function play(r){
   const controls=m===0?'<p>'+t('Tap the first digit, then the last. Use one straight row to the right or one column down. Do not skip squares.','එකම පේළියක දකුණට හෝ එකම තීරුවක පහළට සොයන්න. කොටු මඟ නොහැර පළමු ඉලක්කමත් ඉන්පසු අවසාන ඉලක්කමත් ඔබන්න.')+'</p>'+
     grid(q,a[i],r.start)+'<b>'+t('Selection','තේරීම')+' · '+(a[i]===null?'…':fmt(a[i]))+'</b>':
     '<div class="choices">'+q.options.map((v,k)=>btn(showValue(v,m),'answer(game.round.questions['+i+'].options['+k+'])',v===a[i]?'chosen':'')).join('')+'</div>'
-  return '<div class="panel case playing">'+playToolbar()+'<strong>'+titles()[m]+' · '+t('Attempt ','උත්සාහය ')+(game.history[m].length+1)+'</strong>'+
+  return '<div class="panel case playing">'+playToolbar('grid',m)+'<strong>'+titles()[m]+' · '+t('Attempt ','උත්සාහය ')+(game.history[m].length+1)+'</strong>'+
     questionRail(i,a.map(v=>v!==null),'jump')+
     (m>=5?'<p>'+t('Choose the correct number name.','මේ සංඛ්‍යාව වචනවලින් නිවැරදිව ලියා ඇති පිළිතුර තෝරන්න.')+'</p>':'')+'<h3 class="playPrompt">'+questionText(q,m)+'</h3>'+controls+'<div class="playActions">'+
     (i?btn('← '+t('Back','ආපසු'),'jump('+(i-1)+')'):'')+
