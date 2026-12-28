@@ -1,0 +1,46 @@
+/* Magic Bento for the first-term navigator. */
+main .mathBento{gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+main .mathBento .coursePick{
+ --light:#12b79e;--tint:#d6f7eb;--paint:#09675a;
+ isolation:isolate;position:relative;border-radius:26px;
+ box-shadow:0 4px 0 #0e435414,0 14px 28px #112e4209;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--light) 7%,var(--surface)),var(--surface) 62%);
+}
+main .mathBento .tone1{--light:#9a79ed;--tint:#ebe5ff;--paint:#5b38b5}
+main .mathBento .tone2{--light:#f49732;--tint:#ffedd0;--paint:#a34913}
+.mathBento .cover{background:radial-gradient(ellipse at 56% 46%,#ffffffa8,transparent 65%),radial-gradient(#15345019 1px,transparent 1.2px) 0 0/16px 16px,var(--tint)}
+.mathBento .pickName:lang(si){line-height:1.58}
+.mathBento .pickFoot b{min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:var(--paint);border-radius:15px}
+.mathBento .track i{background:linear-gradient(90deg,var(--paint),var(--light))}
+.mathBento .coursePick:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.mathBento .coursePick::after,.mathBento .coursePick::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .28s}
+.mathBento .coursePick::before{background:radial-gradient(170px circle at var(--mx) var(--my),color-mix(in srgb,var(--light) 17%,transparent),transparent)}
+.mathBento .coursePick::after{padding:2px;background:radial-gradient(230px circle at var(--mx) var(--my),var(--light),transparent);mask:linear-gradient(white 0 0) content-box exclude,linear-gradient(white 0 0)}
+.mathBento .coursePick.lit::before,.mathBento .coursePick.lit::after{opacity:1}
+.mathBento .mathWave{position:absolute;z-index:4;pointer-events:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--light);background:color-mix(in srgb,var(--light) 20%,transparent);animation:mathWave .52s ease-out both}
+@keyframes mathWave{from{transform:translate(-50%,-50%) scale(.3);opacity:.8}to{transform:translate(-50%,-50%) scale(7);opacity:0}}
+@media(min-width:941px){
+ main .mathBento:has(>:nth-child(3)){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+ main .mathBento:has(>:nth-child(3)) .coursePick:first-child{grid-row:span 2}
+ .mathBento:has(>:nth-child(3)) .coursePick:first-child .cover{flex:1;min-height:208px}
+ .mathBento .coursePick:first-child .moduleScene{max-height:215px}
+ main .mathBento:has(>:nth-child(3)) .coursePick:not(:first-child){display:grid;grid-template-columns:36% minmax(0,1fr)}
+ .mathBento:has(>:nth-child(3)) .coursePick:not(:first-child) .cover{padding:32px 0 12px}
+}
+@media(min-width:621px) and (max-width:940px){
+ .mathBento:has(>:nth-child(3)) .coursePick:first-child{grid-column:1/-1}
+}
+@media(max-width:620px){
+ main .mathBento{grid-template-columns:1fr;gap:15px}
+ main .mathBento .coursePick{border-radius:21px}
+ .mathBento .cover{min-height:104px}
+ .mathBento .moduleScene{max-height:122px}
+ .mathBento .pickBody{padding:14px 17px}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ main .mathBento .coursePick:enabled{transform:perspective(950px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:box-shadow .2s,border-color .2s}
+ main .mathBento .coursePick:enabled:hover{border-color:var(--light);box-shadow:0 13px 28px color-mix(in srgb,var(--light) 18%,transparent)}
+ .mathBento .moduleScene{transition:scale .32s}
+ .mathBento .lit .moduleScene{scale:1.05}
+}
+@media(prefers-reduced-motion:reduce){.mathBento .coursePick::after,.mathBento .coursePick::before,.mathBento .mathWave{display:none}}
