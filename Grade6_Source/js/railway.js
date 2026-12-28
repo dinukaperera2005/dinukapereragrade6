@@ -69,6 +69,10 @@ function question(game,i,seed){
  const above=t('Above zero','බින්දුවට ඉහළින්'),below=t('Below zero','බින්දුවට පහළින්'),zero=t('At zero','බින්දුවේ')
  if(k===1){
  q.info=['📏','📐','🧵 📏','🛤️','📏'][j];line(vals)
+ if(j===3&&seed>=20000000){
+ const first=10*(1+rand(5));line(seq(7,first,10))
+ return ask(t('Which number is written under the first tick on the left?','වම් පැත්තේ පළමු ලකුණට යටින් ලියා ඇති සංඛ්‍යාව කුමක් ද?'),first,[first,first+10,first+60,0],t('The first tick shown is '+first+'. The earlier ticks are outside the picture.','රූපයේ වම් පැත්තේ පළමු ලකුණ '+first+' යි. ඊට පෙර ඇති ලකුණු රූපයේ පෙන්වා නැහැ.'))
+ }
  const qs=[
  [t('What is equal along the ruler?','කෝදුව දිගේ සමාන වන්නේ කුමක් ද?'),t('Gaps between successive unit marks','යාබද ඒකක ලකුණු අතර පරතරය'),t('All the numbers','සියලුම සංඛ්‍යා')],
  [t('What happens to the numbers towards the right?','දකුණට යන විට සංඛ්‍යාවල අගයට කුමක් සිදු වේ ද?'),t('They increase','වැඩි වේ'),t('They decrease','අඩු වේ')],
@@ -195,10 +199,10 @@ function map(){
  </div>${scenery(idx)}</div>
  <p>${practice?t('Choose a game to practise. Practice scores do not change your adventure marks.','පුහුණු වීමට ක්‍රීඩාවක් තෝරන්න. පුහුණුවේදී ලැබෙන ලකුණු චාරිකාවේ ලකුණුවලට බලපාන්නේ නැහැ.'):t('Complete games to add carriages to your train. Your best score in each game earns a ticket.','ක්‍රීඩා අවසන් කර දුම්රියට අලුත් මැදිරි එකතු කරමු. සෑම ක්‍රීඩාවකම හොඳම ලකුණ අනුව ප්‍රවේශ පත්‍රයක් ලැබෙනවා.')}</p>
  <div class="leSteps">${next?B((resuming?t('Resume','නැවත අරඹමු'):t('Continue','ඉදිරියට යමු'))+' · '+titles[next-1]+' →',resuming?'resume':start+next,'go'):''}
- ${B(t('My results','මගේ ප්‍රතිඵල'),'report')}${B(t('My island','මගේ දූපත'),'island')}${count()===36?B(t('Certificate','සහතිකය'),'cert'):''}</div>
- <details class="trainOptions"><summary>🚂 ${t('Customise your train','දුම්රිය සරසමු')} · ${island.buddy()}</summary>
+ ${count()===36?B(t('Certificate','සහතිකය'),'cert'):''}</div>
+ <p class="trainHelp">${t('Open the button below to name your train and pick a colour. This does not affect your marks.','පහළ බොත්තම ඔබා දුම්රියට නමක් දී පාටක් තෝරන්න. මෙය ඔබේ ලකුණුවලට බලපාන්නේ නැහැ.')}</p><details class="trainOptions"><summary>🚂 ${t('Customise your train','දුම්රිය සරසමු')}</summary>
  <label>${t('Train name','දුම්රියේ නම')} <input id="rrName" maxlength="22" value="${esc(state.train)}"></label>
- <div class="leSteps">${B(t('Save','සුරකින්න'),'name')}${colors.map((c,i)=>B('<span style="color:'+c+'">●</span>'+(state.color===i?' ✓':''),'color'+i)).join('')}${B(t('Choose companion','මිතුරා තෝරන්න'),'friend')}</div></details>
+ <div class="leSteps">${B(t('Save','සුරකින්න'),'name')}${colors.map((c,i)=>B('<span style="color:'+c+'">●</span> '+t(['Red','Blue','Green','Purple'][i],['රතු','නිල්','කොළ','දම්'][i])+(state.color===i?' ✓':''),'color'+i)).join('')}</div></details>
  ${route.map(([first,icon,en,sl],i)=>`<h3 class="phaseTitle">${i+1}. ${t(en,sl)}</h3><div class="selectGrid farmPicks">${games(i).map(k=>{
  const resume=resuming&&run.k===k
  return gamePick({index:k-1,icon:symbols[k-1],title:titles[k-1],description:(k===36?20:5)+' '+t('questions','ප්‍රශ්න'),scores:scores[k-1],resume,action:"railway.act('"+(resume?'resume':start+k)+"')",farmArt:true,level:[7,17,29,30,32,34,35,36].includes(k)?2:[1,2,3,5,6,8,10,12,13,14,16,20,21,24].includes(k)?0:1})
@@ -337,9 +341,9 @@ function choose(v){
 function act(action){
  const n=Number(action.replace(/^\D+/,'')),op=action.replace(/\d+$/,''),r=state.run,q=current,field=document.getElementById('rrInput')
  if(field)pick=[field.value.trim().replace(/−/g,'-')]
- if(op==='island'||op==='friend'){go(32);island.choose(0);if(op==='friend')island.world.select(1);return}
+
  if(op==='print'){window.print();return}
- if(op==='name')state.train=document.getElementById('rrName').value.trim().slice(0,22)
+ if(op==='name'||op==='color')state.train=document.getElementById('rrName').value.trim().slice(0,22)
  if(op==='color')state.color=n
  if(op==='sound'){state.sound=!state.sound;chime()}
  if(op==='adventure'||op==='practice')practiceMode=op==='practice'
@@ -348,7 +352,7 @@ function act(action){
  if(op==='cert'&&count()===36)screen='cert'
  if(op==='game'||op==='try'||op==='resume'){
  if(op!=='resume'&&r&&(r.k!==n||r.practice!==(op==='try'))&&!confirm(t('Start another game? This replaces the unfinished round.','වෙනත් ක්‍රීඩාවක් ඇරඹුවොත් දැනට අවසන් නොකළ වටය ඉවත් වෙනවා. ඉදිරියට යමු ද?')))return
- if(op!=='resume'&&(!r||r.k!==n||r.practice!==(op==='try')))state.run={k:n,seed:10000000+Math.floor(Math.random()*10000000),practice:op==='try',rows:[],seconds:0}
+ if(op!=='resume'&&(!r||r.k!==n||r.practice!==(op==='try')))state.run={k:n,seed:20000000+Math.floor(Math.random()*10000000),practice:op==='try',rows:[],seconds:0}
  practiceMode=state.run.practice;section=station(state.run.k);screen='play';restorePick(state.run)
  }
  if(op==='clear')pick=[]
@@ -407,5 +411,5 @@ function slide(index){
  box.innerHTML=wrap.querySelector('.rrAxis').innerHTML
  document.querySelector('#rr .rrAnswer').textContent=pick[0]
 }
-return {view,act,jump,histories,slide,typed,names,badge,teacher,sync,progress:()=>[count(),36]}
+return {view,act,jump,results(){screen="report";go(25)},histories,slide,typed,names,badge,teacher,sync,progress:()=>[count(),36]}
 })()

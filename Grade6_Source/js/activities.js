@@ -320,6 +320,7 @@ function progressData(){
  ['🎯',t('Perfect score','සම්පූර්ණ ලකුණු'),perfect>0,t('Score 100% once','වරක් 100% ලබාගන්න')],
  ['⭐',t('Star collector','තරු එකතුව'),stars>=10,t('Earn 10 stars','තරු 10ක් දිනාගන්න')],
  ['🏆',t('Trail champion','මාවතේ ශූරයා'),done===size&&size>0,t('Finish all available games','දැනට ඇති සියලු ක්‍රීඩා අවසන් කරන්න')]]
+ awards.push(...island.world.badges().slice(1))
  const recent=school.recent().map(x=>({...x,name:labels[x.area]?.[x.game],result:scoreLabel(x.score,x.area==='place'&&x.game===10),date:new Date(x.created_at).toLocaleString('en-GB',{timeZone:'Asia/Colombo',dateStyle:'short',timeStyle:'short'})}))
  return {tree,topics,best,modules,done,size,stars,perfect,awards,recent,pct:Math.round(100*done/size)}
 }
@@ -332,7 +333,8 @@ function progressPage(){
  return `<div class="studentReport">
  <div class="studyHero"><div class="studyRing" style="--pct:${pct}%"><b>${pct}%</b></div><div><small>${esc(school.me?.name||game.name)}</small><h1>${t('My progress','මගේ ප්‍රගතිය')}</h1><p>${done} / ${size} ${t('available games completed','ක්‍රීඩා අවසන් කර ඇත')}</p></div>
  ${btn('↓ '+t('Download PDF','PDF බාගන්න'),'progressPDF()')}</div>
- <div class="studyStats">${[['⭐',stars,t('Stars','තරු')],['🎯',perfect,t('Perfect scores','සම්පූර්ණ ලකුණු')],['🏅',awards.filter(x=>x[2]).length+' / 4',t('Badges','පදක්කම්')]].map(([icon,value,label])=>`<div>${icon} <b>${value}</b><small>${label}</small></div>`).join('')}</div>
+ <div class="progressLinks">${btn(t('🏝️ My island','🏝️ මගේ දූපත'),'go(32)')}${btn(t('🚂 Number Line results','🚂 සංඛ්‍යා රේඛාවේ ප්‍රතිඵල'),'railway.results()')}</div>
+ <div class="studyStats">${[['⭐',stars,t('Stars','තරු')],['🎯',perfect,t('Perfect scores','සම්පූර්ණ ලකුණු')],['🏅',awards.filter(x=>x[2]).length+' / '+awards.length,t('Badges','පදක්කම්')]].map(([icon,value,label])=>`<div>${icon} <b>${value}</b><small>${label}</small></div>`).join('')}</div>
  <p>${t('Each game counts once. Finish all seven detective missions to complete that game. Practice does not change completion.','එක් ක්‍රීඩාවක් ගණන් ගන්නේ එක් වරයි. රහස් පරීක්ෂක ක්‍රීඩාව අවසන් කිරීමට මෙහෙයුම් හතම අවසන් කරන්න. පුහුණුවෙන් ප්‍රගති ප්‍රතිශතය වෙනස් නොවේ.')}</p>
  <div class="studyColumns"><div><h2>${tree[3][0]}</h2>${list}
  ${[20,21].map(id=>`<div class="studyLine studyBlock"><b>${tree[id][0]}</b><span>${soon}</span></div>`).join('')}</div>

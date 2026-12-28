@@ -108,3 +108,15 @@ body.worldFull:has(#isle.wBig){overflow:hidden}
 #isle .wView .wTrain{top:57%}
 #isle .wView .mapPlant{z-index:1}
 @media (max-width:460px){#isle .wRow button{padding:7px 10px}#isle .wView .sitePlot span{font-size:11px;gap:1px}}
+
+#isle .giftList,.progressLinks{display:flex;flex-wrap:wrap;gap:.65rem;margin-block:1rem}
+#isle .giftList span{display:inline-flex;align-items:center;gap:.45rem;border:1px solid #58a99080;border-radius:1rem;padding:.45rem .75rem}
+#isle .giftCount{display:inline-block;background:#116353;color:white;border-radius:2rem;font:bold 1rem/1.8 system-ui;text-align:center;min-width:1.8rem;padding-inline:.35rem}
+#isle .wView i.autoGift{transform:translate(-50%,-50%);filter:drop-shadow(0 2px 2px #1235)}
+#rr .trainOptions summary{display:inline-flex;align-items:center;cursor:pointer;background:#116353;color:white;min-height:44px;padding:.45rem 1rem;border-radius:14px;gap:.6rem;font-weight:bold}
+#rr .trainOptions summary::after{content:'▾'}
+#rr .trainOptions[open] summary::after{content:'▴'}
+#rr .trainOptions input{max-width:100%;box-sizing:border-box}
+#rr .trainHelp{margin-bottom:.45rem;line-height:1.6}
+@media(min-width:1061px) and (max-width:1340px){body>header nav{display:none}body>header #menuToggle{display:inline-flex}}
+@media(max-width:540px){.progressLinks button{width:100%}#rr .trainOptions .leSteps{display:flex;flex-wrap:wrap}}
