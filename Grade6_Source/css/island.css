@@ -124,6 +124,12 @@ body.worldFull:has(#isle.wBig){overflow:hidden}
 .studentReport .resultSwitch{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1rem 0}
 .resultSwitch button{min-height:48px;line-height:1.5;white-space:normal}
 .resultSwitch button[aria-pressed=true]{background:#116353;color:white;box-shadow:inset 0 -4px #073f35}
-.studentReport section[hidden]{display:none}
+.studentReport .resultsPanel[hidden]{display:none}
 #unitResults details{margin:.5rem 0 1rem}
 #unitResults summary{cursor:pointer;padding:.5rem;font-weight:bold}
+
+.studentReport .resultSwitch button{min-width:0;margin:0;padding:10px 6px;line-height:1.5}
+.studentReport .resultSwitch{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--wash);padding:5px;border-radius:16px}
+.studentReport .resultsPanel>p{line-height:1.7;margin:16px 0}
+.studentReport .studyLine>*{min-width:0;white-space:normal}
+@media(max-width:580px){.studentReport .resultSwitch button{font-size:15px}.studentReport .studyHero{gap:12px;padding:16px}.studentReport .studyStats b{white-space:nowrap}.studentReport .studyRing{width:78px}}

@@ -342,16 +342,16 @@ function progressPage(){
  <div class="resultSwitch" role="group" aria-label="${t('Results','ප්‍රතිඵල')}">
  <button aria-pressed="true" aria-controls="overallResults" onclick="showResults(this)">${t('Overall results','සමස්ත ප්‍රතිඵල')}</button>
  <button aria-pressed="false" aria-controls="unitResults" onclick="showResults(this)">${t('Unit-wise results','ඒකක අනුව ප්‍රතිඵල')}</button></div>
- <section id="overallResults">
+ <div class="resultsPanel" id="overallResults">
  <div class="studyStats">${[['⭐',stars,t('Stars','තරු')],['🎯',perfect,t('Perfect scores','සම්පූර්ණ ලකුණු')],['🏅',awards.filter(x=>x[2]).length+' / '+awards.length,t('Badges','පදක්කම්')]].map(([icon,value,label])=>`<div>${icon} <b>${value}</b><small>${label}</small></div>`).join('')}</div>
  <p>${t('Each game counts once. Finish all seven detective missions to complete that game. Practice does not change completion.','එක් ක්‍රීඩාවක් ගණන් ගන්නේ එක් වරයි. රහස් පරීක්ෂක ක්‍රීඩාව අවසන් කිරීමට මෙහෙයුම් හතම අවසන් කරන්න. පුහුණුවෙන් ප්‍රගති ප්‍රතිශතය වෙනස් නොවේ.')}</p>
  <div class="studyColumns"><div><h2>${t('Recent activity','මෑත ක්‍රියාකාරකම්')}</h2><div class="studyBlock">${recent.map(r=>`<div class="studyLine"><span>${esc(r.name)}<small>${r.practice?t('Practice · ','පුහුණුව · '):''}${r.date}</small></span><b>${r.result}</b></div>`).join('')||t('Finish a game to see your results here.','ක්‍රීඩාවක් අවසන් කළ විට ප්‍රතිඵල මෙහි දිස් වේ.')}</div>
  </div><div><h2>${t('My badges','මගේ පදක්කම්')}</h2><div class="studyBlock">${awards.map(([icon,name,won,hint])=>`<div class="studyLine"><span>${won?icon:'🔒'} ${name}<small>${hint}</small></span>${won?'✓':''}</div>`).join('')}</div></div></div>
- </section><section id="unitResults" hidden>
+ </div><div class="resultsPanel" id="unitResults" hidden>
  <p>${t('Each unit shows games completed out of the total. Open Personal bests to see your marks and attempts.','එක් එක් ඒකකයේ මුළු ක්‍රීඩා ගණනින් ඔබ අවසන් කළ ගණන මෙහි දැක්වෙනවා. ලකුණු සහ උත්සාහ ගණන බලන්න “හොඳම ප්‍රතිඵල” ඔබන්න.')}</p>
  <div><h2>${tree[3][0]}</h2>${list}
  ${[20,21].map(id=>`<div class="studyLine studyBlock"><b>${tree[id][0]}</b><span>${soon}</span></div>`).join('')}</div>
- </section></div>`
+ </div></div>`
 }
 function showResults(button){
  for(const item of button.parentElement.children){
