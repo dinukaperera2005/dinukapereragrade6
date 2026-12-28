@@ -155,7 +155,7 @@ function moduleIllustration(i,id){
 function coursePage(){
  const tree=syllabus(),[name,children]=tree[page||1]
  if(page===24)return farm.view()
- if(page>=25&&page<=30)return fieldTrips.view()
+ if(page>=26&&page<=30)return fieldTrips.view()
  if(!children?.length){
    const index=tree[coursePath().at(-2)][1].indexOf(page)
    return `<div class="panel moduleRow mod${index} soonPanel">
@@ -176,7 +176,7 @@ function coursePage(){
  return `<button class="pickCard coursePick tone${i}" onclick="go(${id})">
  <span class="cover">${moduleIllustration(i,id)}<b class="pickIndex">0${i+1}</b></span>
  <span class="pickBody"><b class="pickName">${title}</b>
- ${size?`<span class="courseCount">${done} / ${size} ${t('games','ක්‍රීඩා')} <b>${dpNumber(pct)}%</b></span><span class="track"><i style="width:${pct}%"></i></span>`:`<span class="state ${id>=22?'fresh':'soon'}">${id>=22?'🎮 '+fieldTrips.practice():t('Coming soon','ළඟදීම')}</span>`}
+ ${size?`<span class="courseCount">${done} / ${size} ${t('games','ක්‍රීඩා')} <b>${dpNumber(pct)}%</b></span><span class="track"><i style="width:${pct}%"></i></span>`:`<span class="state ${id>=22&&id!==25?'fresh':'soon'}">${id>=22&&id!==25?'🎮 '+fieldTrips.practice():t('Coming soon','ළඟදීම')}</span>`}
  <span class="pickFoot"><span>${tree[id][1]?.length?tree[id][1].length+' '+(page===1?t('modules','මොඩියුල'):t('topics','පාඩම්')):''}</span><b>${t('Open','විවෘත කරන්න')} →</b></span></span></button>`
  }).join('')}</div>`
 }
@@ -1121,7 +1121,7 @@ const island=(()=>{
  const [n,total]=counts[id]||[wins.filter(k=>k.startsWith(id+'.')).length,[5,9,7,5,9,6][i-2]]
  return {id,n,total,icon:icons[i],name:names[id][0].slice(4)}
  })
- const built=slots.filter(s=>s.n).length,due=Object.values(data.review).filter(r=>r.day<=challengeDay()).length
+ const built=slots.filter(s=>s.n).length,due=Object.entries(data.review).filter(([k,r])=>!k.startsWith("25.")&&r.day<=challengeDay()).length
  const tabs=[t('🏝️ My island','🏝️ මගේ දූපත'),t('🧩 Rescue','🧩 නැවත පුහුණුව')+(due?' · '+due:''),t('🎓 Little Teacher','🎓 පුංචි ගුරුතුමා'),t('🏅 Badges','🏅 පදක්කම්')]
  const menu=tabs.map((x,j)=>button(x,'island.choose('+j+')','aria-pressed="'+(tab===j)+'"')).join('')
  const c=school.me?.community
@@ -1129,7 +1129,7 @@ const island=(()=>{
  let body=''
  if(tab===0)body=world.show()+forest
  if(tab===1){
- const entries=Object.entries(data.review).sort((a,b)=>a[1].day-b[1].day)
+ const entries=Object.entries(data.review).filter(([k])=>!k.startsWith("25.")).sort((a,b)=>a[1].day-b[1].day)
  body='<h3>'+t('Mistake Rescue Centre','වරදුණු තැන් හදාගමු')+'</h3><p>'+t('Try a similar mission now or come back when it is due. Reviews are spaced 1, 3, 7 and 14 days apart.','දැන්ම හෝ නියමිත දින නැවත පුහුණු වන්න. පුහුණු වාර අතර පරතරය දින 1, 3, 7 හා 14 යි.')+'</p>'
  body+=entries.map(([k,r])=>{
  const [id,i]=k.split('.').map(Number),left=r.day-challengeDay()
