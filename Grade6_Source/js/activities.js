@@ -300,10 +300,10 @@ function progressData(){
   histories.forEach((scores,i)=>{
    if(!scores.length)return
    const timed=area==='place'&&i===10,score=Math.max(...scores)
-   best.push({name:names[i],score,timed,tries:scores.length,stars:timed?0:starCount(score)})
+   best.push({unit:({detective:5,place:5,farm:24,rail:25})[area],name:names[i],score,timed,tries:scores.length,stars:timed?0:starCount(score)})
   })
  }
- const labels={detective:titles(),place:pv.names().map(r=>r[1]),farm:farm.names()}
+ const labels={rail:railway.names(),detective:titles(),place:pv.names().map(r=>r[1]),farm:farm.names()}
  add('detective',labels.detective,game.history)
  add('place',labels.place,pv.histories())
  add('farm',labels.farm,farm.histories())
@@ -327,22 +327,37 @@ function progressData(){
 function progressPage(){
  const {tree,topics,best,modules,done,size,stars,perfect,awards,recent,pct}=progressData()
  const soon=t('Coming soon','ළඟදීම'),practiceLabel=t('Practice','පුහුණුව')
+ function scores(id){
+ const rows=best.filter(r=>r.unit===id)
+ return rows.length?`<details class="studyBlock"><summary>${t('Personal bests','හොඳම ප්‍රතිඵල')} · ${rows.length}</summary>
+ <p>${t('Best scores earn stars at 50%, 75% and 90%. Timed games count correct answers only.','හොඳම ලකුණු අනුව 50%, 75% හා 90% සීමාවලදී තරු ලැබේ. කාලය සීමිත ක්‍රීඩාවේ ගණන් ගන්නේ නිවැරදි පිළිතුරු පමණයි.')}</p>
+ ${rows.map(r=>`<div class="studyLine"><span>${esc(r.name)}<small>${t('Attempts','උත්සාහ')} · ${r.tries}</small></span><b>${'★'.repeat(r.stars)} ${scoreLabel(r.score,r.timed)}</b></div>`).join('')}</details>`:''
+ }
  const list=modules.map(m=>`<div class="studyBlock"><div class="studyLine"><h3>${m.name}</h3><b>${m.size?Math.round(100*m.done/m.size)+'%':practiceLabel}</b></div>
  ${m.size?`<progress value="${m.done}" max="${m.size}" aria-label="${m.name}"></progress>`:''}
- ${m.ids.map(id=>`<div class="studyLine topicLine">${btn(tree[id][0]+' →','go('+id+')')}<b>${topics[id]?topics[id].join(' / ')+' · '+Math.round(100*topics[id][0]/topics[id][1])+'%':fieldTrips.status(id)}</b></div>`).join('')}</div>`).join('')
+ ${m.ids.map(id=>`<div class="studyLine topicLine">${btn(tree[id][0]+' →','go('+id+')')}<b>${topics[id]?topics[id].join(' / ')+' · '+Math.round(100*topics[id][0]/topics[id][1])+'%':fieldTrips.status(id)}</b></div>${scores(id)}`).join('')}</div>`).join('')
  return `<div class="studentReport">
  <div class="studyHero"><div class="studyRing" style="--pct:${pct}%"><b>${pct}%</b></div><div><small>${esc(school.me?.name||game.name)}</small><h1>${t('My progress','මගේ ප්‍රගතිය')}</h1><p>${done} / ${size} ${t('available games completed','ක්‍රීඩා අවසන් කර ඇත')}</p></div>
  ${btn('↓ '+t('Download PDF','PDF බාගන්න'),'progressPDF()')}</div>
- <div class="progressLinks">${btn(t('🏝️ My island','🏝️ මගේ දූපත'),'go(32)')}${btn(t('🚂 Number Line results','🚂 සංඛ්‍යා රේඛාවේ ප්‍රතිඵල'),'railway.results()')}</div>
+ <div class="resultSwitch" role="group" aria-label="${t('Results','ප්‍රතිඵල')}">
+ <button aria-pressed="true" aria-controls="overallResults" onclick="showResults(this)">${t('Overall results','සමස්ත ප්‍රතිඵල')}</button>
+ <button aria-pressed="false" aria-controls="unitResults" onclick="showResults(this)">${t('Unit-wise results','ඒකක අනුව ප්‍රතිඵල')}</button></div>
+ <section id="overallResults">
  <div class="studyStats">${[['⭐',stars,t('Stars','තරු')],['🎯',perfect,t('Perfect scores','සම්පූර්ණ ලකුණු')],['🏅',awards.filter(x=>x[2]).length+' / '+awards.length,t('Badges','පදක්කම්')]].map(([icon,value,label])=>`<div>${icon} <b>${value}</b><small>${label}</small></div>`).join('')}</div>
  <p>${t('Each game counts once. Finish all seven detective missions to complete that game. Practice does not change completion.','එක් ක්‍රීඩාවක් ගණන් ගන්නේ එක් වරයි. රහස් පරීක්ෂක ක්‍රීඩාව අවසන් කිරීමට මෙහෙයුම් හතම අවසන් කරන්න. පුහුණුවෙන් ප්‍රගති ප්‍රතිශතය වෙනස් නොවේ.')}</p>
- <div class="studyColumns"><div><h2>${tree[3][0]}</h2>${list}
+ <div class="studyColumns"><div><h2>${t('Recent activity','මෑත ක්‍රියාකාරකම්')}</h2><div class="studyBlock">${recent.map(r=>`<div class="studyLine"><span>${esc(r.name)}<small>${r.practice?t('Practice · ','පුහුණුව · '):''}${r.date}</small></span><b>${r.result}</b></div>`).join('')||t('Finish a game to see your results here.','ක්‍රීඩාවක් අවසන් කළ විට ප්‍රතිඵල මෙහි දිස් වේ.')}</div>
+ </div><div><h2>${t('My badges','මගේ පදක්කම්')}</h2><div class="studyBlock">${awards.map(([icon,name,won,hint])=>`<div class="studyLine"><span>${won?icon:'🔒'} ${name}<small>${hint}</small></span>${won?'✓':''}</div>`).join('')}</div></div></div>
+ </section><section id="unitResults" hidden>
+ <p>${t('Each unit shows games completed out of the total. Open Personal bests to see your marks and attempts.','එක් එක් ඒකකයේ මුළු ක්‍රීඩා ගණනින් ඔබ අවසන් කළ ගණන මෙහි දැක්වෙනවා. ලකුණු සහ උත්සාහ ගණන බලන්න “හොඳම ප්‍රතිඵල” ඔබන්න.')}</p>
+ <div><h2>${tree[3][0]}</h2>${list}
  ${[20,21].map(id=>`<div class="studyLine studyBlock"><b>${tree[id][0]}</b><span>${soon}</span></div>`).join('')}</div>
- <div><h2>${t('Recent activity','මෑත ක්‍රියාකාරකම්')}</h2><div class="studyBlock">${recent.map(r=>`<div class="studyLine"><span>${esc(r.name)}<small>${r.practice?t('Practice · ','පුහුණුව · '):''}${r.date}</small></span><b>${r.result}</b></div>`).join('')||t('Finish a game to see your results here.','ක්‍රීඩාවක් අවසන් කළ විට ප්‍රතිඵල මෙහි දිස් වේ.')}</div>
- <h2>${t('My badges','මගේ පදක්කම්')}</h2><div class="studyBlock">${awards.map(([icon,name,won,hint])=>`<div class="studyLine"><span>${won?icon:'🔒'} ${name}<small>${hint}</small></span>${won?'✓':''}</div>`).join('')}</div></div></div>
- <details class="studyBlock"><summary>${t('Personal bests','හොඳම ප්‍රතිඵල')} · ${best.length}</summary>
- <p>${t('Best scores earn stars at 50%, 75% and 90%. Timed games count correct answers only.','හොඳම ලකුණු අනුව 50%, 75% හා 90% සීමාවලදී තරු ලැබේ. කාලය සීමිත ක්‍රීඩාවේ ගණන් ගන්නේ නිවැරදි පිළිතුරු පමණයි.')}</p>
- ${best.map(r=>`<div class="studyLine"><span>${esc(r.name)}<small>${t('Attempts','උත්සාහ')} · ${r.tries}</small></span><b>${'★'.repeat(r.stars)} ${scoreLabel(r.score,r.timed)}</b></div>`).join('')}</details></div>`
+ </section></div>`
+}
+function showResults(button){
+ for(const item of button.parentElement.children){
+ item.setAttribute('aria-pressed',String(item===button))
+ document.getElementById(item.getAttribute('aria-controls')).hidden=item!==button
+ }
 }
 function resultBand(score,correct,count,timed=false){
  const rate=count?Math.round(timed?100*correct/count:score):0
