@@ -133,3 +133,14 @@ body.worldFull:has(#isle.wBig){overflow:hidden}
 .studentReport .resultsPanel>p{line-height:1.7;margin:16px 0}
 .studentReport .studyLine>*{min-width:0;white-space:normal}
 @media(max-width:580px){.studentReport .resultSwitch button{font-size:15px}.studentReport .studyHero{gap:12px;padding:16px}.studentReport .studyStats b{white-space:nowrap}.studentReport .studyRing{width:78px}}
+
+#rr .gapPick{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:12px auto}
+#rr .gapPick button{margin:0;padding:10px 4px;min-height:48px;border:2px solid #87afa8;border-radius:14px;font:bold 20px system-ui;color:inherit;background:var(--surface)}
+#rr .gapPick button[aria-pressed=true]{border-color:#b9780a;color:#503100;background:#ffe497}
+#rr .gapHint{margin:8px auto 14px;font-weight:bold;line-height:1.6}
+#rr .gapPick~.rrAnswer:empty{display:none}
+
+#rr .railway:has(+ .gapPick) .rrAxis:not(.vert){min-width:0;box-sizing:border-box}
+#rr .railway:has(+ .gapPick) .rrAxis:not(.vert) .rrTick{min-width:0;flex:1 1 0;font-size:clamp(13px,3.6vw,18px)}
+#rr .gapPick~.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#rr .gapPick~.choices button{width:100%;min-width:0}

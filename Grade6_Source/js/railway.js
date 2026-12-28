@@ -86,7 +86,7 @@ function question(game,i,seed){
  return ask(t('Which number belongs at the diamond? Each gap is worth '+unit+'.','දියමන්ති ලකුණ ඇති තැනට යෙදිය යුතු සංඛ්‍යාව කුමක් ද? එක් පරතරයක අගය '+unit+' යි.'),board[pos],[board[pos],board[pos-1],board[pos+1]],start+' + '+pos+' × '+unit+' = '+board[pos])
  }
  if(k===2){line(vals,{missing:pos,click:true,build:true});return ask(t('Tap the empty place where the missing sleeper belongs.','අඩු සිල්පර කොටය සවි කළ යුතු තැන තෝරන්න.'),target,null,space)}
- if(k===3||k===8){line(vals,{hide:[pos,pos+1]});return ask(t('Fill both gaps from left to right.','හිස්තැන් දෙකට ගැළපෙන සංඛ්‍යා වමේ සිට දකුණට පිළිවෙළින් තෝරන්න.'),[target,target+unit],[target,target+unit,target-unit,target+unit*2],t('Step size ','පරතරයේ අගය ')+unit,unit>=10?space:'')}
+ if(k===3||k===8){line(vals,{hide:[pos,pos+1]});return ask(t('Choose a number for A first, then one for B.','මුලින් A සඳහාත් ඉන්පසු B සඳහාත් ගැළපෙන සංඛ්‍යා තෝරන්න.'),[target,target+unit],[target,target+unit,target-unit,target+unit*2],t('Step size ','පරතරයේ අගය ')+unit,unit>=10?space:'')}
  if(k===4||k===11){const wrong=vals[6]+unit+1;line(vals,{wrong:pos,label:wrong,click:true});return ask(t('One board breaks the pattern. Tap that board.','සමාන පරතරවලට නොගැළපෙන අංකය තෝරන්න.'),wrong,null,t('That board should show ','එහි දැක්විය යුතු අංකය ')+target+'. '+space)}
  if(k>=5&&k<=7){
  const days=t(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],['සඳුදා','අඟහරුවාදා','බදාදා','බ්‍රහස්පතින්දා','සිකුරාදා','සෙනසුරාදා','ඉරිදා'])
@@ -173,10 +173,11 @@ function board(q,readonly=false){
  if(!q.values)return ''
  const vertical=q.vertical,tiles=q.values.map((v,i)=>{
  const label=q.letters?String.fromCharCode(65+i):q.wrong===i?q.label:v
- const on=!readonly&&pick.includes(String(label)),hidden=q.hide?.includes(i)||q.missing===i
+ const on=!readonly&&!paired(q)&&pick.includes(String(label)),hidden=q.hide?.includes(i)||q.missing===i
  const mark=q.k===2&&q.missing===i||q.marker===v||q.markPair?.includes(v)||q.ice?.includes(v)
- const icon=on?(q.k===10?'🚂':q.k===19?'🤿':q.k===20?'🛗':'●'):mark?(q.k===5?'🥛':'◆'):''
- const text=hidden&&!readonly?'?':label
+ const icon=paired(q)&&hidden&&!readonly?'AB'[q.hide.indexOf(i)]:on?(q.k===10?'🚂':q.k===19?'🤿':q.k===20?'🛗':'●'):mark?(q.k===5?'🥛':'◆'):''
+ const gap=paired(q)?q.hide.indexOf(i):-1
+ const text=gap>=0&&!readonly?esc(pick[gap]??'?'):hidden&&!readonly?'?':label
  return '<div class="rrTick '+(mark?'marked ':'')+(on?'sel ':'')+(q.thermo&&v<=(q.click?(readonly?-99:Number(pick[0]??-99)):q.marker)?'heat ':'')+(q.water&&v<=(q.k===18?q.marker:0)?'wet':'')+'">'+(q.click&&!readonly?B('<em>'+icon+'</em>'+text,'line'+i):'<span><em>'+icon+'</em>'+text+'</span>')+'</div>'
  })
  const slider=q.click&&!readonly&&[10,15,19,20].includes(q.k)?'<label class="rrSlider">'+t('Slide to a mark, or tap it.','ලකුණක් තෝරන්න හෝ දර්ශකය ගෙන යන්න.')+'<input type="range" min="0" max="'+(q.values.length-1)+'" value="'+Math.max(0,q.values.indexOf(Number(pick[0])))+'" oninput="railway.slide(this.value)" onchange="railway.act(\'line\'+this.value)"></label>':''
@@ -235,7 +236,15 @@ function promptAt(r,i){
  }
  return q
 }
+let editingGap=-1
+const paired=q=>q?.options&&q.hide?.length===2&&[3,8].includes(q.k)
+function gapControls(){
+ const active=editingGap<0?pick.length:editingGap
+ const instruction=active===2?t('Both filled. Tap A or B to change it, or continue.','දෙකම පුරවා අවසන්. වෙනස් කිරීමට A හෝ B ඔබන්න. නැතිනම් ඉදිරියට යන්න.'):t('Choose a number below for '+('AB'[active])+'.',('AB'[active])+' සඳහා පහතින් සංඛ්‍යාවක් තෝරන්න.')
+ return '<div class="gapPick">'+[0,1].map(i=>'<button type="button" aria-pressed="'+(active===i)+'" '+(i>pick.length?'disabled':'')+' onclick="railway.act(\'gap'+i+'\')">'+(active===i?'➜ ':'')+'AB'[i]+' = '+esc(pick[i]??'?')+'</button>').join('')+'</div><p class="gapHint" role="status">'+instruction+'</p>'
+}
 function restorePick(r){
+ editingGap=-1
  prepare(r)
  const d=r.drafts[r.index]
  pick=d?.given?.slice()||[]
@@ -300,7 +309,7 @@ function play(){
  else if(!q.click)controls='<input id="rrInput" type="text" maxlength="8" aria-label="'+t('Your answer','ඔබේ පිළිතුර')+'" value="'+esc(pick[0]||'')+'" oninput="railway.typed(this)" onkeydown="if(event.key===\'Enter\')railway.act(\'check\')">'+B('−','minus')
  }
  return '<div class="panel case playing">'+playToolbar()+'<strong>'+names()[r.k-1]+' · '+(r.practice?t('Practice','පුහුණුව'):t('Adventure','දුම්රිය චාරිකාව'))+'</strong>'+questionRail(i,flags(r),'railway.jump')+
- '<p>'+esc(q.info)+'</p><h3 class="playPrompt">'+esc(q.prompt)+'</h3><div class="railway">'+board(q)+'</div><div class="'+(q.options?'choices':'rrControls')+'">'+controls+'</div><div class="rrAnswer">'+(q.options||q.click||q.open?pick.map(x=>'<b>'+(q.train?'🚃 ':'')+esc(describe(q,x))+'</b>').join(' '):'')+'</div>'+
+ '<p>'+esc(q.info)+'</p><h3 class="playPrompt">'+esc(q.prompt)+'</h3><div class="railway">'+board(q)+'</div>'+(paired(q)?gapControls():'')+'<div class="'+(q.options?'choices':'rrControls')+'">'+controls+'</div><div class="rrAnswer">'+(!paired(q)&&(q.options||q.click||q.open)?pick.map(x=>'<b>'+(q.train?'🚃 ':'')+esc(describe(q,x))+'</b>').join(' '):'')+'</div>'+
  B(t('Clear','මකන්න'),'clear')+(q.hint?B('💡 '+t('Hint','ඉඟිය'),'hint'):'')+'<p role="status" id="rrNote">'+(hint?esc(q.hint):'')+'</p><div class="playActions">'+(i?B('← '+t('Back','ආපසු'),'previous'):'')+B(r.editing||i+1===n?t('Review answers','පිළිතුරු නැවත බලන්න'):t('Next →','ඊළඟ →'),'check','go')+'</div></div>'
 }
 function report(events,teacher=false,single=false){
@@ -334,7 +343,15 @@ function chime(){
 }
 function choose(v){
  const x=String(v)
- if(current.answers.length===1)pick=[x]
+ if(paired(current)){
+ const slot=editingGap<0?pick.length:editingGap
+ if(slot===2){editingGap=pick.indexOf(x);return}
+ if(pick[1-slot]===x){
+ if(pick.length<2)return
+ pick[1-slot]=pick[slot]
+ }
+ pick[slot]=x;editingGap=-1
+ }else if(current.answers.length===1)pick=[x]
  else if(pick.includes(x))pick=pick.filter(value=>value!==x)
  else if(pick.length<current.answers.length)pick.push(x)
 }
@@ -355,7 +372,8 @@ function act(action){
  if(op!=='resume'&&(!r||r.k!==n||r.practice!==(op==='try')))state.run={k:n,seed:20000000+Math.floor(Math.random()*10000000),practice:op==='try',rows:[],seconds:0}
  practiceMode=state.run.practice;section=station(state.run.k);screen='play';restorePick(state.run)
  }
- if(op==='clear')pick=[]
+ if(op==='clear'){pick=[];editingGap=-1}
+ if(op==='gap'&&paired(q)&&n<=pick.length)editingGap=n
  if(op==='hint')hint=true
  if(op==='minus'){field.value=field.value.startsWith('-')?field.value.slice(1):'-'+field.value;typed(field);field.focus();return}
  if(op==='origin')choose(String.fromCharCode(66+n))
