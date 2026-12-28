@@ -34,3 +34,77 @@
 .dpCounter{font-variant-numeric:tabular-nums;display:inline-grid}
 .dpCounter>*{grid-area:1/1}
 .dpCounter .endNumber{visibility:hidden}
+
+/* Island expedition */
+#isle .wHeader,#isle .wRow,#isle .wLine{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#isle .wHeader{background:linear-gradient(120deg,#093951,#117768);color:white;padding:16px 22px;border-radius:20px}
+#isle .wHeader :is(h2,small,b){color:#fff9dc;margin:0;overflow-wrap:anywhere}
+#isle .wHeader progress{accent-color:#ffcd53;width:135px}
+#isle .wRow{justify-content:flex-start;margin:12px 0}
+#isle .wView{max-height:74vh;overflow:auto;border-radius:24px;cursor:grab;user-select:none;overscroll-behavior:contain;background:#238eb4}
+#isle .archipelago{margin:0;padding:5% 0 6%;position:relative;background:radial-gradient(ellipse at 50% 55%,#8ff8d4,transparent 62%),repeating-radial-gradient(ellipse 80px 12px at 20% 0,#ddffff19 0 2px,transparent 4px 27px),linear-gradient(#2779b5,#4adad9 60%,#1877ac)}
+#isle .night .archipelago{background:radial-gradient(ellipse,#18687e,#081731)}
+#isle .night .islandLand{filter:brightness(.67) hue-rotate(36deg)}
+#isle .night .sitePlot.built svg{filter:drop-shadow(0 0 7px #ffdb5d)}
+#isle .sitePlot.quality4 svg{filter:drop-shadow(0 0 7px #0cf)}
+#isle .sitePlot.quality5 svg{filter:drop-shadow(0 0 6px #ffb200) saturate(1.35)}
+#isle .sitePlot.quality5 span{background:#653908;color:#fffbb7}
+#isle .sitePlot:not(.built) svg{filter:saturate(.32);opacity:.85}
+#isle .wView .islandHalf{width:100%;max-width:none}
+#isle .wView button.wSpot{position:absolute;transform:translate(-50%,-50%);width:10cqw;min-height:0;height:10cqw;font-size:6cqw;padding:0;line-height:1;background:#fff6;border:1px dashed #2968428c;border-radius:50%;color:#134c41}
+#isle .wSpot:hover{background:#fff}
+#isle .wView i{font-style:normal;position:absolute;pointer-events:none;line-height:1;font-size:6cqw}
+.wCloud{left:15%;top:-6%;opacity:.8}.wBoat{bottom:-4%;left:10%}.wFly{right:24%;top:-4%}.wTrain{top:58%;left:44%}
+#isle .wFalls{bottom:4%;left:50%;width:8%;height:9%;transform:skew(12deg);border-radius:0 0 48% 38%;background:repeating-linear-gradient(90deg,#aaf6ff 0 3px,#59cbf6 5px 9px);box-shadow:0 5px 4px #fff}
+#isle .wTray{padding:16px;border:1px solid #68979966;background:#64c9af13;border-radius:18px}
+#isle .wTray button,#isle .wTag{margin:4px;vertical-align:middle}
+#isle .wTray button[aria-pressed=true]{outline:3px solid #f3b83e}
+#isle .wTray input{max-width:100%;padding:10px;border-radius:12px;border:1px solid #79afac}
+#isle .wGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:8px;margin:12px 0}
+#isle .wGrid div,#isle .wTag{display:inline-block;padding:8px;background:#83b9b524;border-radius:12px}
+#isle .wLine{padding:8px;border-bottom:1px solid #89a29f55}
+#isle .wTray summary{cursor:pointer;font-weight:800;padding:10px 0}
+#isle.wBig{position:fixed;inset:0;z-index:9990;overflow:auto;margin:0;background:#fffdf6;color:#13354a;border-radius:0}
+#worldReward{position:fixed;z-index:9999;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw;background:#123d48;color:#fff2ae;padding:12px 18px;border-radius:22px;box-shadow:0 8px 24px #08263845}
+#worldReward button{background:#ffd276;color:#24333b;border:0;border-radius:12px;min-height:40px;padding:8px 12px}
+@media(prefers-reduced-motion:no-preference){
+#isle .wView:not(.paused) .wBoat{animation:seaTrip 17s ease-in-out infinite alternate}
+#isle .wView:not(.paused) .wCloud{animation:seaTrip 30s linear infinite alternate}
+#isle .wView:not(.paused) .wFly{animation:wing 6s ease-in-out infinite alternate}
+#isle .wView:not(.paused) .wTrain{animation:rail 10s ease-in-out infinite alternate}
+#isle .wView:not(.paused) .mapBuddy{animation:walkPet 4s ease-in-out infinite alternate}
+#isle .wView:not(.paused) .mapPlant{animation:leaf 3s ease-in-out infinite alternate;transform-origin:bottom}
+#isle .wView:not(.paused) .wFalls{animation:foam 1s infinite alternate}
+#worldReward{animation:prize .45s ease-out}
+@keyframes seaTrip{to{translate:52cqw -2cqw}}
+@keyframes wing{to{translate:-26cqw 9cqw}}
+@keyframes rail{to{translate:14cqw -11cqw}}
+@keyframes walkPet{to{translate:6cqw -3cqw}}
+@keyframes leaf{to{rotate:8deg}}
+@keyframes foam{to{box-shadow:0 8px 8px white}}
+@keyframes prize{from{bottom:-70px;opacity:0}}
+}
+@media(max-width:820px){#isle .archipelago{padding:9% 0}#isle .islandHalf+.islandHalf{margin-top:12%}}
+
+#isle .wView .wStage{font-size:5cqw;filter:drop-shadow(0 3px 2px #39451e55)}
+#isle .wView .sitePlot{z-index:1;pointer-events:none}
+#isle .wView .sitePlot svg,#isle .wView .sitePlot span{pointer-events:auto}
+#isle .wView .wSpot{z-index:2}
+#isle .wView .paused .mapBuddy,#isle .paused *{animation:none!important}
+#isle .wNext{margin-top:10px;padding:10px 14px;background:#fdc14e25;border-radius:12px}
+#isle .sitePlot.quality1 svg{filter:sepia(.4) drop-shadow(1px 3px 2px #84461f)}
+#isle .sitePlot.quality2 svg{filter:drop-shadow(0 0 5px white)}
+#isle .sitePlot.quality3 svg{filter:drop-shadow(1px 3px 5px #fb3)}
+body.worldFull:has(#isle.wBig){overflow:hidden}
+#isle .wView .mapBuddy{top:39%}
+#isle .wView .mapPlant{font-size:6cqw}
+#isle .wView .islandHalf .sitePlot span{max-width:110%}
+
+#isle .wView button.wSpot.filled{background:none;border:0;filter:drop-shadow(1px 3px 2px #1d463c70)}
+#isle .wBed{margin:12px 0;border-radius:16px;overflow:hidden;padding:12px 16px;color:#144b40;background:linear-gradient(#edfaff,#c5f2d3 68%,#96d96a 68%,#6baf52);box-shadow:inset 0 -4px #428947}
+#isle .wBed div{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 0;font-size:26px;line-height:1.1}
+#isle .wBed span{filter:drop-shadow(1px 3px 1px #085d3733)}
+#isle .wView .mapBuddy{top:45%;left:46%}
+#isle .wView .wTrain{top:57%}
+#isle .wView .mapPlant{z-index:1}
+@media (max-width:460px){#isle .wRow button{padding:7px 10px}#isle .wView .sitePlot span{font-size:11px;gap:1px}}

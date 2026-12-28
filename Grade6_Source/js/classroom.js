@@ -23,7 +23,7 @@ async function request(path,body,jwt){
  return r.json()
 }
 const token=(type,b)=>request('/auth/v1/token?grant_type='+type,b)
-async function api(action,b={}){
+async function refreshSession(){
  if(auth.expires_at<Date.now()/1000+60){
  refreshing??=token('refresh_token',{refresh_token:auth.refresh_token}).then(x=>{
  auth={...x,profile:auth.profile}
@@ -31,6 +31,10 @@ async function api(action,b={}){
  }).finally(()=>refreshing=null)
  await refreshing
  }
+ }
+async function syncIsland(payload,expected){await refreshSession();return request('/rest/v1/rpc/math_island',{payload,expected},auth.access_token)}
+async function api(action,b={}){
+ await refreshSession()
  return request('/functions/v1/classroom',{action,...b},auth.access_token)
 }
 function restore(profile,events){
@@ -107,6 +111,7 @@ function rememberRounds(rows){
 }
 function record(area,game,score,practice=false,hints=0,extra={},questions){
  if(!student)return
+ try{island.world.result(area,game,score,practice,questions)}catch(error){console.warn("Island reward unavailable",error)}
  try{
  sessionStorage.setItem(out,JSON.stringify([...queue(),{event_id:crypto.randomUUID(),area,game,score,practice,hints,extra,...(me.tracking&&questions?{questions}:{})}]))
  rememberRounds([...recent(),{area,game,score,practice,created_at:new Date().toISOString()}])
@@ -411,5 +416,5 @@ if(enabled){
  dialog().addEventListener('close',()=>{dialog().innerHTML='';rows=[];selected=null})
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 }
-return {bar,record,recent:()=>recent().reverse(),loading,teacherPage,read,write,verify,login,enabled,get me(){return me},get student(){return student}}
+return {syncIsland,bar,record,recent:()=>recent().reverse(),loading,teacherPage,read,write,verify,login,enabled,get me(){return me},get student(){return student}}
 })()

@@ -33,9 +33,9 @@ const dpIsland=(()=>{
  }
  function scene(slots,plant,built,buddy){
   const labels=t(['Lab','Farm','Station','Studio','Clock','Market','Museum','Spaceport'],['විද්‍යාගාරය','ගොවිපොළ','දුම්රියපොළ','නිර්මාණ ශාලාව','ඔරලෝසුව','වෙළෙඳපොළ','කෞතුකාගාරය','අභ්‍යවකාශය'])
-  return '<div class="archipelago">'+list(2,j=>'<div class="islandHalf">'+shore(j)+slots.slice(j*4,j*4+4).map(({id,n,total,name},i)=>
-   '<button type="button" class="sitePlot '+(n?'built':'')+'" style="left:'+(i%2?72:28)+'%;top:'+(i>1?69:28)+'%" onclick="go('+id+')" title="'+name+'" aria-label="'+name+' · '+n+'/'+total+'"><svg viewBox="-75 -125 150 147" aria-hidden="true">'+oval(12,-7,45,12,'#61472042')+art[j*4+i]+'</svg><span>'+labels[j*4+i]+' <b>'+n+'/'+total+'</b></span></button>').join('')+
-   (j?'':'<span class="mapBuddy" aria-hidden="true">'+buddy+'</span>')+
+  return '<div class="archipelago">'+list(2,j=>'<div class="islandHalf">'+shore(j)+slots.slice(j*4,j*4+4).map(({id,n,total,name,medal,quality},i)=>
+   '<button type="button" class="sitePlot quality'+quality+' '+(n?'built':'')+'" style="left:'+(i%2?72:28)+'%;top:'+(i>1?69:28)+'%" onclick="go('+id+')" title="'+name+'" aria-label="'+name+' · '+n+'/'+total+'"><svg viewBox="-75 -125 150 147" aria-hidden="true">'+oval(12,-7,45,12,'#61472042')+art[j*4+i]+'</svg><span>'+medal+labels[j*4+i]+' <b>'+n+'/'+total+'</b></span></button>').join('')+
+   island.world.art(j)+(j?'':'<span class="mapBuddy" aria-hidden="true">'+buddy+'</span>')+
    list(1+Math.floor(built/3),i=>'<span class="mapPlant" aria-hidden="true" style="left:'+[[84,17,55],[17,84,49]][j][i]+'%;top:'+ [46,45,88][i]+'%">'+plant+'</span>')+'</div>')+'</div>'
  }
  return scene
@@ -428,6 +428,7 @@ function checkDaily(event,day){
  input.select();return
  }
  window.dispatchEvent(new Event('trail-win'))
+ island.world.dailyWin()
  solvedToday=day
  try{localStorage.setItem(dailyKey(),String(day))}catch{}
  $('#dailySlot').innerHTML=dailyCard()
@@ -840,31 +841,254 @@ const fieldTrips=(()=>{
 })()
 
 // Local practice only. No names, answers, messages or assessed scores in storage.
+// UI 11 — reward state is separate from academic results.
+function createWorld(data,save,paint){
+ const ids=[5,24,25,26,27,28,29,30],sizes=[18,49,5,9,7,5,9,6]
+ const pets=['🐘','🦜','🐢','🐼','🦊','🤖','–','🐇','🦚','🦄','🐉']
+ const crops=['🌴','🌸','🌵'],tiers=['🌱','🥉','🥈','🥇','💎','👑']
+ const rank=n=>[40,60,75,90,100].filter(v=>n>=v).length
+ const grade=()=>t(['Seed','Bronze','Silver','Gold','Diamond','Legendary'],['පැළය','ලෝකඩ','රිදී','රන්','දියමන්ති','පුරාවෘත්ත'])
+ const safe=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+ const buttons=(label,call,pressed)=>'<button type="button" onclick="island.world.'+call+'" '+(pressed==null?'':'aria-pressed="'+pressed+'"')+'>'+label+'</button>'
+ let zoom=1,chosen=null,panel=0,notice=0
+ function day(){
+ if(data.daily?.date!==challengeDay())data.daily={date:challengeDay(),right:0,plays:0,better:0}
+ return data.daily
+ }
+ function catalogue(){
+ const sets=ids.map(()=>[]),add=(i,key,title,history,timed=false)=>{
+ const scores=history||[],done=!!scores.length,top=done?Math.max(...scores):0
+ sets[i].push({key,title,done,score:timed?null:top,top,timed,improved:scores.some(v=>v>scores[0])})
+ }
+ game.history.slice(0,7).forEach((h,i)=>add(0,'detective'+i,titles()[i],h))
+ const names=pv.names(),ph=pv.histories()
+ for(let i=1;i<names.length;i++)add(0,'place'+i,names[i][1],ph[i],i===10)
+ const fh=farm.histories()
+ farm.names().forEach((title,i)=>add(1,'farm'+i,title,fh[i]))
+ ids.slice(2).forEach((id,i)=>{for(let j=0;j<sizes[i+2];j++){
+ const key=id+'.'+j,done=!!data.won[key]
+ sets[i+2].push({key,title:t('Mission ','මෙහෙයුම ')+(j+1),done,score:null,top:0,clean:data.clean?.[key]})
+ }})
+ return sets
+ }
+ function model(){
+ const sets=catalogue(),all=sets.flat(),done=all.filter(x=>x.done),n=done.length
+ const scored=done.filter(x=>x.score!==null),perfect=scored.filter(x=>x.score===100).length
+ const mastered=x=>x.done&&(x.score===null?x.timed?x.top>0:x.clean:x.score>=90)
+ const groups=[[0,1,2],[3,4],[5,6,7]].map(ii=>ii.flatMap(i=>sets[i]))
+ const d=day(),goals=[d.right>=3,d.plays>0,!!d.better]
+ const earned=Math.max(data.right||0,done.reduce((sum,x)=>sum+(x.score===null?Number(x.timed?x.top>0:true):Number(x.score>0)),0))
+ const best=Math.max(0,...scored.map(x=>x.score)),high=scored.filter(x=>x.score>=90).length
+ const petOK=[true,true,true,true,true,true,true,n>=3,perfect>0,groups.some(g=>g.every(mastered)),all.every(mastered)]
+ const find=k=>done.some(x=>x.key===k)
+ const combos=[
+ ['🌱',earned>=1,t('1 correct answer','නිවැරදි පිළිතුරු 1ක්')],
+ ['🌷',earned>=3,t('3 correct answers','නිවැරදි පිළිතුරු 3ක්')],
+ ['🦋',earned>=5,t('5 correct answers','නිවැරදි පිළිතුරු 5ක්')],
+ ['🐇',n>=3,t('3 different activities','වෙනස් ක්‍රියාකාරකම් 3ක්')],
+ ['🌳',n>=2,t('2 activities','ක්‍රියාකාරකම් 2ක්')],
+ ['🏡',n>=5,t('5 activities','ක්‍රියාකාරකම් 5ක්')],
+ ['🏪',find('farm7')&&find('farm11'),t('Addition Factory + Change Counter','එකතු කිරීමේ වැඩපොළ හා ඉතිරි මුදල් දෙමු')],
+ ['🚂',sets[2].every(x=>x.done),t('Finish Number Line','සංඛ්‍යා රේඛාව අවසන් කරන්න')],
+ ['⛲',sets[3].some(x=>x.done)&&sets[4].some(x=>x.done),t('One each in Angles and Time','කෝණ හා කාලය යන පාඩම් දෙකෙන් එක බැගින්')],
+ ['🎡',sets.slice(5).every(g=>g.some(x=>x.done)),t('Try all three Numbers II topics','සංඛ්‍යා II පාඩම් තුනෙන් එක බැගින්')],
+ ['🦌',best>=75,t('Score 75%','75%ක් ලබාගන්න')],['🦩',high>=3,t('90% in 3 games','ක්‍රීඩා 3කින් 90% බැගින්')],
+ ['🌈',!!data.rainbow,t('Finish all daily goals','දවසේ ඉලක්ක තුනම සපුරන්න')],
+ ...groups.map((g,i)=>[['🏰','🗼','🚀'][i],g.every(x=>x.done),t('Complete module ','මොඩියුලය අවසන් කරන්න · ')+(i+1)])]
+ const quality=done.reduce((sum,x)=>sum+(x.score!==null?x.score/100:x.timed?Number(x.top>0):x.clean?1:.5),0)
+ const growth=done.filter(x=>x.improved||mastered(x)||data.fixed?.[x.key]).length
+ const pct=Math.floor((40*n+50*quality+10*growth)/all.length+1e-8)
+ const level=[5,15,30,45,65,85,100].filter(x=>pct>=x).length
+ const extras=['🌼','🌻','🍄','🌺','🌹','🪷']
+ const items=[...new Set([...extras.slice(0,scored.length?1+Math.max(...scored.map(x=>rank(x.score))):0),...combos.filter(x=>x[1]).map(x=>x[0]),...done.map(x=>extras[x.score===null?x.clean?3:0:rank(x.score)]),...pets.filter((x,i)=>i!==6&&petOK[i])])]
+ return {sets,all,n,done,perfect,petOK,goals,combos,items,pct,level,extras,scored}
+ }
+ function announce(msg){
+ let box=document.getElementById('worldReward')
+ if(!box){box=document.createElement('aside');box.id='worldReward';box.setAttribute('role','status');document.body.append(box)}
+ box.innerHTML='<strong>'+msg+'</strong> '+buttons(t('My island →','මගේ දූපත →'),'visit()')+' '+buttons('×','dismiss()')
+ clearTimeout(notice);notice=setTimeout(dismiss,6500)
+ }
+ function dismiss(){document.getElementById('worldReward')?.remove()}
+ function visit(){dismiss();panel=0;island.choose(0);go(32)}
+ function award(key,correct,finished,better,score,first){
+ const d=day(),before=data.right||0
+ data.right=before+correct;d.right+=correct
+ if(finished)d.plays++
+ if(better)d.better=1
+ const prize=!d.claimed&&d.plays&&d.right>=3&&d.better
+ if(prize){d.claimed=true;data.rainbow=true}
+ save()
+ const m=model(),gifts=[1,3,5].map((v,i)=>before<v&&data.right>=v?['🌱','🌷','🦋'][i]:'')
+ if(first||better)gifts.push(score==null?(data.clean?.[key]?'🌺':'🌼'):tiers[rank(score)]+m.extras[rank(score)])
+ if(first)gifts.push(({2:'🌳',3:'🐇',5:'🏡'})[m.n]||'')
+ if(score===100&&m.perfect===1&&(first||better))gifts.push('🦚')
+ if(prize)gifts.push('🌈')
+ if(gifts.join(''))announce(t('Island rewards ','දූපතට ලැබුණු තෑගි ')+gifts.join(''))
+ }
+ function result(area,i,score,practice,questions){
+ const key=area+i,row=catalogue().flat().find(x=>x.key===key)
+ if(!row)return
+ const right=questions?.filter(q=>q[4]===true).length??0
+ const h=area==='farm'?farm.histories()[i]:area==='place'?pv.histories()[i]:game.history[i]
+ const prev=(h||[]).slice(0,-1)
+ if(!practice&&!row.timed&&score===100)day().better=1
+ const better=!practice&&(prev.length?score>Math.max(...prev):false)
+ award(key,right,!practice,better||(!practice&&!row.timed&&score===100&&!prev.includes(100)),row.timed||practice?null:score,!practice&&!prev.length)
+ }
+ function practice(key,retry,first){
+ if(retry)day().better=1
+ const upgrade=!retry&&!data.clean?.[key]
+ if(!retry)(data.clean??={})[key]=true
+ else (data.fixed??={})[key]=true
+ award(key,1,true,upgrade,null,first)
+ }
+ function buddy(){return data.buddy===6?'':pets[data.buddy]||'🐘'}
+ const petNames=()=>t(['Elephant','Parrot','Turtle','Panda','Fox','Robot','Hide','Rabbit','Peacock','Unicorn','Dragon'],['අලියා','ගිරවා','කැස්බෑවා','පැන්ඩා','නරියා','රොබෝ','සඟවන්න','හාවා','මොනරා','යුනිකෝන්','මකරා'])
+ function art(j){
+ const spots=[[24,47],[39,47],[63,47],[76,47],[36,86],[64,86]]
+ const scenery=['🌾','🌻','🌲','🏡','⛲','🏰','💎','🌈'].slice(0,growth+1).map((icon,i)=>'<i class="wStage" style="left:'+([8,85,10,81,49,47,91,4][i])+'%;top:'+([61,61,23,19,10,65,53,39][i])+'%">'+icon+'</i>').join('')
+ return scenery+spots.map(([x,y],i)=>{
+ const k=i+j*6,item=data.layout?.[k]
+ if(chosen===null&&(!item||!allowed.includes(item)))return ''
+ return '<button class="wSpot '+(chosen===null?'filled':'')+'" type="button" style="left:'+x+'%;top:'+y+'%" onclick="island.world.place('+k+')" aria-label="'+t('Decoration spot ','සැරසිලි තැබිය හැකි තැන ')+(k+1)+'">'+(item&&allowed.includes(item)?item:chosen!==null?'＋':'·')+'</button>'
+ }).join('')+'<i class="wCloud">☁️</i><i class="wBoat">⛵</i><i class="wFly">'+(j?'🕊️':'🦋')+'</i>'+(j?'':'<i class="wTrain">🚂</i>')+'<i class="wFalls"></i>'
+ }
+ let allowed=[],growth=0
+ function show(){
+ const m=model(),d=day(),names=syllabus(),levels=t(['Tropical island','Flower village','Forest village','Town','Maths city','Royal kingdom','Crystal island','Legendary paradise'],['නිවර්තන දූපත','මල් ගම්මානය','වන ගම්මානය','නගරය','ගණිත නගරය','රාජධානිය','පළිඟු දූපත','අසිරිමත් දූපත'])
+ allowed=m.items;growth=m.level
+ const slots=m.sets.map((g,i)=>{
+ const done=g.filter(x=>x.done),scores=done.filter(x=>x.score!==null)
+ const value=scores.length?Math.max(...scores.map(x=>x.score)):null
+ return {id:ids[i],name:names[ids[i]][0].slice(4),n:done.length,total:g.length,medal:value==null?'':tiers[rank(value)],quality:value==null?0:rank(value)}
+ })
+ const built=slots.filter(x=>x.n).length
+ const bar='<div class="wRow">'+[t('Garden','උයන'),t('Friends','මිතුරන්'),t('Rewards','තෑගි'),t('Today','අද')].map((x,i)=>buttons(['🌷','🐘','🎁','🎯'][i]+' '+x,'select('+i+')',panel===i)).join('')+'</div>'
+ const next=m.combos.find(x=>!x[1]&&(x[0]!=='🐇'||m.n>=2))
+ const badge=t('Island level','දූපතේ මට්ටම')+' '+(m.level+1)+' · '+levels[m.level]
+ let html='<div class="wHeader"><div><small>'+badge+'</small><h2>'+buddy()+' '+safe(buddy()&&data.nickname||t('My island','මගේ දූපත'))+'</h2></div><div><b>'+m.n+' / '+m.all.length+' '+t('activities','ක්‍රියාකාරකම්')+'</b><br><progress value="'+m.pct+'" max="100"></progress> '+m.pct+'%</div></div>'
+ html+='<div class="wRow">'+buttons('−','scale(-1)')+buttons(Math.round(zoom*100)+'%','scale(0)')+buttons('＋','scale(1)')+buttons('⛶ '+t('Expand','විශාල කරන්න'),'expand()')+buttons(data.night?'☀️':'🌙','toggle(0)')+buttons(data.paused?'▶':'Ⅱ','toggle(1)')+'</div>'
+ html+='<p>'+t('Tap a building to play. Drag to explore when zoomed in. Each label shows completed activities, total activities and your best medal.','ක්‍රීඩා කිරීමට ගොඩනැඟිල්ලක් තෝරන්න. සිතියම විශාල කර ඇදගෙන යන්න. එක් එක් තැන අවසන් කළ ගණන, මුළු ක්‍රියාකාරකම් ගණන හා හොඳම පදක්කම පෙනෙනවා.')+'</p>'
+ html+='<div class="wView '+(data.night?'night ':'')+(data.paused?'paused':'')+'" data-level="'+m.level+'"><div style="width:'+zoom*100+'%">'+dpIsland(slots,crops[data.plant]||crops[0],built,buddy())+'</div></div>'
+ if(m.n){
+ html+='<section class="wBed"><b>'+t('My flower garden','මගේ මල් වත්ත')+' · '+m.n+'</b><div>'+m.done.map(x=>'<span title="'+safe(x.title)+'">'+m.extras[x.score===null?x.clean?3:0:rank(x.score)]+'</span>').join('')+'</div></section>'
+ }
+ if(next)html+='<p class="wNext">'+t('Next gift','මීළඟ තෑග්ග')+' · '+next[0]+' '+next[2]+'</p>'
+ html+=bar+'<div class="wTray">'
+ if(panel===0){
+ html+='<h3>'+t('Plant a garden','උයනක් වවමු')+'</h3><p>'+t('Choose a plant to grow on both shores. Get another on each side at 3 and 6 active buildings.','දූපත් දෙකේම සිටුවන්න පැළයක් තෝරන්න. ගොඩනැඟිලි 3ක් හා 6ක් වර්ණවත් වන විට දූපත් දෙකටම අලුත් පැළ ලැබෙනවා.')+'</p>'+crops.map((x,i)=>buttons(x+' '+t(['Palm','Blossom','Cactus'],['පොල්','මල්','පතොක්'])[i],'plant('+i+')',data.plant===i)).join('')
+ html+='<h3>'+t('Decorate','සරසමු')+'</h3><p>'+t('Pick a gift, then tap a + on the map. Select the same gift to move it. Choose the eraser to clear a spot.','තෑග්ගක් තෝරා සිතියමේ + ලකුණක් ඔබන්න. තෑග්ග වෙනත් තැනකට ගෙන යන්න නැවත එය තෝරන්න. ඉවත් කිරීමට මකනය තෝරන්න.')+'</p>'+allowed.map((x,i)=>buttons(x,'pick('+i+')',chosen===x)).join('')+buttons('⌫ '+t('Erase','මකනය'),'pick(-1)',chosen==='') 
+ }else if(panel===1){
+ html+='<h3>'+t('Choose a friend','මිතුරා තෝරන්න')+'</h3><p>'+t('Your friend appears on the island and beside practice feedback. Choices never change your marks.','මිතුරා දූපතේත් පුහුණු පිළිතුරු ගැන ලැබෙන පණිවිඩ ළඟත් පෙනෙනවා. මේ තේරීමෙන් ලකුණු වෙනස් වෙන්නේ නැහැ.')+'</p>'
+ html+=pets.map((x,i)=>m.petOK[i]?buttons(x+' '+petNames()[i],'friend('+i+')',data.buddy===i):'<div>🔒 '+x+' '+petNames()[i]+' · '+t(['3 activities','One 100% score','Master one module','Master all modules'],['ක්‍රියාකාරකම් 3ක්','එක් වරක් 100%','එක් මොඩියුලයක ප්‍රවීණත්වය','සියලු මොඩියුලවල ප්‍රවීණත්වය'])[i-7]+'</div>').join('')
+ html+='<p>'+t('Mastery means 90% or more in every scored game, one timed solve and first-try success on each practice mission. You can replay.','ප්‍රවීණත්වයට ලකුණු දෙන සෑම ක්‍රීඩාවකින්ම 90%ක්වත්, කාලය මනින ක්‍රීඩාවේ නිවැරදි පිළිතුරක් හා සෑම පුහුණු මෙහෙයුමකම පළමු උත්සාහයේදී නිවැරදි පිළිතුර අවශ්‍යයි. නැවත ක්‍රීඩා කළ හැකියි.')+'</p><input id="petName" maxlength="18" placeholder="'+t('Friend’s name','මිතුරාගේ නම')+'" value="'+safe(data.nickname||'')+'">'+buttons(t('Save name','නම සුරකින්න'),'namePet()')
+ }else if(panel===2){
+ html+='<p>'+t('Each completed game earns a flower. A higher best score upgrades it. Your island grows through completion (40%), best results (50%) and improvement or mastery (10%). Practice wins count for half quality until solved on the first try.','සෑම ක්‍රීඩාවකටම මලක් ලැබෙනවා. හොඳම ලකුණු වැඩි වන විට මල වෙනස් වෙනවා. දූපතේ ප්‍රගතියට අවසන් කළ ක්‍රියාකාරකම් 40%ක්, හොඳම ප්‍රතිඵල 50%ක් හා දියුණුව හෝ ප්‍රවීණත්වය 10%ක් බලපානවා. පුහුණුවේ පළමු උත්සාහයෙන් විසඳන තෙක් ප්‍රතිඵල කොටසෙන් අඩක් ලැබෙනවා.')+'</p>'
+ html+=tiers.map((x,i)=>'<span class="wTag">'+x+m.extras[i]+' '+[0,40,60,75,90,100][i]+'% · '+grade()[i]+'</span>').join('')
+ html+='<div class="wGrid">'+m.combos.map(([x,on,label])=>'<div>'+(on?'✅':'🔒')+' '+x+' '+label+'</div>').join('')+'</div>'
+ html+=slots.map((s,i)=>'<details><summary>'+s.name+' · '+s.n+'/'+s.total+'</summary>'+m.sets[i].map(x=>'<div class="wLine">'+(x.done?x.score===null?x.clean?'🌺':'🌼':m.extras[rank(x.score)]:'○')+' '+safe(x.title)+' <b>'+(x.done?x.score===null?x.timed?x.top+' ✓':x.clean?'⭐':'✓':x.score+'%':'')+'</b></div>').join('')+buttons(t('Play →','ක්‍රීඩා කරමු →'),'play('+s.id+')')+'</details>').join('')
+ }else{
+ html+='<h3>🌈 '+t('Earn a rainbow today','අද දේදුන්නක් දිනාගමු')+'</h3>'+[t('3 correct answers','නිවැරදි පිළිතුරු 3ක්')+' · '+Math.min(3,d.right)+'/3',t('Finish one scored game or mission','ලකුණු ලැබෙන ක්‍රීඩාවක් හෝ මෙහෙයුමක් අවසන් කරන්න'),t('Beat a best score, score 100%, fix a mistake or solve a new mission first try','හොඳම ලකුණ වැඩි කරන්න, 100%ක් ගන්න, වරදක් නිවැරදි කරන්න හෝ නව මෙහෙයුමක් පළමු වරින් විසඳන්න')].map((x,i)=>'<p>'+(m.goals[i]?'✅':'○')+' '+x+'</p>').join('')+buttons(t('Play →','ක්‍රීඩා කරමු →'),'play(3)')
+ }
+ return html+'</div>'
+ }
+ function update(){
+ const old=$('.wView'),pos=[old?.scrollLeft||0,old?.scrollTop||0],big=$('#isle')?.classList.contains('wBig'),y=$('#isle')?.scrollTop
+ save();paint()
+ const v=$('.wView')
+ if(big){$('#isle').classList.add('wBig');$('#isle').scrollTop=y}
+ if(v){v.scrollLeft=pos[0];v.scrollTop=pos[1]}
+ }
+ function place(i){
+ if(chosen===null){chosen=data.layout?.[i];panel=0;update();return}
+ data.layout??={}
+ if(chosen)for(const k in data.layout)if(data.layout[k]===chosen)delete data.layout[k]
+ data.layout[i]=chosen;chosen=null;update()
+ }
+ function expand(){document.body.classList.toggle('worldFull',!!$('#isle')?.classList.toggle('wBig'))}
+ let drag
+ document.addEventListener('pointerdown',e=>{
+ const v=e.target.closest?.('.wView')
+ if(v&&e.pointerType==='mouse'&&e.button===0&&!e.target.closest('button'))drag={v,x:e.clientX,y:e.clientY,l:v.scrollLeft,t:v.scrollTop}
+ })
+ document.addEventListener('pointermove',e=>{if(drag&&e.buttons){drag.v.scrollLeft=drag.l+drag.x-e.clientX;drag.v.scrollTop=drag.t+drag.y-e.clientY}else drag=null})
+ document.addEventListener('pointerup',()=>drag=null)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#isle.wBig'))expand()})
+ return {dailyWin:()=>award('daily',1,false,false,null,false),show,art,buddy,practice,result,dismiss,visit,expand,place,play:go,
+ scale(i){zoom=i?Math.min(2.5,Math.max(1,zoom+i*.5)):1;update()},
+ select(i){panel=i;chosen=null;update()},
+ pick(i){chosen=i<0?'':allowed[i];update();$('.wView').scrollIntoView({block:'nearest'})},
+ plant(i){data.plant=i;update()},friend(i){if(model().petOK[i]){data.buddy=i;data.nickname='';update()}},
+ namePet(){data.nickname=$('#petName').value.trim().slice(0,18);update()},
+ toggle(i){const k=i?'paused':'night';data[k]=!data[k];update()}}
+}
+
 const island=(()=>{
  const key='dp.g6.island.1.'+school.me?.id
- const buddies=['🐘','🦜','🐢','🐼','🦊','🤖','–'],plants=['🌴','🌸','🌵']
  const data={buddy:0,plant:0,won:{},review:{},fixes:0,teaching:false}
  let saved=true,tab=0,task=null
- try{
- const d=JSON.parse(localStorage.getItem(key))
- if(d&&typeof d.won==='object'&&d.won&&typeof d.review==='object'&&d.review){
- for(const k of ['buddy','plant','fixes'])if(Number.isSafeInteger(d[k]))data[k]=d[k]
- data.teaching=d.teaching===true
- for(const [k,v] of Object.entries(d.won))if(valid(k)&&v===true)data.won[k]=true
- for(const [k,v] of Object.entries(d.review))if(valid(k)&&Number.isInteger(v?.day)&&[0,1,2,3].includes(v.stage))data.review[k]=v
+ let version=null,timer,writing=false,dirty=false
+ function restoreIsland(d){
+ if(!d||typeof d!=='object')return
+ if(Number.isSafeInteger(d.edited))data.edited=d.edited
+ const int=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max
+ for(const [k,max] of Object.entries({plant:2,buddy:10,right:10000000,fixes:10000000}))if(int(d[k],max))data[k]=d[k]
+ for(const k of ['night','paused','rainbow','teaching'])data[k]=d[k]===true
+ data.nickname=typeof d.nickname==='string'?d.nickname.slice(0,18):''
+ data.layout={}
+ for(let i=0;i<12;i++)if(typeof d.layout?.[i]==='string')data.layout[i]=d.layout[i].slice(0,10)
+ if(d.daily?.date===challengeDay()&&['right','plays','better'].every(k=>int(d.daily[k],1000000)))data.daily=d.daily
+ for(const k of ['won','clean','fixed'])for(const [id,on] of Object.entries(d[k]||{}))if(valid(id)&&on===true)(data[k]??={})[id]=true
+ for(const [id,v] of Object.entries(d.review||{}))if(valid(id)&&Number.isInteger(v?.day)&&int(v.stage,3))data.review[id]=v
  }
- }catch{saved=false}
+ function persist(){try{localStorage.setItem(key,JSON.stringify(data));saved=true}catch{saved=false}}
+ try{restoreIsland(JSON.parse(localStorage.getItem(key)))}catch{saved=false}
+ let previous=JSON.stringify(data)
+ function status(){
+ return !saved?t('Storage unavailable. Keep this tab open.','සුරැකිය නොහැක. මේ පිටුව විවෘතව තබන්න.'):version===null||dirty||writing?t('Island changes saved on this device.','දූපතේ වෙනස්කම් මේ උපාංගයේ සුරැකේ.'):t('Island synced to your account.','දූපත ඔබේ ගිණුමේ සුරැකුණා.')
+ }
+ function label(){const el=$('#worldStatus');if(el)el.textContent=status()}
+ async function push(){
+ if(version===null||writing||!dirty)return
+ writing=true;dirty=false
+ try{version=(await school.syncIsland(data,version)).version}
+ catch{version=null;dirty=true}
+ finally{writing=false;label();if(dirty&&version!==null)queue()}
+ }
+ function queue(){clearTimeout(timer);timer=setTimeout(push,1500)}
+ function save(){
+ const now=JSON.stringify(data)
+ if(now===previous)return
+ data.edited=Date.now();previous=JSON.stringify(data);persist();dirty=true;queue();label()
+ }
+ async function connect(){
+ if(!school.student||!school.syncIsland)return
+ try{
+ const remote=await school.syncIsland(null,0)
+ version=remote.version
+ if(remote.state&&!dirty&&(remote.state.edited||0)>=(data.edited||0)){
+ const old=JSON.stringify(data)
+ restoreIsland(remote.state);persist();previous=JSON.stringify(data)
+ dirty=Object.keys(data.won).some(k=>!remote.state.won?.[k])
+ if(old!==previous&&$('#isle'))paint()
+ }else {if(remote.state){for(const k of ['won','fixed','clean'])for(const [id,on] of Object.entries(remote.state[k]||{}))if(on===true&&valid(id))(data[k]??={})[id]=true;persist()} dirty=true}
+ if(dirty)queue()
+ label()
+ }catch{version=null;label()}
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)push()})
  function valid(k){
  const [id,i]=k.split('.').map(Number)
  return k===id+'.'+i&&Number.isInteger(i)&&i>=0&&i<[5,9,7,5,9,6][id-25]
  }
- function save(){try{localStorage.setItem(key,JSON.stringify(data));saved=true}catch{saved=false}}
- function buddy(){return data.buddy===6?'':buddies[data.buddy]||'🐘'}
+ const world=createWorld(data,save,paint)
+ function buddy(){return world.buddy()}
  function mark(id,i,right,retry){
  const k=id+'.'+i,r=data.review[k],day=challengeDay()
  if(!right)data.review[k]={day:day+1,stage:0}
  else{
- data.won[k]=true
+ const first=!data.won[k];data.won[k]=true;world.practice(k,retry,first)
  if(retry)data.fixes++
  if(r&&day>=r.day){
  const stage=r.stage+1
@@ -900,25 +1124,10 @@ const island=(()=>{
  const built=slots.filter(s=>s.n).length,due=Object.values(data.review).filter(r=>r.day<=challengeDay()).length
  const tabs=[t('🏝️ My island','🏝️ මගේ දූපත'),t('🧩 Rescue','🧩 නැවත පුහුණුව')+(due?' · '+due:''),t('🎓 Little Teacher','🎓 පුංචි ගුරුතුමා'),t('🏅 Badges','🏅 පදක්කම්')]
  const menu=tabs.map((x,j)=>button(x,'island.choose('+j+')','aria-pressed="'+(tab===j)+'"')).join('')
- const labels={buddy:t(['Elephant','Parrot','Turtle','Panda','Fox','Robot','No friend'],['අලියා','ගිරවා','කැස්බෑවා','පැන්ඩා','නරියා','රොබෝ','මිතුරකු නැත']),plant:t(['Palm','Pink blossom','Cactus'],['පොල් පැළය','රෝස පාට මල','පතොක් පැළය'])}
- function picker(list,k){
- const picks=list.map((v,j)=>button(v,"island.pick('"+k+"',"+j+")",'data-choice="'+k+j+'" aria-label="'+labels[k][j]+'" title="'+labels[k][j]+'" aria-pressed="'+(data[k]===j)+'"')).join('')
- return '<div class="ipicks">'+picks+'</div><span class="selectionText">'+t('Your choice · ','ඔබේ තේරීම · ')+labels[k][data[k]]+'</span>'
- }
  const c=school.me?.community
  const forest=Number.isFinite(c?.trees)&&c.trees>=0?`<h3>${t('Our class forest','අපේ පන්තියේ වනය')} · ${c.trees} 🌱</h3><div class="iforest">${'🌳'.repeat(Math.min(8,Math.floor(c.trees/5)))||'🌱'}${c.trees>=20?'🌷':''}${c.trees>=50?'🌲':''}${c.trees>=100?'🦋':''}${c.trees>=200?'🏞️':''}</div><p>${t('Each distinct report activity completed by a classmate adds a seedling.','පන්තියේ එක් එක් සිසුවා වාර්තාවට අදාළ ක්‍රියාකාරකමක් මුල් වරට අවසන් කළ විට පැළයක් එකතු වේ.')} 20 🌷 · 50 🌲 · 100 🦋 · 200 🏞️</p>`:''
  let body=''
- if(tab===0)body=`<h3>${t('Your island','ඔබේ දූපත')} · ${built}/8</h3>
- <p>${t('Choose a building to play. Finish one activity there to see it in colour. The numbers show how many you have finished. For example, 2/5 means you have finished 2 of the 5 activities.','ක්‍රීඩා කිරීමට ගොඩනැඟිල්ලක් තෝරන්න. එහි එක් ක්‍රියාකාරකමක් අවසන් කළ විට ගොඩනැඟිල්ල වර්ණවත් වෙනවා. ගොඩනැඟිල්ල යට 2/5 ලෙස දැක්වෙන්නේ ඔබ ක්‍රියාකාරකම් 5න් 2ක් අවසන් කර ඇති බවයි.')}</p>
- ${dpIsland(slots,plants[data.plant]||'🌴',built,buddy())}
- <details id="custom" open><summary>${t('Decorate your island','ඔබේ දූපත සරසමු')}</summary>
- <div class="customGrid"><div><h3>${t('1. Choose a friend','1. ඔබේ මිතුරා තෝරන්න')}</h3>
- <p>${t('Your friend appears on the map and beside messages about your answers in the six practice adventures. Choose – to hide your friend.','ඔබ තෝරන මිතුරා සිතියමේ පෙනෙනවා. පුහුණු චාරිකා හයේදී ඔබේ පිළිතුර ගැන ලැබෙන පණිවිඩය ළඟත් මිතුරා පෙනෙනවා. මිතුරා ඉවත් කිරීමට – ලකුණ තෝරන්න.')}</p>
- ${picker(buddies,'buddy')}</div>
- <div><h3>${t('2. Choose a plant','2. පැළ වර්ගයක් තෝරන්න')}</h3>
- <p>${t('Watch both islands change as soon as you choose. When 3 buildings are in colour, each island gets another plant. At 6, each gets one more.','ඔබ තෝරන පැළය ඒ මොහොතේම දූපත් දෙකේම පෙනෙනවා. ගොඩනැඟිලි 3ක් වර්ණවත් වූ විට එක් එක් දූපතට තවත් පැළයක් ලැබෙනවා. ගොඩනැඟිලි 6ක් වර්ණවත් වූ විට නැවතත් පැළය බැගින් ලැබෙනවා.')}</p>
- ${picker(plants,'plant')}</div></div>
- <small>${t('These choices are optional. Change them any time. They do not affect your marks.','මේවා තෝරා ගැනීම අනිවාර්ය නැහැ. ඕනෑම වෙලාවක වෙනස් කරන්න පුළුවන්. ඒ නිසා ඔබේ ලකුණු වෙනස් වෙන්නේ නැහැ.')}</small></details>${forest}`
+ if(tab===0)body=world.show()+forest
  if(tab===1){
  const entries=Object.entries(data.review).sort((a,b)=>a[1].day-b[1].day)
  body='<h3>'+t('Mistake Rescue Centre','වරදුණු තැන් හදාගමු')+'</h3><p>'+t('Try a similar mission now or come back when it is due. Reviews are spaced 1, 3, 7 and 14 days apart.','දැන්ම හෝ නියමිත දින නැවත පුහුණු වන්න. පුහුණු වාර අතර පරතරය දින 1, 3, 7 හා 14 යි.')+'</p>'
@@ -929,7 +1138,7 @@ const island=(()=>{
  }
  if(tab===2)body=teach()
  if(tab===3)body=[['🌱',built>0,t('First building','පළමු ගොඩනැඟිල්ල')],['💪',data.fixes>0,t('Correct a mistake on retry','නැවත උත්සාහ කර වරදක් නිවැරදි කරන්න')],['🎓',data.teaching,t('Explain a rounding error','වටයීමේ වරදක් පැහැදිලි කරන්න')],['⭐',wins.length>=10,t('Solve 10 different missions','වෙනස් මෙහෙයුම් 10ක් විසඳන්න')],['🌏',built===8,t('Build all eight landmarks','ස්ථාන අටම ගොඩනඟන්න')],['🏆',wins.length===41,t('Solve all 41 practice missions','පුහුණු මෙහෙයුම් 41ම විසඳන්න')]].map(([icon,on,label])=>'<div class="iline">'+icon+' '+label+'<b>'+(on?'✓ '+t('Earned','ලැබුණා'):'○')+'</b></div>').join('')
- return css+'<div id="isle"><div class="imenu">'+menu+'</div><div class="ibody" aria-live="polite">'+(c?.note?'<p class="inote">💌 <b>'+t('From your teacher','ගුරුවරයාගෙන්')+'</b><br>'+esc(c.note)+'</p>':'')+body+'<small>'+ (saved?t('Practice rewards and reviews are saved on this device only.','පුහුණු ත්‍යාග සහ නැවත පුහුණු වීමේ තොරතුරු මේ උපාංගයේ පමණක් සුරැකේ.'):t('Storage unavailable. Progress lasts until reload.','සුරැකිය නොහැක. පිටුව නැවත පූරණය කරන තෙක් පමණක් ප්‍රගතිය පවතී.'))+'</small></div></div>'
+ return css+'<div id="isle"><div class="imenu">'+menu+'</div><div class="ibody" aria-live="polite">'+(c?.note?'<p class="inote">💌 <b>'+t('From your teacher','ගුරුවරයාගෙන්')+'</b><br>'+esc(c.note)+'</p>':'')+body+'<small id="worldStatus">'+status()+'</small></div></div>'
  }
  function teach(){
  if(!task){
@@ -945,11 +1154,11 @@ const island=(()=>{
  function paint(){const el=$('#isle');if(el)el.outerHTML=map()}
  function choose(j){tab=j;paint();$('#isle .imenu button[aria-pressed=true]')?.focus({preventScroll:true})}
  function explain(j){if(j===3)task=null;else if(j===task.slot){task.step=2;data.teaching=true;save()}else task.step=1;paint()}
- function pick(k,j){data[k]=j;save();paint();$('#custom').open=true;$('#custom [data-choice="'+k+j+'"]')?.focus({preventScroll:true})}
- return {map,mark,buddy,choose,pick,explain}
+ return {map,mark,buddy,choose,world,connect,explain}
 })()
 
 restorePage()
+island.connect()
 // Optional enhancement. Keep ordinary navigation usable even if the bundle fails.
 const trailScript=document.createElement('script')
 trailScript.src='js/trail-ui.js?v=3'
