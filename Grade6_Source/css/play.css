@@ -12,7 +12,7 @@ main .playing .questionRail progress{display:block;border:0;overflow:hidden;widt
 .questionRail progress::-webkit-progress-bar{background:var(--wash)}
 .questionRail progress::-webkit-progress-value{background:linear-gradient(90deg,#0c8879,#39c69b);border-radius:8px}
 .questionDots,.playActions{justify-content:center}
-main .playing .questionDots button{width:44px;height:44px;padding:0;margin:0;border-radius:50%;background:var(--surface);color:var(--ink);border:1px solid #83a9a7;position:relative;font:800 17px Nunito,sans-serif}
+main .playing .questionDots button{width:44px;height:44px;padding:0;margin:0;border-radius:50%;background:var(--surface);color:var(--ink);border:1px solid #83a9a7;position:relative;font:800 17px 'DPM Sinhala',Nunito,sans-serif}
 main .playing .questionDots button.answered{background:#0f766e;color:white;border-color:#0f766e}
 .questionDots button.answered:after{content:'✓';position:absolute;right:-3px;bottom:-3px;font-size:12px;color:#0f5448;background:#b8f6db;width:17px;height:17px;border-radius:50%}
 main .playing .questionDots button[aria-current]{border:2px solid #dc9322;box-shadow:0 0 0 3px #f6b93b50;background:#ffdc86;color:#422b0a}

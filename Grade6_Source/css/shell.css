@@ -5,7 +5,7 @@ html:not(.locked) body{background-color:var(--paper);color:var(--ink);background
 body p{font-weight:500;line-height:1.6}
 body:lang(si) p{line-height:1.75}
 body:lang(si) :is(h1,h2,h3){line-height:1.34;letter-spacing:0}
-main :is(.number,.digits,input[inputmode=numeric],.vertical){font-variant-numeric:tabular-nums;font-family:Nunito,'Abhaya Libre',sans-serif}
+main :is(.number,.digits,input[inputmode=numeric],.vertical){font-variant-numeric:tabular-nums;font-family:'DPM Sinhala',Nunito,'Abhaya Libre',sans-serif}
 :focus-visible{outline:3px solid #df9210;outline-offset:3px}
 body>header{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--hair)}
 body>header.raised{background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);box-shadow:0 5px 22px #112f4312}
@@ -43,7 +43,7 @@ body:has(#sideMenu[open]){overflow:hidden}
 .crumbs span{opacity:.65}
 .crumbs b{padding:5px}
 body>footer{gap:16px;flex-wrap:wrap;align-items:center;color:var(--ink);border-color:var(--hair);line-height:1.5}
-footer small{display:block;color:var(--accent);font:800 18px 'Abhaya Libre',serif}
+footer small{display:block;color:var(--accent);font:800 18px 'DPM Sinhala','Abhaya Libre',serif}
 .footLinks a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
 .footLinks button{padding:9px}
 main button.go{background:#0f766e;color:white;box-shadow:0 3px #07534f}

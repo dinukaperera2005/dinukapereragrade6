@@ -438,7 +438,7 @@ async function buildPDF(){
     function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
     function label(s,x,y,w,size=28,color=navy,align='left'){
       c.textAlign=align;c.fillStyle=color
-      c.font='bold '+size+'px Nunito, "Abhaya Libre", sans-serif'
+      c.font='bold '+size+'px "DPM Sinhala", Nunito, "Abhaya Libre", sans-serif'
       c.fillText(String(s),x,y,w)
     }
     box(0,0,1240,1754,white)
@@ -509,7 +509,7 @@ async function progressPDF(){
  let c
  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
  function line(value,x,y,font=32,color=navy,width=1070){
- c.fillStyle=color;c.font=`700 ${font}px Nunito, "Abhaya Libre", sans-serif`;c.fillText(String(value),x,y,width)
+ c.fillStyle=color;c.font=`700 ${font}px "DPM Sinhala", Nunito, "Abhaya Libre", sans-serif`;c.fillText(String(value),x,y,width)
  }
  function sheet(label){
  const canvas=document.createElement('canvas')
