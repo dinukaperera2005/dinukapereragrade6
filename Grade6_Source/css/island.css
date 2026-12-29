@@ -4,9 +4,9 @@
 #isle .islandHalf button.sitePlot{position:absolute;transform:translate(-50%,-71%);width:42%;padding:0;border:0;box-shadow:none;display:grid;place-items:center;gap:0;background:transparent;line-height:1.25;color:#163643;overflow:visible}
 #isle .sitePlot svg{display:block;width:67%;height:auto;filter:saturate(.3) drop-shadow(1px 3px 1px #5f49192b);transform-origin:50% 85%}
 #isle .sitePlot.built svg,#isle .sitePlot:focus-visible svg{filter:drop-shadow(2px 4px 2px #60472052)}
-#isle .sitePlot span{border-radius:16px;background:#fffdf2;box-shadow:0 3px 0 #674c2552;display:flex;align-items:center;gap:4px;padding:3px 5px;font:800 clamp(11px,3cqw,15px)/1.4 'DPM Sinhala',Nunito,sans-serif}
-#isle .sitePlot span:lang(si){font:800 clamp(12px,3.3cqw,17px)/1.5 'DPM Sinhala','Abhaya Libre',serif}
-#isle .sitePlot b{background:#e6f3ef;color:#125851;font:800 clamp(10px,2.8cqw,14px)/1.5 'DPM Sinhala',Nunito,sans-serif;padding:1px 4px;border-radius:15px}
+#isle .sitePlot span{border-radius:16px;background:#fffdf2;box-shadow:0 3px 0 #674c2552;display:flex;align-items:center;gap:4px;padding:3px 5px;font:800 clamp(11px,3cqw,15px)/1.4 Nunito,sans-serif}
+#isle .sitePlot span:lang(si){font:800 clamp(12px,3.3cqw,17px)/1.5 'Abhaya Libre',serif}
+#isle .sitePlot b{background:#e6f3ef;color:#125851;font:800 clamp(10px,2.8cqw,14px)/1.5 Nunito,sans-serif;padding:1px 4px;border-radius:15px}
 #isle .sitePlot.built span{background:#123f4d;color:white}
 #isle .sitePlot.built b{background:#ffdb83;color:#443418}
 #isle .mapBuddy,#isle .mapPlant{position:absolute;transform:translate(-50%,-50%);font-size:7cqw;line-height:1;filter:drop-shadow(1px 3px 1px #274a4277);pointer-events:none}

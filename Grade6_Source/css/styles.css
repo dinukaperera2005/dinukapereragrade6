@@ -1,16 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;700;800&family=Nunito:wght@500;700;800;900&display=swap');
 
   
-/* Use the installed Unicode font only for Sinhala. Latin text and maths keep their original typefaces. */
-@font-face {
-  font-family:'DPM Sinhala';
-  src:local('Malithi Web'),local('MalithiWeb');
-  font-style:normal;
-  font-weight:100 900;
-  font-display:swap;
-  unicode-range:U+0D80-0DFF;
-}
-
 * {
   box-sizing:border-box
 }
@@ -18,10 +8,10 @@ body {
   margin:0;
   background:#faf9f4;
   color:#172f42;
-  font:700 17px 'DPM Sinhala',Nunito,'Abhaya Libre',sans-serif
+  font:700 17px Nunito,'Abhaya Libre',sans-serif
 }
 body:lang(si) {
-  font:700 20px 'DPM Sinhala','Abhaya Libre',Nunito,sans-serif
+  font:700 20px 'Abhaya Libre',Nunito,sans-serif
 }
 header {
   background:white;
@@ -43,7 +33,7 @@ header>div {
   min-height:86px
 }
 .logo {
-  font:900 20px 'DPM Sinhala',Nunito,Arial;
+  font:900 20px Nunito,Arial;
   letter-spacing:-.6px
 }
 .logo i {
@@ -58,7 +48,7 @@ header>div {
 .logo small {
   display:block;
   color:#197668;
-  font:700 15px 'DPM Sinhala','Abhaya Libre',serif;
+  font:700 15px 'Abhaya Libre',serif;
   letter-spacing:0
 }
 button {
@@ -85,7 +75,7 @@ nav .on {
   border-radius:14px
 }
 .switch button {
-  font:800 15px 'DPM Sinhala',Nunito,'Abhaya Libre';
+  font:800 15px Nunito,'Abhaya Libre';
   padding:7px 12px
 }
 .switch .on {
@@ -178,7 +168,7 @@ article button:hover {
   color:white;
   background:#e58439;
   transform:rotate(-10deg);
-  font:900 32px 'DPM Sinhala',Nunito,Arial;
+  font:900 32px Nunito,Arial;
   border-radius:10px;
   padding:3px 12px;
   box-shadow:0 5px #b95c29
@@ -218,7 +208,7 @@ footer {
   color:teal
 }
 .digits b {
-  font:900 45px 'DPM Sinhala',Nunito,Arial;
+  font:900 45px Nunito,Arial;
   display:block
 }
 .panel p {
@@ -343,7 +333,7 @@ html[data-theme="dark"] {color-scheme:dark}
 .choices {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px auto 4px}
 .choices button {min-height:75px;font-size:1.08em;white-space:pre-wrap}
 .puzzle {display:grid;grid-template-columns:repeat(12,1fr);gap:3px;max-width:504px;margin:16px auto}
-.puzzle button,.puzzle i {aspect-ratio:1;min-width:0;padding:0;border-radius:5px;font:800 clamp(14px,3vw,20px) 'DPM Sinhala',Nunito,sans-serif}
+.puzzle button,.puzzle i {aspect-ratio:1;min-width:0;padding:0;border-radius:5px;font:800 clamp(14px,3vw,20px) Nunito,sans-serif}
 .puzzle i {background:#091b28}
 [data-theme=dark] .panel :is(.steps,.puzzle,.choices) button {background:#284355;color:white;border-color:#537586}
 .panel :is(.steps,.puzzle,.choices) button.chosen {background:#ffca60;color:#112d3d;border-color:#c68218}
@@ -370,7 +360,7 @@ mark {background:#ffcc62;color:#112d3d;border-radius:6px;padding:0 3px}
 .award h2 {margin:10px 0}
 .award h3 {margin-top:20px}
 .medal {flex:none;text-align:center;background:#ffffff14;border:1px solid #ffffff50;border-radius:18px;padding:18px}
-.medal div {font:900 36px 'DPM Sinhala',Nunito,Arial;margin:6px}
+.medal div {font:900 36px Nunito,Arial;margin:6px}
 .medal span {font-size:28px;letter-spacing:3px}
 .record>h3 {margin:24px 0 18px}
 .metrics {display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -490,8 +480,8 @@ nav details button {display:block;width:100%;text-align:left}
 .adventureHome .intro strong{display:inline-block;color:var(--teal);padding:7px 14px;background:#ffffff80;border-radius:30px;font-size:14px}
 [data-theme=dark] .adventureHome .intro strong{background:#ffffff12}
 .adventureHome .intro strong:before{content:"✦ ";color:#df8420}
-.adventureHome h1{font:900 clamp(42px,6vw,74px)/1 'DPM Sinhala',Nunito,sans-serif;margin:16px 0;letter-spacing:-.045em}
-.adventureHome h1:lang(si){font:800 clamp(44px,5vw,64px)/1.13 'DPM Sinhala','Abhaya Libre',serif;letter-spacing:0}
+.adventureHome h1{font:900 clamp(42px,6vw,74px)/1 Nunito,sans-serif;margin:16px 0;letter-spacing:-.045em}
+.adventureHome h1:lang(si){font:800 clamp(44px,5vw,64px)/1.13 'Abhaya Libre',serif;letter-spacing:0}
 .adventureHome h1 span{display:block;color:var(--teal)}
 .adventureHome .intro p{color:var(--mute);max-width:390px;line-height:1.55;font-size:clamp(18px,1.6vw,21px);text-wrap:pretty}
 .adventureHome .summit svg{width:100%;align-self:end;display:block}
@@ -526,7 +516,7 @@ nav details button {display:block;width:100%;text-align:left}
 .adventureHome .trailCard{position:relative;overflow:hidden;width:100%;height:100%;padding:0;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 6px 0 var(--line);transition:transform .25s}
 .adventureHome .termArt{display:block;width:100%}
 [data-theme=dark] .termArt{filter:brightness(.83)}
-.adventureHome .badge{position:absolute;left:16px;top:14px;padding:6px 13px;color:white;background:#183950;border-radius:14px;font:900 20px 'DPM Sinhala',Nunito,sans-serif;transform:rotate(-6deg)}
+.adventureHome .badge{position:absolute;left:16px;top:14px;padding:6px 13px;color:white;background:#183950;border-radius:14px;font:900 20px Nunito,sans-serif;transform:rotate(-6deg)}
 .adventureHome .termName{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:16px 6%;font-size:clamp(21px,2.2vw,27px);font-weight:900}
 .adventureHome small{display:block;font-size:16px;font-weight:700;color:var(--mute)}
 .adventureHome .openTerm{background:var(--sky);color:var(--teal);border-radius:50%;display:grid;place-items:center;width:40px;height:40px;flex:none}
@@ -597,11 +587,11 @@ main .soonPanel p{margin:0;padding:8px 20px;border-radius:30px;background:var(--
  @keyframes soonFloat{50%{transform:translateY(-6px)}}
 }
 
-.profile .dpBrand{font:900 clamp(30px,5vw,56px)/1.13 'DPM Sinhala',Nunito,sans-serif;letter-spacing:-.035em}
+.profile .dpBrand{font:900 clamp(30px,5vw,56px)/1.13 Nunito,sans-serif;letter-spacing:-.035em}
 .dpBrand span{color:#106b5d}
 [data-theme=dark] .dpBrand span{color:#78e0c6}
-.dpMotto{display:inline-flex;gap:8px;align-items:center;margin:6px 0;padding:5px 18px;border-radius:24px;background:#ffda83;color:#133c39;font:800 22px 'DPM Sinhala','Abhaya Libre',serif;box-shadow:0 3px #ca8424}
-.dpMotto em{font:900 24px 'DPM Sinhala',Nunito,sans-serif;color:#923518}
+.dpMotto{display:inline-flex;gap:8px;align-items:center;margin:6px 0;padding:5px 18px;border-radius:24px;background:#ffda83;color:#133c39;font:800 22px 'Abhaya Libre',serif;box-shadow:0 3px #ca8424}
+.dpMotto em{font:900 24px Nunito,sans-serif;color:#923518}
 .teacherBio{display:grid;grid-template-columns:minmax(215px,32%) 1fr;align-items:center;gap:clamp(20px,4vw,45px);padding:clamp(18px,3vw,32px);margin:30px 0 34px;border-radius:26px;background:radial-gradient(circle at 0 100%,#227663,transparent 55%),#102f42;color:white;box-shadow:0 10px 24px #123b411a}
 .teacherPhoto{border-radius:22px;border:4px solid #ffda83;overflow:hidden;box-shadow:0 7px 0 #061e2a55}
 .teacherPhoto img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:46% center}

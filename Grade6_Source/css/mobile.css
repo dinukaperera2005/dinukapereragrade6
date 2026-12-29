@@ -5,11 +5,11 @@
  body :is(input,select,textarea){font-size:max(16px,1em);scroll-margin-block:20px}
  .miniPath+.crumbs{display:none}
  .miniPath{display:flex;align-items:flex-start;gap:9px;margin:12px auto;line-height:1.35}
- .miniPath .upOne{background:var(--wash);color:var(--accent);width:44px;height:44px;padding:0;flex:none;font:900 24px 'DPM Sinhala',Nunito,sans-serif}
+ .miniPath .upOne{background:var(--wash);color:var(--accent);width:44px;height:44px;padding:0;flex:none;font:900 24px Nunito,sans-serif}
  .miniPath details{flex:1;min-width:0;border:1px solid var(--hair);border-radius:15px;background:var(--surface)}
  .miniPath summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 14px;cursor:pointer;font-size:.96em;overflow-wrap:anywhere}
  .miniPath summary::-webkit-details-marker{display:none}
- .miniPath summary span{font:900 20px 'DPM Sinhala',Nunito;color:var(--accent)}
+ .miniPath summary span{font:900 20px Nunito;color:var(--accent)}
  .miniPath details[open] summary span{transform:rotate(180deg)}
  .miniPath details button{display:block;text-align:left;width:100%;min-height:44px;border-top:1px solid var(--hair);color:var(--accent);border-radius:0;padding:10px 14px}
  .questionDots:not(.expanded) button[data-near="false"]{display:none}
@@ -29,7 +29,7 @@
  #sideMenu .switch{margin:14px 0}
  #menuToggle,#theme,#schoolBar summary,.footLinks a{min-width:44px;min-height:44px}
  #schoolBar details>div{max-height:calc(100dvh - 82px);overflow:auto;overscroll-behavior:contain}
- #jumpTop:not([hidden]){display:grid;place-items:center;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:46px;height:46px;padding:0;z-index:32;background:#105d55;color:white;font:900 24px 'DPM Sinhala',Nunito,sans-serif;border:2px solid #fbdf97;box-shadow:0 5px 15px #13344733;border-radius:50%}
+ #jumpTop:not([hidden]){display:grid;place-items:center;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:46px;height:46px;padding:0;z-index:32;background:#105d55;color:white;font:900 24px Nunito,sans-serif;border:2px solid #fbdf97;box-shadow:0 5px 15px #13344733;border-radius:50%}
  body:has(input:focus,select:focus,textarea:focus,.playing) #jumpTop:not([hidden]){display:none}
  footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
  #teacherPage #classContent form label,#teacherPage #classContent form input{min-width:0;max-width:100%}
